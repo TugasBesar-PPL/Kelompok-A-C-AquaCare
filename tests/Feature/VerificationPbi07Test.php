@@ -82,18 +82,60 @@ class VerificationPbi07Test extends TestCase
             'status_laporan' => 'Menunggu',
         ]);
 
+        $structuredLocationReport = LaporanMasalahAir::create([
+            'kode_laporan' => 'LP-0137',
+            'user_id' => $this->warga->id,
+            'titik_air_id' => $this->waterPoint->titik_air_id,
+            'kategori_masalah' => 'Air berubah warna',
+            'wilayah' => 'RW 03',
+            'lokasi' => [
+                'latitude' => -6.2,
+                'longitude' => 106.8,
+                'alamat' => 'Gang Kenanga No. 5, Kelurahan Cempaka',
+            ],
+            'deskripsi' => 'Warna air berubah.',
+            'status_laporan' => 'Menunggu',
+        ]);
+
         $this->actingAs($this->admin);
 
         $response = $this->get('/reports/verification');
         $response->assertStatus(200);
         $response->assertSee('LP-0136');
+        $response->assertSee('Jl. Melati No. 12, RW 02');
+        $response->assertSee('title="Jl. Melati No. 12, RW 02"', false);
+        $response->assertSee('Gang Kenanga No. 5, Kelurahan Cempaka');
         $response->assertSee('Air berbau');
         $response->assertSee('Menunggu');
+        $response->assertSee('Verifikasi');
 
         // Test JSON API response
         $apiResponse = $this->getJson('/reports/verification');
         $apiResponse->assertStatus(200);
         $apiResponse->assertJsonFragment(['kode_laporan' => 'LP-0136']);
+    }
+
+    public function test_location_text_handles_plain_json_and_empty_values(): void
+    {
+        $plain = new LaporanMasalahAir;
+        $plain->setRawAttributes(['lokasi' => 'Jl. Mawar No. 8']);
+        $this->assertSame('Jl. Mawar No. 8', $plain->lokasi_teks);
+
+        $structured = new LaporanMasalahAir;
+        $structured->setRawAttributes(['lokasi' => json_encode([
+            'latitude' => -6.2,
+            'longitude' => 106.8,
+            'alamat' => 'Jalan Melati, RW 02',
+        ])]);
+        $this->assertSame('Jalan Melati, RW 02', $structured->lokasi_teks);
+
+        $array = new LaporanMasalahAir;
+        $array->setRawAttributes(['lokasi' => ['alamat' => 'Gang Kenanga No. 5']]);
+        $this->assertSame('Gang Kenanga No. 5', $array->lokasi_teks);
+
+        $empty = new LaporanMasalahAir;
+        $empty->setRawAttributes(['lokasi' => null]);
+        $this->assertSame('-', $empty->lokasi_teks);
     }
 
     /**
