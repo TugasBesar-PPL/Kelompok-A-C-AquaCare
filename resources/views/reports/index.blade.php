@@ -73,7 +73,7 @@
                     </a>
                 @else
                     <h2 class="text-lg font-bold text-slate-800">
-                        Belum Ada Laporan
+                        Belum ada laporan
                     </h2>
 
                     <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">
@@ -92,7 +92,7 @@
         @elseif ($reports->isEmpty())
             <div class="rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center">
                 <h2 class="text-lg font-bold text-slate-800">
-                    Halaman Ini Tidak Berisi Laporan
+                    Halaman ini tidak berisi laporan
                 </h2>
 
                 <p class="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-500">

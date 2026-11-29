@@ -12,6 +12,8 @@ test('report detail works and explains history is unavailable when its table is 
     $owner = User::factory()->create();
     $report = $this->createReport($owner);
 
+    Schema::dropIfExists('riwayat_penanganan');
+
     $this->assertFalse(Schema::hasTable('riwayat_penanganan'));
 
     $this->actingAs($owner)
@@ -24,6 +26,8 @@ test('report detail reads available history without modifying it', function () {
     $owner = User::factory()->create();
     $petugas = User::factory()->create();
     $report = $this->createReport($owner);
+
+    Schema::dropIfExists('riwayat_penanganan');
     $this->createHistoryTable();
 
     DB::table('riwayat_penanganan')->insert([
@@ -74,6 +78,8 @@ test('report detail reads available history without modifying it', function () {
 test('report detail explains when no history rows exist', function () {
     $owner = User::factory()->create();
     $report = $this->createReport($owner);
+
+    Schema::dropIfExists('riwayat_penanganan');
     $this->createHistoryTable();
 
     $this->actingAs($owner)

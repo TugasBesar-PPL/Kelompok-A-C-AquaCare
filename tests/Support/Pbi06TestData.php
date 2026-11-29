@@ -32,6 +32,10 @@ trait Pbi06TestData
 
     protected function createHistoryTable(): void
     {
+        if (Schema::hasTable('riwayat_penanganan')) {
+            return;
+        }
+
         Schema::create('riwayat_penanganan', function (Blueprint $table) {
             $table->id('penanganan_id');
             $table->foreignId('laporan_id')->constrained('laporan_masalah_air', 'laporan_id');

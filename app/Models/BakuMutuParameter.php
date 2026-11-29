@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class BakuMutuParameter extends Model
 {
     protected $table = 'baku_mutu_parameter';
+    protected $primaryKey = 'parameter_id';
 
     protected $fillable = [
         'kode_parameter',

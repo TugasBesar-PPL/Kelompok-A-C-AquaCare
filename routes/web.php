@@ -3,14 +3,18 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BakuMutuController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\MonitoringKualitasAirController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\VerificationController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InspectionController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes - AquaCare (Platform Monitoring & Pelaporan Air Bersih)
-| PIC: Arrival Sudrajat (Fitur Dasar: FD-01, FD-02, FD-03 & PBI-18)
+| PIC: Arrival Sudrajat (FD-01, FD-02, FD-03, PBI-06, PBI-07 & PBI-18)
 |--------------------------------------------------------------------------
 */
 
@@ -37,9 +41,29 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.po
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/quick-login/{role?}', [AuthController::class, 'quickLogin'])->name('quick-login');
 
+// Dashboard operasional hanya untuk administrator.
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('dashboard');
+
+Route::get('/inspections', [InspectionController::class, 'index'])
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('inspections.index');
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
+    Route::patch('/inspections/{id}', [InspectionController::class, 'update'])->whereNumber('id')->name('inspections.update');
+});
+
+Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateStatus'])
+    ->whereNumber('id')
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('inspections.status');
+
 // ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
-    // PBI-18: Baku Mutu Parameter Air (Web Admin)
+
+    // PBI-18: Baku Mutu Parameter Air
     Route::prefix('water-standards')->name('baku-mutu.admin.')->group(function () {
         Route::get('/', [BakuMutuController::class, 'manage'])->name('index');
         Route::get('/{kode}/edit', [BakuMutuController::class, 'editPage'])->name('edit');
@@ -63,9 +87,26 @@ Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
     Route::get('/{kode}/history', [BakuMutuController::class, 'history'])->name('history');
 });
 
-// ── 4. Laporan Warga (PBI-06) ────────────────────────────────────────────
+// ── 4. Verifikasi Laporan (PBI-07) ───────────────────────────────────────
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/reports/verification', [VerificationController::class, 'index'])
+        ->name('reports.verification');
+
+    Route::get('/reports/{id}', [VerificationController::class, 'show'])
+        ->whereNumber('id')
+        ->name('reports.verification.show');
+
+    Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])
+        ->whereNumber('id')
+        ->name('reports.verification.update');
+});
+
+// ── 5. Laporan Warga (PBI-06) ────────────────────────────────────────────
 Route::middleware('auth')->group(function () {
-    Route::get('/my-reports', [ReportController::class, 'index'])->name('reports.index');
+
+    Route::get('/my-reports', [ReportController::class, 'index'])
+        ->name('reports.index');
 
     Route::get('/my-reports/{id}/photo', [ReportController::class, 'reportPhoto'])
         ->whereNumber('id')
@@ -80,6 +121,30 @@ Route::middleware('auth')->group(function () {
         ->whereNumber('id')
         ->name('reports.show');
 
-    Route::get('/reports/create', [ReportController::class, 'create'])->name('reports.create');
-    Route::post('/reports', [ReportController::class, 'store'])->name('reports.store');
+    Route::get('/reports/create', [ReportController::class, 'create'])
+        ->name('reports.create');
+
+    Route::post('/reports', [ReportController::class, 'store'])
+        ->name('reports.store');
 });
+
+// ── 6. Routes Fadhlan (PBI-01 & PBI-12) ──────────────────────────────────
+require base_path('routes/water_and_education.php');
+
+// ── 7. Monitoring Kualitas Air (PBI-03 & PBI-05) ─────────────────────────
+Route::get('/monitoring', [MonitoringKualitasAirController::class, 'index'])
+    ->name('monitoring.index');
+
+Route::get('/monitoring/input', [MonitoringKualitasAirController::class, 'create'])
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('monitoring.create');
+
+Route::post('/monitoring/input', [MonitoringKualitasAirController::class, 'store'])
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('monitoring.store');
+
+Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 'show'])
+    ->name('monitoring.show');
+
+Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])
+    ->name('water-points.history');

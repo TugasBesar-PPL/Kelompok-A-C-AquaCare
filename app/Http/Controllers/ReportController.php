@@ -79,6 +79,7 @@ class ReportController extends Controller
             'report' => $report,
             'history' => $history,
             'historyAvailable' => $historyAvailable,
+            'isResidentView' => true,
         ]);
     }
 

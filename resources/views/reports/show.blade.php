@@ -1,179 +1,311 @@
-@extends('layouts.warga')
+@extends(($isResidentView ?? auth()->user()->role === 'warga') ? 'layouts.warga' : 'layouts.app')
 
-@section('title', 'Detail Laporan #' . $report->laporan_id . ' | AquaCare')
-@section('breadcrumb', 'Detail Laporan')
+@if ($isResidentView ?? auth()->user()->role === 'warga')
 
-@section('content')
-<div class="mx-auto max-w-6xl">
-    <a href="{{ route('reports.index') }}"
-       class="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 hover:underline">
-        &larr; Kembali ke laporan saya
-    </a>
+    @section('title', 'Detail Laporan #' . $report->laporan_id . ' | AquaCare')
+    @section('breadcrumb', 'Detail Laporan')
 
-    <section class="mb-6">
-        <p class="text-xs font-bold uppercase tracking-widest text-cyan-600">
-            Pelacakan Laporan
-        </p>
+    @section('content')
+    <div class="mx-auto max-w-6xl">
+        <a href="{{ route('reports.index') }}"
+           class="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 hover:underline">
+            &larr; Kembali ke laporan saya
+        </a>
 
-        <h1 class="mt-2 text-2xl font-extrabold text-slate-900 md:text-3xl">
-            Detail Laporan #{{ $report->laporan_id }}
-        </h1>
+        <section class="mb-6">
+            <p class="text-xs font-bold uppercase tracking-widest text-cyan-600">
+                Pelacakan Laporan
+            </p>
 
-        <p class="mt-3 text-sm leading-6 text-slate-600">
-            Informasi laporan masalah air dan riwayat penanganannya.
-        </p>
-    </section>
+            <h1 class="mt-2 text-2xl font-extrabold text-slate-900 md:text-3xl">
+                Detail Laporan #{{ $report->laporan_id }}
+            </h1>
 
-    <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
-        <h2 class="mb-6 text-lg font-bold text-slate-900">
-            Informasi Laporan
-        </h2>
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+                Informasi laporan masalah air dan riwayat penanganannya.
+            </p>
+        </section>
 
-        <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            <div>
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    ID Laporan
-                </dt>
-                <dd class="text-sm font-semibold text-slate-800">
-                    #{{ $report->laporan_id }}
-                </dd>
+        <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+            <h2 class="mb-6 text-lg font-bold text-slate-900">
+                Informasi Laporan
+            </h2>
+
+            <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">ID Laporan</dt>
+                    <dd class="text-sm font-semibold text-slate-800">#{{ $report->laporan_id }}</dd>
+                </div>
+
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Status Laporan</dt>
+                    <dd>
+                        <span class="inline-flex rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-800">
+                            {{ $report->status_laporan }}
+                        </span>
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Kategori Masalah</dt>
+                    <dd class="text-sm text-slate-800">{{ $report->kategori_masalah }}</dd>
+                </div>
+
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Wilayah</dt>
+                    <dd class="text-sm text-slate-800">{{ $report->wilayah }}</dd>
+                </div>
+
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Latitude</dt>
+                    <dd class="text-sm text-slate-800">{{ data_get($report->lokasi, 'latitude', '—') }}</dd>
+                </div>
+
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Longitude</dt>
+                    <dd class="text-sm text-slate-800">{{ data_get($report->lokasi, 'longitude', '—') }}</dd>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Alamat Kejadian</dt>
+                    <dd class="text-sm leading-6 text-slate-800">{{ data_get($report->lokasi, 'alamat', '—') }}</dd>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Deskripsi Masalah</dt>
+                    <dd class="whitespace-pre-line text-sm leading-6 text-slate-800">{{ $report->deskripsi }}</dd>
+                </div>
+
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Tanggal Laporan</dt>
+                    <dd class="text-sm text-slate-800">
+                        {{ $report->tanggal_laporan->format('d/m/Y H:i') }}
+                    </dd>
+                </div>
+
+                @if ($report->foto_laporan)
+                <div class="sm:col-span-2">
+                    <dt class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">Foto Laporan</dt>
+                    <dd>
+                        <img
+                            class="max-h-[420px] w-full max-w-xl rounded-xl border border-slate-200 bg-slate-50 object-contain"
+                            src="{{ route('reports.photo', $report->laporan_id) }}"
+                            alt="Foto laporan #{{ $report->laporan_id }}"
+                            loading="lazy"
+                        >
+                    </dd>
+                </div>
+                @endif
+            </dl>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+            <h2 class="mb-6 text-lg font-bold text-slate-900">Riwayat Penanganan</h2>
+
+            @if (! $historyAvailable)
+                <div class="rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center">
+                    <p class="text-sm text-slate-500">Riwayat penanganan belum tersedia.</p>
+                </div>
+            @elseif ($history->isEmpty())
+                <div class="rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center">
+                    <p class="text-sm text-slate-500">Laporan ini belum memiliki riwayat penanganan.</p>
+                </div>
+            @else
+                <div class="space-y-4">
+                    @foreach ($history as $item)
+                        <article class="rounded-xl border border-slate-200 p-5">
+                            <h3 class="font-bold text-slate-800">{{ $item->status_penanganan }}</h3>
+
+                            <p class="mt-1 text-xs text-slate-500">
+                                {{ \Illuminate\Support\Carbon::parse($item->tanggal_pembaruan)->format('d/m/Y H:i') }}
+                            </p>
+
+                            <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
+                                {{ $item->catatan ?: 'Tidak ada catatan.' }}
+                            </p>
+
+                            @if ($item->foto_bukti)
+                                <img
+                                    class="mt-4 max-h-[420px] w-full max-w-xl rounded-xl border border-slate-200 bg-slate-50 object-contain"
+                                    src="{{ route('reports.history-photo', [
+                                        'id' => $report->laporan_id,
+                                        'penangananId' => $item->penanganan_id
+                                    ]) }}"
+                                    alt="Foto bukti riwayat {{ $item->status_penanganan }}"
+                                    loading="lazy"
+                                >
+                            @endif
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+    </div>
+    @endsection
+
+@else
+
+    @section('title', 'Detail Verifikasi Laporan | AquaCare')
+    @section('breadcrumb', 'Detail Verifikasi Laporan')
+
+    @section('content')
+    <div class="mx-auto max-w-6xl">
+
+        <a href="{{ route('reports.verification') }}"
+           class="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-cyan-700 hover:underline">
+            &larr; Kembali ke daftar verifikasi
+        </a>
+
+        <section class="mb-6">
+            <p class="text-xs font-bold uppercase tracking-widest text-cyan-600">
+                PBI-07 · Verifikasi Laporan
+            </p>
+
+            <h1 class="mt-2 text-2xl font-extrabold text-slate-900 md:text-3xl">
+                Detail Laporan {{ $report->kode_laporan ?? '#' . $report->laporan_id }}
+            </h1>
+
+            <p class="mt-3 text-sm leading-6 text-slate-600">
+                Informasi lengkap laporan warga untuk proses verifikasi dan penanganan.
+            </p>
+        </section>
+
+        <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <h2 class="text-lg font-bold text-slate-900">Informasi Laporan</h2>
+
+                <span class="rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-800">
+                    {{ $report->status_laporan }}
+                </span>
             </div>
 
-            <div>
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Status Laporan
-                </dt>
-                <dd>
-                    <span class="inline-flex rounded-full bg-cyan-50 px-3 py-1 text-xs font-bold text-cyan-800">
-                        {{ $report->status_laporan }}
-                    </span>
-                </dd>
-            </div>
+            <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
 
-            <div>
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Kategori Masalah
-                </dt>
-                <dd class="text-sm text-slate-800">
-                    {{ $report->kategori_masalah }}
-                </dd>
-            </div>
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Kode Laporan</dt>
+                    <dd class="text-sm font-semibold text-slate-800">
+                        {{ $report->kode_laporan ?? '#' . $report->laporan_id }}
+                    </dd>
+                </div>
 
-            <div>
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Wilayah
-                </dt>
-                <dd class="text-sm text-slate-800">
-                    {{ $report->wilayah }}
-                </dd>
-            </div>
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Kategori Masalah</dt>
+                    <dd class="text-sm text-slate-800">{{ $report->kategori_masalah ?? '—' }}</dd>
+                </div>
 
-            <div>
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Latitude
-                </dt>
-                <dd class="text-sm text-slate-800">
-                    {{ $report->lokasi['latitude'] ?? '—' }}
-                </dd>
-            </div>
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Tanggal Laporan</dt>
+                    <dd class="text-sm text-slate-800">
+                        {{ $report->tanggal_laporan ? \Illuminate\Support\Carbon::parse($report->tanggal_laporan)->format('d/m/Y H:i') : '—' }}
+                    </dd>
+                </div>
 
-            <div>
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Longitude
-                </dt>
-                <dd class="text-sm text-slate-800">
-                    {{ $report->lokasi['longitude'] ?? '—' }}
-                </dd>
-            </div>
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Wilayah</dt>
+                    <dd class="text-sm text-slate-800">{{ $report->wilayah ?? '—' }}</dd>
+                </div>
 
-            <div class="sm:col-span-2">
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Alamat Kejadian
-                </dt>
-                <dd class="text-sm leading-6 text-slate-800">
-                    {{ $report->lokasi['alamat'] ?? '—' }}
-                </dd>
-            </div>
+                <div class="sm:col-span-2">
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Lokasi Kejadian</dt>
+                    <dd class="text-sm leading-6 text-slate-800">
+                        {{ data_get($report->lokasi, 'alamat') ?? (is_string($report->lokasi) ? $report->lokasi : '—') }}
+                    </dd>
+                </div>
 
-            <div class="sm:col-span-2">
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Deskripsi Masalah
-                </dt>
-                <dd class="whitespace-pre-line text-sm leading-6 text-slate-800">
-                    {{ $report->deskripsi }}
-                </dd>
-            </div>
+                <div class="sm:col-span-2">
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Deskripsi Masalah</dt>
+                    <dd class="whitespace-pre-line text-sm leading-6 text-slate-800">
+                        {{ $report->deskripsi ?? '—' }}
+                    </dd>
+                </div>
 
-            <div>
-                <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Tanggal Laporan
-                </dt>
-                <dd class="text-sm text-slate-800">
-                    {{ $report->tanggal_laporan->format('d/m/Y H:i') }}
-                </dd>
-            </div>
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Prioritas</dt>
+                    <dd class="text-sm font-semibold text-slate-800">
+                        {{ $report->prioritas ?? 'Belum ditentukan' }}
+                    </dd>
+                </div>
 
-            <div class="sm:col-span-2">
-                <dt class="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Foto Laporan
-                </dt>
-                <dd>
-                    <img
-                        class="max-h-[420px] w-full max-w-xl rounded-xl border border-slate-200 bg-slate-50 object-contain"
-                        src="{{ route('reports.photo', $report->laporan_id) }}"
-                        alt="Foto laporan #{{ $report->laporan_id }}"
-                        loading="lazy"
-                    >
-                </dd>
-            </div>
-        </dl>
-    </section>
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Titik Sumber Air</dt>
+                    <dd class="text-sm text-slate-800">
+                        {{ $report->titikAir->nama ?? 'Belum terhubung' }}
+                    </dd>
+                </div>
+            </dl>
+        </section>
 
-    <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
-        <h2 class="mb-6 text-lg font-bold text-slate-900">
-            Riwayat Penanganan
-        </h2>
+        <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+            <h2 class="mb-6 text-lg font-bold text-slate-900">Informasi Pelapor</h2>
 
-        @if (! $historyAvailable)
-            <div class="rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center">
-                <p class="text-sm text-slate-500">
-                    Riwayat penanganan belum tersedia.
-                </p>
-            </div>
-        @elseif ($history->isEmpty())
-            <div class="rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center">
-                <p class="text-sm text-slate-500">
-                    Laporan ini belum memiliki riwayat penanganan.
-                </p>
-            </div>
-        @else
-            <div class="space-y-4">
-                @foreach ($history as $item)
-                    <article class="rounded-xl border border-slate-200 p-5">
-                        <h3 class="font-bold text-slate-800">
-                            {{ $item->status_penanganan }}
-                        </h3>
+            <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Nama Pelapor</dt>
+                    <dd class="text-sm text-slate-800">{{ $report->pelapor->name ?? '—' }}</dd>
+                </div>
 
-                        <p class="mt-1 text-xs text-slate-500">
-                            {{ \Illuminate\Support\Carbon::parse($item->tanggal_pembaruan)->format('d/m/Y H:i') }}
-                        </p>
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Email</dt>
+                    <dd class="text-sm text-slate-800">{{ $report->pelapor->email ?? '—' }}</dd>
+                </div>
+            </dl>
+        </section>
 
-                        <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
-                            {{ $item->catatan ?: 'Tidak ada catatan.' }}
-                        </p>
+        <section class="mb-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+            <h2 class="mb-6 text-lg font-bold text-slate-900">Informasi Verifikasi dan Penugasan</h2>
 
-                        @if ($item->foto_bukti)
-                            <img
-                                class="mt-4 max-h-[420px] w-full max-w-xl rounded-xl border border-slate-200 bg-slate-50 object-contain"
-                                src="{{ route('reports.history-photo', ['id' => $report->laporan_id, 'penangananId' => $item->penanganan_id]) }}"
-                                alt="Foto bukti riwayat {{ $item->status_penanganan }}"
-                                loading="lazy"
-                            >
-                        @endif
-                    </article>
-                @endforeach
-            </div>
-        @endif
-    </section>
-</div>
-@endsection
+            <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Admin Verifikator</dt>
+                    <dd class="text-sm text-slate-800">{{ $report->adminVerifikator->name ?? 'Belum diverifikasi' }}</dd>
+                </div>
+
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Petugas Lapangan</dt>
+                    <dd class="text-sm text-slate-800">{{ $report->petugas->name ?? 'Belum ditugaskan' }}</dd>
+                </div>
+
+                <div>
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Tanggal Ditugaskan</dt>
+                    <dd class="text-sm text-slate-800">
+                        {{ $report->tanggal_ditugaskan ? \Illuminate\Support\Carbon::parse($report->tanggal_ditugaskan)->format('d/m/Y H:i') : '—' }}
+                    </dd>
+                </div>
+
+                <div class="sm:col-span-2">
+                    <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Catatan Verifikasi</dt>
+                    <dd class="whitespace-pre-line text-sm leading-6 text-slate-800">
+                        {{ $report->catatan_verifikasi ?: 'Belum ada catatan verifikasi.' }}
+                    </dd>
+                </div>
+            </dl>
+        </section>
+
+        <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
+            <h2 class="mb-6 text-lg font-bold text-slate-900">Riwayat Penanganan</h2>
+
+            @forelse ($report->riwayatPenanganan ?? [] as $item)
+                <article class="mb-4 rounded-xl border border-slate-200 p-5 last:mb-0">
+                    <h3 class="font-bold text-slate-800">
+                        {{ $item->status_penanganan ?? 'Pembaruan Status' }}
+                    </h3>
+
+                    <p class="mt-1 text-xs text-slate-500">
+                        {{ $item->tanggal_pembaruan ? \Illuminate\Support\Carbon::parse($item->tanggal_pembaruan)->format('d/m/Y H:i') : '—' }}
+                    </p>
+
+                    <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
+                        {{ $item->catatan ?: 'Tidak ada catatan.' }}
+                    </p>
+                </article>
+            @empty
+                <div class="rounded-xl border border-dashed border-slate-300 px-5 py-8 text-center">
+                    <p class="text-sm text-slate-500">Belum ada riwayat penanganan untuk laporan ini.</p>
+                </div>
+            @endforelse
+        </section>
+
+    </div>
+    @endsection
+
+@endif
