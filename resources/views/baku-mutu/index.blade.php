@@ -11,7 +11,7 @@
     <div class="bg-white rounded-2xl border border-slate-200/80 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
         <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-600 block mb-1">
-                STANDAR REGULASI & KELAYAKAN AIR (PBI-18)
+                STANDAR REGULASI & KELAYAKAN AIR
             </span>
             <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">
                 Batas Baku Mutu Parameter Air

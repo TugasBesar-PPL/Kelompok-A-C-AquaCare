@@ -89,14 +89,14 @@
             <nav class="flex-1 px-4 py-6 space-y-2 text-sm font-medium">
                 @auth
                     @if(Auth::user()->isAdmin())
-                        <!-- Menu Admin: Arrival (PBI-18, FD-03) -->
+                        <!-- Pengaturan & Standar -->
                         <div class="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Pengaturan & Standar
                         </div>
                         <a href="{{ route('baku-mutu.admin.index') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('baku-mutu.admin.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                             <i class="fa-solid fa-sliders w-5 text-center"></i>
-                            <span>Baku Mutu Air (PBI-18)</span>
+                            <span>Baku Mutu Air</span>
                         </a>
 
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
@@ -105,33 +105,27 @@
                         <a href="{{ route('admin.users.index') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.users.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                             <i class="fa-solid fa-users-gear w-5 text-center"></i>
-                            <span>Kelola Akun (FD-03)</span>
+                            <span>Kelola Akun</span>
                         </a>
 
-                        <!-- Menu Admin: Fadhlan (PBI-01, PBI-12) -->
+                        <!-- Data Titik Air & Konten -->
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Modul Fadhlan (PBI-01, 12)
+                            Data Titik Air & Konten
                         </div>
                         <a href="{{ route('water-points.index') }}"
-                           class="flex items-center justify-between px-4 py-3 rounded-xl transition-all {{ request()->routeIs('water-points.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid fa-faucet-drip w-5 text-center"></i>
-                                <span>Titik Sumber Air</span>
-                            </div>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">PBI-01</span>
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('water-points.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-faucet-drip w-5 text-center"></i>
+                            <span>Titik Sumber Air</span>
                         </a>
                         <a href="{{ route('announcements.index') }}"
-                           class="flex items-center justify-between px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.*') && !request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid fa-bullhorn w-5 text-center"></i>
-                                <span>Pengumuman & Edukasi</span>
-                            </div>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">PBI-12</span>
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.*') && !request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-bullhorn w-5 text-center"></i>
+                            <span>Pengumuman & Edukasi</span>
                         </a>
 
                         <!-- Portal Warga -->
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Portal Warga
+                            Layanan Publik
                         </div>
                         <a href="{{ route('announcements.warga') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
@@ -139,20 +133,20 @@
                             <span>Edukasi & Info Warga</span>
                         </a>
 
-                        <!-- Sprint 2 Placeholder -->
+                        <!-- Layanan Peta (Placeholder) -->
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Sprint 2 (Belum Aktif)
+                            Fitur Mendatang
                         </div>
                         <a href="#" class="flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 cursor-not-allowed">
                             <div class="flex items-center gap-3">
                                 <i class="fa-solid fa-map-location-dot w-5 text-center"></i>
                                 <span>Peta Titik Air</span>
                             </div>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500">PBI-10</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-400 font-medium">Segera</span>
                         </a>
 
                     @else
-                        <!-- Menu Petugas & Warga: Arrival -->
+                        <!-- Menu Petugas & Warga -->
                         <div class="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Informasi Kualitas Air
                         </div>
@@ -162,7 +156,7 @@
                             <span>Standar Baku Mutu Air</span>
                         </a>
 
-                        <!-- Portal Warga: Fadhlan -->
+                        <!-- Portal Warga -->
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Portal Warga
                         </div>
@@ -293,7 +287,7 @@
             <!-- Footer -->
             <footer class="px-8 py-4 border-t border-slate-200/80 bg-white text-xs text-slate-400 flex justify-between items-center">
                 <span>&copy; 2026 AquaCare - Platform Monitoring dan Pelaporan Air Bersih (SDG 6)</span>
-                <span>PBI-18 &amp; Fitur Dasar: Arrival &bull; PBI-01 &amp; PBI-12: Fadhlan</span>
+                <span>Sistem Terintegrasi Air Bersih</span>
             </footer>
         </div>
     </div>

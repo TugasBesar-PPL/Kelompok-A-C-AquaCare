@@ -13,7 +13,7 @@
         <!-- Add User Form (FD-03) -->
         <div class="lg:col-span-1 bg-white rounded-2xl border border-slate-200/80 p-6 shadow-sm">
             <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-600 block mb-1">
-                TAMBAH AKUN PETUGAS (FD-03)
+                TAMBAH AKUN PETUGAS
             </span>
             <h2 class="text-lg font-bold text-slate-900 tracking-tight mb-4">
                 Buat Akun Baru

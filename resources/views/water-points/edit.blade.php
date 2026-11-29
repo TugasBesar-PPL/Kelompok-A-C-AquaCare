@@ -9,15 +9,7 @@
     {{-- Page Header --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
         <div class="flex items-start justify-between gap-4">
-            <div class="space-y-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 text-white shadow-sm">
-                        <i class="fa-solid fa-water"></i> PBI-01
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-                        <i class="fa-solid fa-tag fa-xs"></i> UC-01.3
-                    </span>
-                </div>
+            <div class="space-y-1">
                 <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Ubah Data Titik Sumber Air</h1>
                 <p class="text-xs text-slate-500 leading-relaxed">Memperbarui informasi untuk titik: <span class="font-semibold text-slate-700">{{ $point->nama }}</span></p>
             </div>

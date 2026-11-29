@@ -9,15 +9,7 @@
     {{-- Page Header --}}
     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
         <div class="flex items-start justify-between gap-4">
-            <div class="space-y-2">
-                <div class="flex items-center gap-2 flex-wrap">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-purple-600 text-white shadow-sm">
-                        <i class="fa-solid fa-bullhorn"></i> PBI-12
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">
-                        <i class="fa-solid fa-tag fa-xs"></i> UC-12.1
-                    </span>
-                </div>
+            <div class="space-y-1">
                 <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Terbitkan Pengumuman / Edukasi</h1>
                 <p class="text-xs text-slate-500 leading-relaxed">Buat artikel edukasi kualitas air bersih atau pengumuman resmi bagi warga.</p>
             </div>

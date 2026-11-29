@@ -11,7 +11,7 @@
         <!-- Header Section -->
         <div class="mb-8">
             <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-600 block mb-1">
-                PEMBARUAN STANDAR (PBI-18)
+                PEMBARUAN STANDAR
             </span>
             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">
                 Ubah Baku Mutu: {{ $parameter->nama_parameter }}

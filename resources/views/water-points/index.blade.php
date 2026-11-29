@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'AquaCare - Manajemen Titik Sumber Air (PBI-01)')
+@section('title', 'AquaCare - Manajemen Titik Sumber Air')
 @section('breadcrumb', 'Titik Sumber Air')
 
 @section('content')
@@ -9,14 +9,6 @@
     <!-- Page Header -->
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color: #e0f2fe; color: #075985;">
-                    PBI-01 &bull; PIC: Fadhlan S.
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
-                    Use Case UC-01 s/d UC-04
-                </span>
-            </div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Manajemen Titik Sumber Air</h1>
             <p class="text-xs text-slate-500 mt-1 max-w-2xl">
                 Kelola data induk titik sumber air (tambah, ubah, hapus) sebagai lokasi pemantauan kualitas air bersih di wilayah.

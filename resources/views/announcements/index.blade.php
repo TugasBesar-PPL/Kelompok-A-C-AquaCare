@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'AquaCare - Manajemen Pengumuman & Edukasi (PBI-12)')
+@section('title', 'AquaCare - Pengumuman & Edukasi Air Bersih')
 @section('breadcrumb', 'Pengumuman & Edukasi')
 
 @section('content')
@@ -9,14 +9,6 @@
     <!-- Page Header -->
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background-color: #f0f9ff; color: #075985;">
-                    PBI-12 &bull; PIC: Fadhlan S.
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
-                    Use Case UC-16 s/d UC-18
-                </span>
-            </div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Pengumuman &amp; Edukasi Air Bersih</h1>
             <p class="text-xs text-slate-500 mt-1 max-w-2xl">
                 Terbitkan, perbarui, dan kelola artikel edukasi air bersih serta pengumuman operasional. Status Draft tidak tampil ke warga.

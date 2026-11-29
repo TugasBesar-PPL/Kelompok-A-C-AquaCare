@@ -9,10 +9,7 @@
     {{-- Hero Header --}}
     <div class="bg-gradient-to-r from-blue-700 via-blue-600 to-cyan-500 rounded-2xl p-8 text-white shadow-lg shadow-blue-500/20 relative overflow-hidden">
         <div class="max-w-2xl relative z-10 space-y-3">
-            <div class="flex items-center gap-2 flex-wrap">
-                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/20 backdrop-blur text-white">
-                    <i class="fa-solid fa-bullhorn"></i> PBI-12
-                </span>
+            <div>
                 <span class="inline-block px-3 py-1 bg-white/15 backdrop-blur rounded-full text-xs font-semibold uppercase tracking-wider text-white/90">
                     Pusat Informasi & Edukasi Warga
                 </span>
