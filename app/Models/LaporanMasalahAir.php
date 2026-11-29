@@ -64,6 +64,62 @@ class LaporanMasalahAir extends Model
         ];
     }
 
+    /**
+     * Return a readable location for HTML while preserving the original value
+     * in storage and the structured location cast used by report details.
+     */
+    public function getLokasiTeksAttribute(): string
+    {
+        $value = $this->attributes['lokasi'] ?? null;
+
+        if (is_string($value)) {
+            if (trim($value) === '') {
+                return '-';
+            }
+
+            $decoded = json_decode($value, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $value = $decoded;
+            }
+        }
+
+        if (is_string($value)) {
+            return trim($value) !== '' ? trim($value) : '-';
+        }
+
+        if (! is_array($value) || $value === []) {
+            return '-';
+        }
+
+        foreach (['alamat', 'address', 'alamat_lengkap', 'formatted_address'] as $key) {
+            if (isset($value[$key]) && is_scalar($value[$key]) && trim((string) $value[$key]) !== '') {
+                return trim((string) $value[$key]);
+            }
+        }
+
+        $parts = [];
+        foreach ($value as $key => $part) {
+            if (in_array(strtolower((string) $key), ['latitude', 'longitude', 'lat', 'lng', 'long'], true)) {
+                continue;
+            }
+
+            if (is_scalar($part) && trim((string) $part) !== '') {
+                $label = is_string($key) ? ucfirst(str_replace(['_', '-'], ' ', $key)).': ' : '';
+                $parts[] = $label.trim((string) $part);
+            } elseif (is_array($part)) {
+                $nested = implode(', ', array_filter(array_map(
+                    static fn ($item): string => is_scalar($item) ? trim((string) $item) : '',
+                    $part,
+                )));
+                if ($nested !== '') {
+                    $parts[] = $nested;
+                }
+            }
+        }
+
+        return $parts !== [] ? implode(', ', $parts) : '-';
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'id');

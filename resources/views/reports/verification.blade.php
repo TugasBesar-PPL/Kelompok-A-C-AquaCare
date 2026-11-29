@@ -128,7 +128,7 @@
                             <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700 mb-0.5">
                                 {{ $lap->wilayah }}
                             </span>
-                            <span class="block text-slate-600 text-[11px] truncate max-w-[140px]" title="{{ $lap->lokasi }}">{{ $lap->lokasi }}</span>
+                            <span class="block text-slate-600 text-[11px] truncate max-w-[140px]" title="{{ $lap->lokasi_teks }}">{{ $lap->lokasi_teks }}</span>
                         </td>
 
                         <!-- Foto Bukti -->
@@ -478,6 +478,43 @@
 
 @section('scripts')
 <script>
+    function formatLokasi(lokasi) {
+        if (typeof lokasi === 'string') {
+            const trimmed = lokasi.trim();
+            if (!trimmed) return '-';
+
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (parsed !== lokasi) return formatLokasi(parsed);
+            } catch (_) {
+                return trimmed;
+            }
+
+            return trimmed;
+        }
+
+        if (lokasi === null || lokasi === undefined) return '-';
+        if (Array.isArray(lokasi)) {
+            const values = lokasi.map(formatLokasi).filter(value => value !== '-');
+            return values.length ? values.join(', ') : '-';
+        }
+        if (typeof lokasi === 'object') {
+            for (const key of ['alamat', 'address', 'alamat_lengkap', 'formatted_address']) {
+                if (lokasi[key] !== null && lokasi[key] !== undefined && String(lokasi[key]).trim()) {
+                    return String(lokasi[key]).trim();
+                }
+            }
+
+            const parts = Object.entries(lokasi)
+                .filter(([key, value]) => !['latitude', 'longitude', 'lat', 'lng', 'long'].includes(key.toLowerCase()) && value !== null && value !== '')
+                .map(([key, value]) => `${key.replaceAll('_', ' ')}: ${typeof value === 'object' ? formatLokasi(value) : String(value)}`)
+                .filter(value => !value.endsWith(': -'));
+            return parts.length ? parts.join(', ') : '-';
+        }
+
+        return String(lokasi).trim() || '-';
+    }
+
     function openVerificationModal(lap) {
         const form = document.getElementById('verificationForm');
         form.action = `/reports/${lap.laporan_id}/verification`;
@@ -487,7 +524,7 @@
             day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
         });
         document.getElementById('modalKategori').innerText = lap.kategori_masalah;
-        document.getElementById('modalWilayahLokasi').innerText = `${lap.wilayah} - ${lap.lokasi}`;
+        document.getElementById('modalWilayahLokasi').innerText = `${lap.wilayah || '-'} - ${formatLokasi(lap.lokasi)}`;
         document.getElementById('modalDeskripsi').innerText = lap.deskripsi;
 
         const fotoWrapper = document.getElementById('modalFotoWrapper');
@@ -549,7 +586,7 @@
         document.getElementById('detailKode').innerText = lap.kode_laporan;
         document.getElementById('detailPelapor').innerText = `Pelapor: ${lap.pelapor ? lap.pelapor.name : 'Warga'}`;
         document.getElementById('detailKategori').innerText = lap.kategori_masalah;
-        document.getElementById('detailLokasi').innerText = `${lap.wilayah} - ${lap.lokasi}`;
+        document.getElementById('detailLokasi').innerText = `${lap.wilayah || '-'} - ${formatLokasi(lap.lokasi)}`;
         document.getElementById('detailPetugas').innerText = lap.petugas ? `${lap.petugas.name}` : '-';
         document.getElementById('detailPrioritas').innerText = lap.prioritas || '-';
         document.getElementById('detailDeskripsi').innerText = lap.deskripsi;
