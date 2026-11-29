@@ -13,10 +13,10 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Baku Mutu Parameter Air (PBI-18)
+        // ── Arrival: Baku Mutu Parameter Air (PBI-18) ──
         $this->call(BakuMutuParameterSeeder::class);
 
-        // 2. Akun Pengguna Dasar (FD-01, FD-02, FD-03)
+        // ── Arrival: Akun Pengguna Dasar (FD-01, FD-02, FD-03) ──
         // Admin (Arrival Sudrajat - PIC PBI-18 & Fitur Dasar)
         User::firstOrCreate(
             ['email' => 'admin@aquacare.id'],
@@ -64,5 +64,11 @@ class DatabaseSeeder extends Seeder
                 'phone' => '081288776655',
             ]
         );
+
+        // ── Fadhlan: Titik Sumber Air & Pengumuman (PBI-01, PBI-12) ──
+        $this->call([
+            TitikSumberAirSeeder::class,
+            PengumumanSeeder::class,
+        ]);
     }
 }

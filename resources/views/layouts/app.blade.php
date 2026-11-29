@@ -32,6 +32,7 @@
                         },
                         navy: {
                             800: '#172234',
+                            850: '#1e293b',
                             900: '#0f172a',
                             950: '#0b1329',
                         }
@@ -44,9 +45,17 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Leaflet CSS & JS (untuk peta picker di form water-points) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .custom-popup .leaflet-popup-content-wrapper {
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 4px;
         }
     </style>
 </head>
@@ -54,7 +63,7 @@
 
     <div class="flex flex-1 min-h-screen">
         <!-- Sidebar Navigation -->
-        <aside class="w-64 bg-navy-950 text-slate-300 flex flex-col shrink-0 shadow-lg">
+        <aside class="w-64 bg-navy-950 text-slate-300 flex flex-col shrink-0 shadow-lg" style="background-color: #0f172a;">
             <!-- Brand Logo -->
             <div class="h-20 px-6 flex items-center gap-3 border-b border-slate-800/80">
                 <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xl shadow-inner">
@@ -80,11 +89,11 @@
             <nav class="flex-1 px-4 py-6 space-y-2 text-sm font-medium">
                 @auth
                     @if(Auth::user()->isAdmin())
-                        <!-- Menu Admin -->
+                        <!-- Menu Admin: Arrival (PBI-18, FD-03) -->
                         <div class="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Pengaturan & Standar
                         </div>
-                        <a href="{{ route('baku-mutu.admin.index') }}" 
+                        <a href="{{ route('baku-mutu.admin.index') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('baku-mutu.admin.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                             <i class="fa-solid fa-sliders w-5 text-center"></i>
                             <span>Baku Mutu Air (PBI-18)</span>
@@ -93,29 +102,83 @@
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Manajemen Akun
                         </div>
-                        <a href="{{ route('admin.users.index') }}" 
+                        <a href="{{ route('admin.users.index') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.users.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                             <i class="fa-solid fa-users-gear w-5 text-center"></i>
                             <span>Kelola Akun (FD-03)</span>
                         </a>
+
+                        <!-- Menu Admin: Fadhlan (PBI-01, PBI-12) -->
+                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Modul Fadhlan (PBI-01, 12)
+                        </div>
+                        <a href="{{ route('water-points.index') }}"
+                           class="flex items-center justify-between px-4 py-3 rounded-xl transition-all {{ request()->routeIs('water-points.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-faucet-drip w-5 text-center"></i>
+                                <span>Titik Sumber Air</span>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">PBI-01</span>
+                        </a>
+                        <a href="{{ route('announcements.index') }}"
+                           class="flex items-center justify-between px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.*') && !request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-bullhorn w-5 text-center"></i>
+                                <span>Pengumuman & Edukasi</span>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">PBI-12</span>
+                        </a>
+
+                        <!-- Portal Warga -->
+                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Portal Warga
+                        </div>
+                        <a href="{{ route('announcements.warga') }}"
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-book-open w-5 text-center"></i>
+                            <span>Edukasi & Info Warga</span>
+                        </a>
+
+                        <!-- Sprint 2 Placeholder -->
+                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Sprint 2 (Belum Aktif)
+                        </div>
+                        <a href="#" class="flex items-center justify-between px-4 py-3 rounded-xl text-slate-600 cursor-not-allowed">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-map-location-dot w-5 text-center"></i>
+                                <span>Peta Titik Air</span>
+                            </div>
+                            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-500">PBI-10</span>
+                        </a>
+
                     @else
-                        <!-- Menu Petugas & Warga -->
+                        <!-- Menu Petugas & Warga: Arrival -->
                         <div class="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Informasi Kualitas Air
                         </div>
-                        <a href="{{ route('baku-mutu.index') }}" 
+                        <a href="{{ route('baku-mutu.index') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('baku-mutu.index') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                             <i class="fa-solid fa-flask-vial w-5 text-center"></i>
                             <span>Standar Baku Mutu Air</span>
                         </a>
+
+                        <!-- Portal Warga: Fadhlan -->
+                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Portal Warga
+                        </div>
+                        <a href="{{ route('announcements.warga') }}"
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-book-open w-5 text-center"></i>
+                            <span>Edukasi & Info Warga</span>
+                        </a>
                     @endif
                 @else
-                    <a href="{{ route('login') }}" 
+                    <a href="{{ route('login') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/60 transition-all">
                         <i class="fa-solid fa-right-to-bracket w-5 text-center"></i>
                         <span>Masuk ke Akun</span>
                     </a>
-                    <a href="{{ route('register') }}" 
+                    <a href="{{ route('register') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/60 transition-all">
                         <i class="fa-solid fa-user-plus w-5 text-center"></i>
                         <span>Daftar Akun Warga</span>
@@ -123,9 +186,9 @@
                 @endauth
             </nav>
 
-            <!-- Bottom User Card / Logout -->
+            <!-- Bottom User Card / Logout (Arrival) -->
             @auth
-            <div class="p-4 border-t border-slate-800/80 bg-navy-900/40 flex items-center justify-between">
+            <div class="p-4 border-t border-slate-800/80 bg-navy-900/40 flex items-center justify-between" style="background-color: rgba(9,13,22,0.6);">
                 <div class="flex items-center gap-3 overflow-hidden">
                     <div class="w-9 h-9 rounded-full bg-cyan-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
                         {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
@@ -155,7 +218,7 @@
                         AQUACARE / @yield('breadcrumb-parent', Auth::check() ? strtoupper(Auth::user()->role) : 'PORTAL')
                     </span>
                     <h2 class="text-lg font-bold text-slate-800">
-                        @yield('breadcrumb-title', 'Halaman')
+                        @yield('breadcrumb', 'Dashboard')
                     </h2>
                 </div>
 
@@ -182,6 +245,16 @@
                             <span>{{ session('success') }}</span>
                         </div>
                         <button onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-bold">&times;</button>
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between text-sm shadow-xs">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
+                            <span>{{ session('error') }}</span>
+                        </div>
+                        <button onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 font-bold">&times;</button>
                     </div>
                 @endif
 
@@ -220,11 +293,11 @@
             <!-- Footer -->
             <footer class="px-8 py-4 border-t border-slate-200/80 bg-white text-xs text-slate-400 flex justify-between items-center">
                 <span>&copy; 2026 AquaCare - Platform Monitoring dan Pelaporan Air Bersih (SDG 6)</span>
-                <span>Modul PBI-18 & Fitur Dasar &bull; PIC: Arrival Sudrajat</span>
+                <span>PBI-18 &amp; Fitur Dasar: Arrival &bull; PBI-01 &amp; PBI-12: Fadhlan</span>
             </footer>
         </div>
     </div>
 
-    @yield('scripts')
+    @stack('scripts')
 </body>
 </html>

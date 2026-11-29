@@ -58,3 +58,6 @@ Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
     Route::put('/{kode}', [BakuMutuController::class, 'update'])->name('update');
     Route::get('/{kode}/history', [BakuMutuController::class, 'history'])->name('history');
 });
+
+// ── 4. Routes Fadhlan (PBI-01 & PBI-12) ──────────────────────────────────
+require base_path('routes/water_and_education.php');
