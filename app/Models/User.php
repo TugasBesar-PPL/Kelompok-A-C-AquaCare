@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -67,5 +66,25 @@ class User extends Authenticatable
     public function isWarga(): bool
     {
         return $this->role === 'warga';
+    }
+
+    public function laporanDibuat()
+    {
+        return $this->hasMany(LaporanMasalahAir::class, 'user_id');
+    }
+
+    public function laporanDitugaskan()
+    {
+        return $this->hasMany(LaporanMasalahAir::class, 'petugas_id');
+    }
+
+    public function laporanDiverifikasi()
+    {
+        return $this->hasMany(LaporanMasalahAir::class, 'admin_verifikator_id');
+    }
+
+    public function jadwalPemeriksaan()
+    {
+        return $this->hasMany(JadwalPemeriksaan::class, 'petugas_id');
     }
 }

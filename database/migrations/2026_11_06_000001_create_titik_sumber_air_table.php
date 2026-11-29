@@ -15,6 +15,17 @@ return new class extends Migration
     {
         Schema::create('titik_sumber_air', function (Blueprint $table) {
             $table->id('titik_air_id');
+            $table->string('kode_titik')->unique(); // e.g. ST-01, ST-03
+            $table->string('nama'); // e.g. Sumur Bor RW 03
+            $table->string('jenis'); // Sumur Bor, Mata Air, PDAM, Sumur Gali
+            $table->string('alamat');
+            $table->string('wilayah'); // RW 01, RW 02, RW 03, etc.
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
+            $table->string('foto')->nullable();
+            $table->enum('status_terkini', ['Layak', 'Waspada', 'Tidak Layak'])->default('Layak');
+            $table->timestamp('pengukuran_terakhir')->nullable();
+            $table->timestamps();
             $table->string('nama', 255);
             $table->string('jenis', 255); // Sumur Bor, Sumur Gali, Mata Air, PDAM, dll
             $table->string('alamat', 255);
