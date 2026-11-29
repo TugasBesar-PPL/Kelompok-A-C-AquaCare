@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BakuMutuController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InspectionController;
+use App\Http\Controllers\MonitoringKualitasAirController;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -64,3 +67,11 @@ Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
 
 // ── 4. Routes Fadhlan (PBI-01 & PBI-12) ──────────────────────────────────
 require base_path('routes/water_and_education.php');
+
+// ── 5. Monitoring Kualitas Air (PBI-03 & PBI-05) ─────────────────────────
+Route::get('/monitoring', [MonitoringKualitasAirController::class, 'index'])->name('monitoring.index');
+Route::get('/monitoring/input', [MonitoringKualitasAirController::class, 'create'])->name('monitoring.create');
+Route::post('/monitoring/input', [MonitoringKualitasAirController::class, 'store'])->name('monitoring.store');
+Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 'show'])->name('monitoring.show');
+
+Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])->name('water-points.history');

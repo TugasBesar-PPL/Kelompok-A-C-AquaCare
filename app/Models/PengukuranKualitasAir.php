@@ -34,6 +34,11 @@ class PengukuranKualitasAir extends Model
         'sisa_klor' => 'float',
     ];
 
+    public function titikSumberAir()
+    {
+        return $this->belongsTo(TitikSumberAir::class, 'titik_air_id', 'titik_air_id');
+    }
+
     public function titikAir()
     {
         return $this->belongsTo(TitikSumberAir::class, 'titik_air_id', 'titik_air_id');
@@ -44,4 +49,3 @@ class PengukuranKualitasAir extends Model
         return $this->belongsTo(User::class, 'petugas_id');
     }
 }
-

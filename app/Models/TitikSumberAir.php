@@ -13,6 +13,7 @@ class TitikSumberAir extends Model
     protected $primaryKey = 'titik_air_id';
 
     protected $fillable = [
+        'kode_titik',
         'nama',
         'jenis',
         'alamat',
@@ -56,11 +57,12 @@ class TitikSumberAir extends Model
     }
 
     /**
-     * Relasi ke pengukuran kualitas air (PBI-03 / PBI-04)
+     * Relasi ke pengukuran kualitas air (PBI-03 / PBI-04 / PBI-05)
      */
     public function pengukuran()
     {
-        return $this->hasMany(PengukuranKualitasAir::class, 'titik_air_id', 'titik_air_id');
+        return $this->hasMany(PengukuranKualitasAir::class, 'titik_air_id', 'titik_air_id')
+            ->orderByDesc('tanggal_pengukuran');
     }
 
     /**
@@ -69,7 +71,6 @@ class TitikSumberAir extends Model
      */
     public function hasPengukuran(): bool
     {
-        // Cek jika tabel pengukuran_kualitas_air ada dan berisi data terkait
         try {
             return \Illuminate\Support\Facades\DB::table('pengukuran_kualitas_air')
                 ->where('titik_air_id', $this->titik_air_id)
@@ -79,4 +80,3 @@ class TitikSumberAir extends Model
         }
     }
 }
-
