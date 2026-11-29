@@ -19,17 +19,21 @@ Route::prefix('api')->group(function () {
 
     // PBI-01: Titik Sumber Air
     Route::get('/water-points', [WaterPointController::class, 'index']);
-    Route::post('/water-points', [WaterPointController::class, 'store']);
     Route::get('/water-points/{id}', [WaterPointController::class, 'show']);
-    Route::put('/water-points/{id}', [WaterPointController::class, 'update']);
-    Route::delete('/water-points/{id}', [WaterPointController::class, 'destroy']);
 
     // PBI-12: Pengumuman & Edukasi Air Bersih
     Route::get('/announcements', [AnnouncementController::class, 'index']);
-    Route::post('/announcements', [AnnouncementController::class, 'store']);
     Route::get('/announcements/{id}', [AnnouncementController::class, 'show']);
-    Route::put('/announcements/{id}', [AnnouncementController::class, 'update']);
-    Route::delete('/announcements/{id}', [AnnouncementController::class, 'destroy']);
+
+    Route::middleware(['auth', 'role:admin'])->group(function () {
+        Route::post('/water-points', [WaterPointController::class, 'store']);
+        Route::put('/water-points/{id}', [WaterPointController::class, 'update']);
+        Route::delete('/water-points/{id}', [WaterPointController::class, 'destroy']);
+
+        Route::post('/announcements', [AnnouncementController::class, 'store']);
+        Route::put('/announcements/{id}', [AnnouncementController::class, 'update']);
+        Route::delete('/announcements/{id}', [AnnouncementController::class, 'destroy']);
+    });
 });
 
 // ==========================================
@@ -42,7 +46,7 @@ Route::middleware(['web'])->group(function () {
     Route::get('/edukasi/{id}', [AnnouncementController::class, 'show'])->name('announcements.warga.show');
 
     // Admin Panel (PBI-01 & PBI-12)
-    Route::prefix('admin')->group(function () {
+    Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         Route::resource('water-points', WaterPointController::class);
         Route::resource('announcements', AnnouncementController::class);
     });

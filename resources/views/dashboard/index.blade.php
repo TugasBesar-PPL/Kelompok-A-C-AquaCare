@@ -157,14 +157,14 @@
                             <td class="px-5 py-3 text-center whitespace-nowrap">
                                 @if($lap->status_laporan === 'Menunggu')
                                     <!-- Tombol Verifikasi Menonjol (Cyan Sesuai Mockup Gambar 8) -->
-                                    <button onclick="openVerificationModal({{ json_encode($lap) }})" 
+                                    <button onclick="openVerificationModal({{ json_encode($lap) }})"
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold text-xs rounded-md shadow-xs transition-colors">
                                         <i class="fa-solid fa-clipboard-check text-[11px]"></i>
                                         <span>Verifikasi</span>
                                     </button>
                                 @else
                                     <!-- Tombol Detail (Outline Sesuai Mockup Gambar 8) -->
-                                    <button onclick="openDetailModal({{ json_encode($lap) }})" 
+                                    <button onclick="openDetailModal({{ json_encode($lap) }})"
                                             class="inline-flex items-center px-3 py-1.5 border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium text-xs rounded-md transition-colors">
                                         Detail
                                     </button>
@@ -237,7 +237,7 @@
                     @foreach($pengukuranTerbaru as $ukur)
                     <div class="grid grid-cols-12 py-2.5 items-center text-xs">
                         <div class="col-span-6 font-medium text-slate-800 truncate" title="{{ $ukur->titikAir->nama ?? '-' }}">
-                            <span class="font-bold text-slate-900">{{ $ukur->titikAir->kode_titik ?? '' }}</span> 
+                            <span class="font-bold text-slate-900">{{ $ukur->titikAir->kode_titik ?? '' }}</span>
                             <span class="text-slate-600">{{ Str::limit($ukur->titikAir->nama ?? '-', 14) }}</span>
                         </div>
                         <div class="col-span-3 text-center font-bold text-slate-700">
@@ -268,7 +268,7 @@
 <!-- ========================================== -->
 <div id="verificationModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 transform transition-all">
-        
+
         <!-- Header Modal -->
         <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -352,7 +352,7 @@
 
                 <!-- Bagian 1: Form Penugasan Petugas (Jika Diterima) -->
                 <div id="sectionTerima" class="space-y-4 pt-2 border-t border-slate-100">
-                    
+
                     <!-- Pilih Petugas Lapangan Aktif (UC-11) -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
@@ -579,4 +579,3 @@
     }
 </script>
 @endsection
-

@@ -62,22 +62,22 @@
 
     <!-- Filter Bar -->
     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        
+
         <!-- Status Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-            <a href="{{ route('inspections.index', ['status' => 'dijadwalkan']) }}" 
+            <a href="{{ route('inspections.index', ['status' => 'dijadwalkan']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap {{ request('status', 'dijadwalkan') === 'dijadwalkan' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dijadwalkan ({{ $counts['dijadwalkan'] }})
             </a>
-            <a href="{{ route('inspections.index', ['status' => 'selesai']) }}" 
+            <a href="{{ route('inspections.index', ['status' => 'selesai']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'selesai' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Selesai ({{ $counts['selesai'] }})
             </a>
-            <a href="{{ route('inspections.index', ['status' => 'dibatalkan']) }}" 
+            <a href="{{ route('inspections.index', ['status' => 'dibatalkan']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'dibatalkan' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dibatalkan ({{ $counts['dibatalkan'] }})
             </a>
-            <a href="{{ route('inspections.index', ['status' => 'all']) }}" 
+            <a href="{{ route('inspections.index', ['status' => 'all']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Semua ({{ $counts['all'] }})
             </a>
@@ -86,7 +86,7 @@
         <!-- Filter Dropdowns -->
         <form method="GET" action="{{ route('inspections.index') }}" class="flex items-center gap-2 w-full md:w-auto">
             <input type="hidden" name="status" value="{{ request('status', 'dijadwalkan') }}">
-            
+
             <select name="water_point_id" onchange="this.form.submit()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-cyan-500">
                 <option value="">Semua Titik Air</option>
                 @foreach($titikAirList as $t)
@@ -178,8 +178,8 @@
                                         @csrf
                                         @method('PATCH')
                                         <input type="hidden" name="status" value="selesai">
-                                        <button type="submit" onclick="return confirm('Tandai pemeriksaan di {{ $item->titikAir->nama }} telah selesai?')" 
-                                                class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-md shadow-xs transition-colors text-[11px] inline-flex items-center gap-1" 
+                                        <button type="submit" onclick="return confirm('Tandai pemeriksaan di {{ $item->titikAir->nama }} telah selesai?')"
+                                                class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-md shadow-xs transition-colors text-[11px] inline-flex items-center gap-1"
                                                 title="Tandai Selesai (UC-14)">
                                             <i class="fa-solid fa-check"></i>
                                             <span>Selesai</span>
@@ -188,8 +188,8 @@
 
                                     @if(!$isPetugasOnly)
                                         <!-- Aksi Ubah / Pindahkan Jadwal (UC-13 A3) -->
-                                        <button onclick="openEditModal({{ json_encode($item) }})" 
-                                                class="px-2.5 py-1.5 border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold rounded-md transition-colors text-[11px]" 
+                                        <button onclick="openEditModal({{ json_encode($item) }})"
+                                                class="px-2.5 py-1.5 border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold rounded-md transition-colors text-[11px]"
                                                 title="Pindahkan / Ubah Jadwal">
                                             <i class="fa-solid fa-pen-to-square"></i>
                                         </button>
@@ -199,8 +199,8 @@
                                             @csrf
                                             @method('PATCH')
                                             <input type="hidden" name="status" value="dibatalkan">
-                                            <button type="submit" onclick="return confirm('Batalkan jadwal pemeriksaan ini?')" 
-                                                    class="px-2.5 py-1.5 border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold rounded-md transition-colors text-[11px]" 
+                                            <button type="submit" onclick="return confirm('Batalkan jadwal pemeriksaan ini?')"
+                                                    class="px-2.5 py-1.5 border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold rounded-md transition-colors text-[11px]"
                                                     title="Batalkan">
                                                 <i class="fa-solid fa-ban"></i>
                                             </button>
@@ -297,7 +297,7 @@
                         <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">
                             Tanggal & Jam Mulai <span class="text-rose-500">*</span>
                         </label>
-                        <input type="datetime-local" name="tanggal_jadwal" value="{{ old('tanggal_jadwal', now()->addDay()->format('Y-m-d\TH:00')) }}" required 
+                        <input type="datetime-local" name="tanggal_jadwal" value="{{ old('tanggal_jadwal', now()->addDay()->format('Y-m-d\TH:00')) }}" required
                                class="w-full p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                     </div>
                     <div>
@@ -373,7 +373,7 @@
                         <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">
                             Tanggal & Jam Baru <span class="text-rose-500">*</span>
                         </label>
-                        <input type="datetime-local" name="tanggal_jadwal" id="editTanggalJadwal" required 
+                        <input type="datetime-local" name="tanggal_jadwal" id="editTanggalJadwal" required
                                class="w-full p-2.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                     </div>
                     <div>
@@ -427,7 +427,7 @@
         form.action = `/inspections/${item.jadwal_id}`;
 
         document.getElementById('editOfficerSelect').value = item.petugas_id;
-        
+
         // format ISO datetime to YYYY-MM-DDTHH:mm
         const dateObj = new Date(item.tanggal_jadwal);
         const year = dateObj.getFullYear();

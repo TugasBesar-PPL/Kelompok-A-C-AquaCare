@@ -50,4 +50,3 @@ class Pengumuman extends Model
         return $query->where('kategori', 'pengumuman');
     }
 }
-

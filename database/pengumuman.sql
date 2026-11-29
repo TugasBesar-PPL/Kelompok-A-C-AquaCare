@@ -12,4 +12,3 @@ CREATE TABLE pengumuman (
   INDEX idx_pengumuman_kategori (kategori),
   INDEX idx_pengumuman_status (status_publikasi)
 );
-

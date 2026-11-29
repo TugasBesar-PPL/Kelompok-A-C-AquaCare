@@ -35,4 +35,3 @@ class RiwayatPenanganan extends Model
         return $this->belongsTo(User::class, 'petugas_id');
     }
 }
-

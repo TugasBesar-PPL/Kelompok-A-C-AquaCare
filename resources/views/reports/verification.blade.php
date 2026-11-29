@@ -38,30 +38,30 @@
 
     <!-- Filter Tabs & Search Bar -->
     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-        
+
         <!-- Filter Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-            <a href="{{ route('reports.verification', ['status' => 'Menunggu']) }}" 
+            <a href="{{ route('reports.verification', ['status' => 'Menunggu']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap {{ $status === 'Menunggu' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Menunggu ({{ $counts['Menunggu'] }})
             </a>
-            <a href="{{ route('reports.verification', ['status' => 'all']) }}" 
+            <a href="{{ route('reports.verification', ['status' => 'all']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Semua Laporan ({{ $counts['all'] }})
             </a>
-            <a href="{{ route('reports.verification', ['status' => 'Ditugaskan']) }}" 
+            <a href="{{ route('reports.verification', ['status' => 'Ditugaskan']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Ditugaskan' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Ditugaskan ({{ $counts['Ditugaskan'] }})
             </a>
-            <a href="{{ route('reports.verification', ['status' => 'Diproses']) }}" 
+            <a href="{{ route('reports.verification', ['status' => 'Diproses']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Diproses' ? 'bg-cyan-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Diproses ({{ $counts['Diproses'] }})
             </a>
-            <a href="{{ route('reports.verification', ['status' => 'Selesai']) }}" 
+            <a href="{{ route('reports.verification', ['status' => 'Selesai']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Selesai' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Selesai ({{ $counts['Selesai'] }})
             </a>
-            <a href="{{ route('reports.verification', ['status' => 'Ditolak']) }}" 
+            <a href="{{ route('reports.verification', ['status' => 'Ditolak']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Ditolak' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Ditolak ({{ $counts['Ditolak'] }})
             </a>
@@ -71,7 +71,7 @@
         <form method="GET" action="{{ route('reports.verification') }}" class="w-full md:w-72 relative">
             <input type="hidden" name="status" value="{{ $status }}">
             <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari ID, pelapor, lokasi..." 
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari ID, pelapor, lokasi..."
                    class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-slate-50 focus:bg-white transition-colors">
         </form>
     </div>
@@ -179,7 +179,7 @@
                                     <span class="font-bold text-slate-800">{{ $lap->petugas->name }}</span>
                                 </div>
                                 @if($lap->prioritas)
-                                    <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold 
+                                    <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold
                                         {{ $lap->prioritas === 'Tinggi' ? 'bg-red-100 text-red-700' : ($lap->prioritas === 'Sedang' ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700') }}">
                                         Prioritas: {{ $lap->prioritas }}
                                     </span>
@@ -196,13 +196,13 @@
                         <!-- Aksi Verifikasi -->
                         <td class="px-5 py-3.5 text-center whitespace-nowrap">
                             @if($lap->status_laporan === 'Menunggu')
-                                <button onclick="openVerificationModal({{ json_encode($lap) }})" 
+                                <button onclick="openVerificationModal({{ json_encode($lap) }})"
                                         class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg shadow-xs transition-colors">
                                     <i class="fa-solid fa-clipboard-check"></i>
                                     <span>Verifikasi</span>
                                 </button>
                             @else
-                                <button onclick="openDetailModal({{ json_encode($lap) }})" 
+                                <button onclick="openDetailModal({{ json_encode($lap) }})"
                                         class="inline-flex items-center gap-1 px-3 py-1.5 border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold rounded-lg transition-colors">
                                     <i class="fa-solid fa-eye text-slate-400"></i>
                                     <span>Detail</span>
@@ -231,7 +231,7 @@
 <!-- ========================================== -->
 <div id="verificationModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden my-8 transform transition-all">
-        
+
         <!-- Header Modal -->
         <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -315,7 +315,7 @@
 
                 <!-- Bagian 1: Form Penugasan Petugas (Jika Diterima) -->
                 <div id="sectionTerima" class="space-y-4 pt-2 border-t border-slate-100">
-                    
+
                     <!-- Pilih Petugas Lapangan (UC-11 Alur Alternatif A2) -->
                     <div>
                         <div class="flex items-center justify-between mb-1">
@@ -591,4 +591,3 @@
     }
 </script>
 @endsection
-

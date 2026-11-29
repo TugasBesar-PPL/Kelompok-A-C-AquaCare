@@ -62,4 +62,3 @@ class StoreAnnouncementRequest extends FormRequest
         parent::failedValidation($validator);
     }
 }
-

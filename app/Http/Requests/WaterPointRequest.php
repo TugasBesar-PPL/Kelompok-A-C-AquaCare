@@ -9,7 +9,7 @@ class WaterPointRequest extends FormRequest
     public function authorize(): bool
     {
         // Akses hanya untuk admin sesuai proposal (PBI-01)
-        return true; 
+        return true;
     }
 
     public function rules(): array
@@ -42,4 +42,3 @@ class WaterPointRequest extends FormRequest
         ];
     }
 }
-

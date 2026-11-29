@@ -12,17 +12,15 @@ class WaterPointController extends Controller
 {
     /**
      * PBI-01: Menampilkan daftar titik sumber air
-     * Endpoint API: GET /water-points
-     * Web Route: GET /admin/water-points
      */
     public function index(Request $request)
     {
         $filters = $request->only(['wilayah', 'jenis', 'status', 'q']);
+
         $waterPoints = TitikSumberAir::filter($filters)
             ->latest('updated_at')
             ->paginate($request->input('per_page', 10));
 
-        // Jika request menginginkan JSON (REST API)
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
                 'success' => true,
@@ -31,19 +29,23 @@ class WaterPointController extends Controller
                     'current_page' => $waterPoints->currentPage(),
                     'last_page' => $waterPoints->lastPage(),
                     'total' => $waterPoints->total(),
-                ]
+                ],
             ]);
         }
 
-        // Daftar unik untuk opsi dropdown filter di UI
         $daftarWilayah = TitikSumberAir::distinct()->pluck('wilayah');
         $daftarJenis = TitikSumberAir::distinct()->pluck('jenis');
 
-        return view('water-points.index', compact('waterPoints', 'daftarWilayah', 'daftarJenis', 'filters'));
+        return view('water-points.index', compact(
+            'waterPoints',
+            'daftarWilayah',
+            'daftarJenis',
+            'filters'
+        ));
     }
 
     /**
-     * Web Route: Halaman Form Tambah Titik Air
+     * Halaman form tambah titik air
      */
     public function create()
     {
@@ -52,19 +54,35 @@ class WaterPointController extends Controller
 
     /**
      * PBI-01: Simpan titik sumber air baru
-     * Endpoint API: POST /water-points
      */
     public function store(StoreWaterPointRequest $request)
     {
         $validated = $request->validated();
 
-        // Handle upload foto (NFR-02)
-        if ($request->hasFile('foto')) {
-            $path = $request->file('foto')->store('water-points', 'public');
-            $validated['foto'] = $path;
+        // Generate kode titik otomatis dengan format ST-01, ST-02, dst.
+        $lastNumber = TitikSumberAir::query()
+            ->where('kode_titik', 'like', 'ST-%')
+            ->pluck('kode_titik')
+            ->map(fn ($code) => (int) substr($code, 3))
+            ->max() ?? 0;
+
+        $nextNumber = $lastNumber + 1;
+        $kodeTitik = sprintf('ST-%02d', $nextNumber);
+
+        // Pastikan kode belum digunakan.
+        while (TitikSumberAir::where('kode_titik', $kodeTitik)->exists()) {
+            $nextNumber++;
+            $kodeTitik = sprintf('ST-%02d', $nextNumber);
         }
 
+        $validated['kode_titik'] = $kodeTitik;
         $validated['status_terkini'] = 'Belum Diuji';
+
+        // Handle upload foto.
+        if ($request->hasFile('foto')) {
+            $validated['foto'] = $request->file('foto')
+                ->store('water-points', 'public');
+        }
 
         $point = TitikSumberAir::create($validated);
 
@@ -72,16 +90,17 @@ class WaterPointController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Titik sumber air berhasil ditambahkan.',
-                'data' => $point
+                'data' => $point,
             ], 201);
         }
 
-        return redirect()->route('water-points.index')->with('success', 'Titik sumber air berhasil ditambahkan.');
+        return redirect()
+            ->route('water-points.index')
+            ->with('success', 'Titik sumber air berhasil ditambahkan.');
     }
 
     /**
      * PBI-01: Detail satu titik sumber air
-     * Endpoint API: GET /water-points/:id
      */
     public function show(Request $request, $id)
     {
@@ -90,7 +109,7 @@ class WaterPointController extends Controller
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
                 'success' => true,
-                'data' => $point
+                'data' => $point,
             ]);
         }
 
@@ -98,17 +117,17 @@ class WaterPointController extends Controller
     }
 
     /**
-     * Web Route: Halaman Form Edit Titik Air
+     * Halaman form edit titik air
      */
     public function edit($id)
     {
         $point = TitikSumberAir::findOrFail($id);
+
         return view('water-points.edit', compact('point'));
     }
 
     /**
      * PBI-01: Perbarui data titik sumber air
-     * Endpoint API: PUT /water-points/:id
      */
     public function update(UpdateWaterPointRequest $request, $id)
     {
@@ -116,12 +135,12 @@ class WaterPointController extends Controller
         $validated = $request->validated();
 
         if ($request->hasFile('foto')) {
-            // Hapus foto lama jika ada
             if ($point->foto && Storage::disk('public')->exists($point->foto)) {
                 Storage::disk('public')->delete($point->foto);
             }
-            $path = $request->file('foto')->store('water-points', 'public');
-            $validated['foto'] = $path;
+
+            $validated['foto'] = $request->file('foto')
+                ->store('water-points', 'public');
         }
 
         $point->update($validated);
@@ -130,19 +149,17 @@ class WaterPointController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Data titik sumber air berhasil diperbarui.',
-                'data' => $point
+                'data' => $point,
             ]);
         }
 
-        return redirect()->route('water-points.index')->with('success', 'Data titik sumber air berhasil diperbarui.');
+        return redirect()
+            ->route('water-points.index')
+            ->with('success', 'Data titik sumber air berhasil diperbarui.');
     }
 
     /**
      * PBI-01: Hapus data titik sumber air
-     * Endpoint API: DELETE /water-points/:id
-     * 
-     * Sesuai skenario UC-04 (Alur Alternatif A2):
-     * "Titik sudah memiliki pengukuran: penghapusan ditolak."
      */
     public function destroy(Request $request, $id)
     {
@@ -150,16 +167,17 @@ class WaterPointController extends Controller
 
         if ($point->hasPengukuran()) {
             $errorMessage = 'Titik air tidak dapat dihapus karena sudah memiliki riwayat pengukuran kualitas air.';
+
             if ($request->wantsJson() || $request->is('api/*')) {
                 return response()->json([
                     'success' => false,
-                    'message' => $errorMessage
+                    'message' => $errorMessage,
                 ], 422);
             }
+
             return redirect()->back()->with('error', $errorMessage);
         }
 
-        // Hapus file foto terkait jika ada
         if ($point->foto && Storage::disk('public')->exists($point->foto)) {
             Storage::disk('public')->delete($point->foto);
         }
@@ -169,11 +187,12 @@ class WaterPointController extends Controller
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
                 'success' => true,
-                'message' => 'Titik sumber air berhasil dihapus.'
+                'message' => 'Titik sumber air berhasil dihapus.',
             ]);
         }
 
-        return redirect()->route('water-points.index')->with('success', 'Titik sumber air berhasil dihapus.');
+        return redirect()
+            ->route('water-points.index')
+            ->with('success', 'Titik sumber air berhasil dihapus.');
     }
 }
-

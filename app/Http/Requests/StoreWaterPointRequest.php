@@ -66,4 +66,3 @@ class StoreWaterPointRequest extends FormRequest
         parent::failedValidation($validator);
     }
 }
-

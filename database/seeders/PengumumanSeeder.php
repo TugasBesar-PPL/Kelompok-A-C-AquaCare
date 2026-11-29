@@ -44,4 +44,3 @@ class PengumumanSeeder extends Seeder
         }
     }
 }
-

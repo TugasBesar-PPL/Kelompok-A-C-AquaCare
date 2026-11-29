@@ -73,4 +73,3 @@ php artisan db:seed
 - **Admin Kelola Pengumuman (PBI-12)**: `http://localhost:8000/admin/announcements`
 - **REST API Titik Air**: `http://localhost:8000/api/water-points`
 - **REST API Pengumuman**: `http://localhost:8000/api/announcements`
-

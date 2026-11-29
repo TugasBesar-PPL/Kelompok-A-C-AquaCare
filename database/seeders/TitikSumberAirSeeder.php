@@ -72,4 +72,3 @@ class TitikSumberAirSeeder extends Seeder
         }
     }
 }
-

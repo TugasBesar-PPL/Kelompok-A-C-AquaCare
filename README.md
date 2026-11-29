@@ -1,6 +1,6 @@
 # AquaCare — Platform Monitoring dan Pelaporan Air Bersih
 
-> **Tugas Besar Pengembangan Perangkat Lunak (PPL) — Kelompok A-C**  
+> **Tugas Besar Pengembangan Perangkat Lunak (PPL) — Kelompok A-C**
 > Mendukung pencapaian *Sustainable Development Goals* (SDGs) Poin ke-6: **Air Bersih dan Sanitasi Layak** (Target 6.1 & 6.b).
 
 ---

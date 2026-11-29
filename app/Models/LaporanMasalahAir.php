@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 
 class LaporanMasalahAir extends Model
@@ -10,6 +11,7 @@ class LaporanMasalahAir extends Model
     use HasFactory;
 
     protected $table = 'laporan_masalah_air';
+
     protected $primaryKey = 'laporan_id';
 
     protected $fillable = [
@@ -33,13 +35,39 @@ class LaporanMasalahAir extends Model
         'tanggal_selesai',
     ];
 
-    protected $casts = [
-        'tanggal_laporan' => 'datetime',
-        'tanggal_ditugaskan' => 'datetime',
-        'tanggal_selesai' => 'datetime',
-        'latitude' => 'float',
-        'longitude' => 'float',
-    ];
+    protected static function booted(): void
+    {
+        static::creating(function (self $report): void {
+            $report->tanggal_laporan ??= now();
+
+            if (blank($report->kode_laporan)) {
+                $nextId = (int) (static::query()->max('laporan_id') ?? 0) + 1;
+                do {
+                    $code = 'LP-'.str_pad((string) $nextId, 4, '0', STR_PAD_LEFT);
+                    $nextId++;
+                } while (static::query()->where('kode_laporan', $code)->exists());
+
+                $report->kode_laporan = $code;
+            }
+        });
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'lokasi' => 'array',
+            'tanggal_laporan' => 'datetime',
+            'tanggal_ditugaskan' => 'datetime',
+            'tanggal_selesai' => 'datetime',
+            'latitude' => 'float',
+            'longitude' => 'float',
+        ];
+    }
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id', 'id');
+    }
 
     public function pelapor()
     {
@@ -93,4 +121,3 @@ class LaporanMasalahAir extends Model
         };
     }
 }
-

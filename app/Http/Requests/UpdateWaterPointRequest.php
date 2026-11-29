@@ -66,4 +66,3 @@ class UpdateWaterPointRequest extends FormRequest
         parent::failedValidation($validator);
     }
 }
-

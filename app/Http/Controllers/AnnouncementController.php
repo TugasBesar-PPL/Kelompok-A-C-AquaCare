@@ -19,7 +19,13 @@ class AnnouncementController extends Controller
     public function index(Request $request)
     {
         $kategori = $request->input('kategori');
-        $query = Pengumuman::latest('tanggal_publikasi');
+        $query = Pengumuman::query();
+
+        if (! $request->user() || $request->user()->role !== 'admin') {
+            $query->published();
+        }
+
+        $query->latest('tanggal_publikasi');
 
         if ($kategori) {
             $query->where('kategori', $kategori);
@@ -105,6 +111,12 @@ class AnnouncementController extends Controller
     {
         $content = Pengumuman::findOrFail($id);
 
+        abort_if(
+            $content->status_publikasi !== 'published'
+                && (! $request->user() || $request->user()->role !== 'admin'),
+            404,
+        );
+
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
                 'success' => true,
@@ -178,4 +190,3 @@ class AnnouncementController extends Controller
         return redirect()->route('announcements.index')->with('success', 'Konten berhasil dihapus.');
     }
 }
-

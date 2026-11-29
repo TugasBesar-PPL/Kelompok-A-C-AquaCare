@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Tests\TestCase;
 use App\Models\TitikSumberAir;
 use App\Models\Pengumuman;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -12,6 +13,21 @@ use Illuminate\Support\Facades\Storage;
 class PbiValidationTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $admin = User::create([
+            'name' => 'Admin PBI Validation',
+            'email' => 'admin-validation@aquacare.test',
+            'password' => bcrypt('password123'),
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin);
+    }
 
     // ==========================================
     // 1. PBI-01: Validasi WaterPoint (Web & API)
@@ -149,5 +165,42 @@ class PbiValidationTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Artikel Published Terlihat');
         $response->assertDontSee('Artikel Draft Tersembunyi');
+    }
+
+    public function test_water_point_management_routes_reject_non_admin_roles(): void
+    {
+        $petugas = User::create([
+            'name' => 'Petugas PBI Validation',
+            'email' => 'petugas-validation@aquacare.test',
+            'password' => bcrypt('password123'),
+            'role' => 'petugas',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($petugas)
+            ->get('/admin/water-points')
+            ->assertForbidden();
+
+        $this->actingAs($petugas)
+            ->postJson('/api/water-points', [])
+            ->assertForbidden();
+    }
+
+    public function test_public_announcement_api_does_not_expose_drafts(): void
+    {
+        Pengumuman::create([
+            'admin_id' => 1,
+            'judul' => 'Draft Rahasia API',
+            'isi' => 'Konten draft internal.',
+            'kategori' => 'edukasi',
+            'status_publikasi' => 'draft',
+            'tanggal_publikasi' => now(),
+        ]);
+
+        auth()->logout();
+
+        $this->getJson('/api/announcements')
+            ->assertOk()
+            ->assertDontSee('Draft Rahasia API');
     }
 }

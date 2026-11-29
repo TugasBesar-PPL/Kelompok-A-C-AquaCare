@@ -89,7 +89,10 @@ class VerificationController extends Controller
             ]);
         }
 
-        return view('reports.show', compact('report'));
+        return view('reports.show', [
+            'report' => $report,
+            'isResidentView' => false,
+        ]);
     }
 
     /**
@@ -202,4 +205,3 @@ class VerificationController extends Controller
         return redirect()->back()->with('success', $message);
     }
 }
-

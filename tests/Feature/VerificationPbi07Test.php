@@ -232,4 +232,3 @@ class VerificationPbi07Test extends TestCase
         $response->assertSee('Pengukuran Terbaru');
     }
 }
-

@@ -45,4 +45,3 @@ class AuditLog extends Model
         ]);
     }
 }
-

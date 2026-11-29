@@ -11,6 +11,16 @@ return new class extends Migration
      */
     public function up(): void
     {
+        // On a fresh install the report table is created by a later migration.
+        // A forward migration creates this table after its dependency exists.
+        if (! Schema::hasTable('laporan_masalah_air')) {
+            return;
+        }
+
+        if (Schema::hasTable('riwayat_penanganan')) {
+            return;
+        }
+
         Schema::create('riwayat_penanganan', function (Blueprint $table) {
             $table->id('penanganan_id');
             $table->unsignedBigInteger('laporan_id');
@@ -32,4 +42,3 @@ return new class extends Migration
         Schema::dropIfExists('riwayat_penanganan');
     }
 };
-

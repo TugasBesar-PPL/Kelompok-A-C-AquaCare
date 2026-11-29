@@ -8,15 +8,14 @@ INSERT INTO titik_sumber_air (nama, jenis, alamat, wilayah, latitude, longitude,
 
 -- Data Dummy Pengumuman & Edukasi (PBI-12)
 INSERT INTO pengumuman (admin_id, judul, isi, kategori, gambar, status_publikasi) VALUES
-(1, 'Pentingnya Menjaga Kebersihan Sumber Air di Lingkungan Rumah', 
- 'Air bersih merupakan kebutuhan esensial sehari-hari. Pastikan jarak antara sumur gali/bor dengan septic tank minimal 10 meter untuk mencegah kontaminasi bakteri E. Coli. Lakukan pengurasan bak penampungan minimal seminggu sekali.', 
+(1, 'Pentingnya Menjaga Kebersihan Sumber Air di Lingkungan Rumah',
+ 'Air bersih merupakan kebutuhan esensial sehari-hari. Pastikan jarak antara sumur gali/bor dengan septic tank minimal 10 meter untuk mencegah kontaminasi bakteri E. Coli. Lakukan pengurasan bak penampungan minimal seminggu sekali.',
  'edukasi', 'edukasi_air_bersih.jpg', 'published'),
 
-(1, 'Kenali Ciri Fisik Air Bersih yang Layak Konsumsi', 
- 'Secara kasat mata, air bersih harus memenuhi kriteria fisik: tidak berwarna (jernih), tidak berbau menyengat, dan tidak memiliki rasa yang aneh. Apabila mendapati air keruh atau berbau besi, segera laporkan melalui portal laporan warga.', 
+(1, 'Kenali Ciri Fisik Air Bersih yang Layak Konsumsi',
+ 'Secara kasat mata, air bersih harus memenuhi kriteria fisik: tidak berwarna (jernih), tidak berbau menyengat, dan tidak memiliki rasa yang aneh. Apabila mendapati air keruh atau berbau besi, segera laporkan melalui portal laporan warga.',
  'edukasi', 'ciri_air_layak.jpg', 'published'),
 
-(1, 'Jadwal Pemeliharaan Pipa Distribusi Wilayah RW 02 dan RW 03', 
- 'Diberitahukan kepada seluruh warga RW 02 dan RW 03 bahwa akan dilakukan pembersihan dan flushing pipa distribusi pada hari Sabtu mendatang pukul 09.00 - 12.00 WIB. Aliran air mungkin akan mengecil untuk sementara waktu.', 
+(1, 'Jadwal Pemeliharaan Pipa Distribusi Wilayah RW 02 dan RW 03',
+ 'Diberitahukan kepada seluruh warga RW 02 dan RW 03 bahwa akan dilakukan pembersihan dan flushing pipa distribusi pada hari Sabtu mendatang pukul 09.00 - 12.00 WIB. Aliran air mungkin akan mengecil untuk sementara waktu.',
  'pengumuman', 'pengumuman_pipa.jpg', 'published');
-

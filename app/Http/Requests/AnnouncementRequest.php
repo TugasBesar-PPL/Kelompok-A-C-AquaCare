@@ -36,4 +36,3 @@ class AnnouncementRequest extends FormRequest
         ];
     }
 }
-

@@ -133,6 +133,8 @@ class AuthController extends Controller
      */
     public function quickLogin($role = 'admin')
     {
+        abort_unless(app()->environment(['local', 'testing']), 404);
+
         $user = User::where('role', $role)->where('is_active', true)->first();
 
         if ($user) {
