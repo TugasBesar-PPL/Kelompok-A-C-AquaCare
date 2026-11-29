@@ -9,53 +9,58 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 use Laravel\Socialite\Facades\Socialite;
 
-// Authentication Routes
+/*
+|--------------------------------------------------------------------------
+| Web Routes - AquaCare (Platform Monitoring & Pelaporan Air Bersih)
+| PIC: Arrival Sudrajat (Fitur Dasar: FD-01, FD-02, FD-03 & PBI-18)
+|--------------------------------------------------------------------------
+*/
+
+// Home / Root Redirect
+Route::get('/', function () {
+    if (Auth::check()) {
+        $user = Auth::user();
+        if ($user->isAdmin()) {
+            return redirect()->route('baku-mutu.admin.index');
+        }
+        return redirect()->route('baku-mutu.index');
+    }
+    return redirect()->route('login');
+})->name('home');
+
+// ── 1. Authentication Routes (FD-01 & FD-02) ──────────────────────────────
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/quick-login/{role?}', [AuthController::class, 'quickLogin'])->name('quick-login');
 
-// Google OAuth Routes
-Route::get('/auth/google/redirect', function () {
-    return Socialite::driver('google')->redirect();
-})->name('google.redirect');
+// ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+    // PBI-18: Baku Mutu Parameter Air (Web Admin)
+    Route::prefix('water-standards')->name('baku-mutu.admin.')->group(function () {
+        Route::get('/', [BakuMutuController::class, 'manage'])->name('index');
+        Route::get('/{kode}/edit', [BakuMutuController::class, 'editPage'])->name('edit');
+        Route::put('/{kode}', [BakuMutuController::class, 'updateWeb'])->name('update');
+        Route::get('/{kode}/riwayat', [BakuMutuController::class, 'historyPage'])->name('history');
+    });
 
-Route::get('/auth/google/callback', function () {
-    try {
-        $googleUser = Socialite::driver('google')->user();
+    // FD-03: Kelola Akun Petugas & Peran
+    Route::prefix('users')->name('admin.users.')->group(function () {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::patch('/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('toggle-status');
+        Route::patch('/{id}/role', [UserController::class, 'updateRole'])->name('update-role');
+    });
+});
 
-        $user = User::firstOrCreate([
-            'email' => $googleUser->getEmail(),
-        ], [
-            'name' => $googleUser->getName(),
-            'password' => bcrypt(str()->random(24)),
-            'role' => 'warga',
-            'is_active' => true,
-        ]);
+// ── 3. JSON API Baku Mutu (PBI-18) ───────────────────────────────────────
+Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
+    Route::get('/', [BakuMutuController::class, 'index'])->name('index');
+    Route::put('/{kode}', [BakuMutuController::class, 'update'])->name('update');
+    Route::get('/{kode}/history', [BakuMutuController::class, 'history'])->name('history');
+});
 
-        Auth::login($user, true);
-
-        return redirect()->route('dashboard')->with('success', "Selamat datang, {$user->name}!");
-    } catch (\Throwable $e) {
-        return redirect()->route('login')->withErrors([
-            'email' => 'Gagal masuk menggunakan akun Google: ' . $e->getMessage(),
-        ]);
-    }
-})->name('google.callback');
-
-// Dashboard Routes (Mockup Gambar 8)
-Route::get('/', [DashboardController::class, 'index'])->name('home');
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
-Route::get('/dashboard/latest-measurements', [DashboardController::class, 'latestMeasurements'])->name('dashboard.latest-measurements');
-
-// PBI-07: Verifikasi dan Penugasan Laporan (Fathir)
-Route::get('/reports/verification', [VerificationController::class, 'index'])->name('reports.verification');
-Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])->name('reports.verification.update');
-Route::get('/reports/{id}', [VerificationController::class, 'show'])->name('reports.show');
-
-// PBI-09: Penjadwalan Pemeriksaan Rutin (Fathir)
-Route::get('/inspections', [InspectionController::class, 'index'])->name('inspections.index');
-Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
-Route::patch('/inspections/{id}', [InspectionController::class, 'update'])->name('inspections.update');
-Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateStatus'])->name('inspections.status');
+// ── 4. Routes Fadhlan (PBI-01 & PBI-12) ──────────────────────────────────
+require base_path('routes/water_and_education.php');
