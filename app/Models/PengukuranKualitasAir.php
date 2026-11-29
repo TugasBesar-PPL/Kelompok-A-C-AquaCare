@@ -2,16 +2,27 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class PengukuranKualitasAir extends Model
 {
+    use HasFactory;
+
     protected $table = 'pengukuran_kualitas_air';
     protected $primaryKey = 'pengukuran_id';
 
     protected $fillable = [
-        'titik_air_id', 'petugas_id', 'jadwal_id', 'tanggal_pengukuran',
-        'ph', 'kekeruhan', 'tds', 'suhu', 'sisa_klor', 'status_kelayakan'
+        'titik_air_id',
+        'petugas_id',
+        'jadwal_id',
+        'tanggal_pengukuran',
+        'ph',
+        'kekeruhan',
+        'tds',
+        'suhu',
+        'sisa_klor',
+        'status_kelayakan',
     ];
 
     protected $casts = [
@@ -26,5 +37,15 @@ class PengukuranKualitasAir extends Model
     public function titikSumberAir()
     {
         return $this->belongsTo(TitikSumberAir::class, 'titik_air_id', 'titik_air_id');
+    }
+
+    public function titikAir()
+    {
+        return $this->belongsTo(TitikSumberAir::class, 'titik_air_id', 'titik_air_id');
+    }
+
+    public function petugas()
+    {
+        return $this->belongsTo(User::class, 'petugas_id');
     }
 }
