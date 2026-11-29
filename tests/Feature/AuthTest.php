@@ -15,7 +15,7 @@ test('it displays the login page with demo switchers', function () {
     $this->get('/login')
         ->assertOk()
         ->assertSee('AquaCare')
-        ->assertSee('Platform Monitoring & Pelaporan Air Bersih')
+        ->assertSee('Platform Monitoring & Pelaporan Air Bersih', false)
         ->assertSee('Masuk ke Sistem');
 });
 
