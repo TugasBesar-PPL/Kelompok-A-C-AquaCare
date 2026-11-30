@@ -94,6 +94,28 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        $warga3 = User::firstOrCreate(
+            ['email' => 'ahmad@gmail.com'],
+            [
+                'name' => 'Ahmad Fauzi',
+                'password' => Hash::make('password123'),
+                'role' => 'warga',
+                'is_active' => true,
+                'phone' => '085611223344',
+            ]
+        );
+
+        $warga4 = User::firstOrCreate(
+            ['email' => 'dewi@gmail.com'],
+            [
+                'name' => 'Dewi Lestari',
+                'password' => Hash::make('password123'),
+                'role' => 'warga',
+                'is_active' => true,
+                'phone' => '089677889900',
+            ]
+        );
+
         // ── Fadhlan: Titik Sumber Air & Pengumuman (PBI-01, PBI-12) ──
         $this->call([
             TitikSumberAirSeeder::class,
