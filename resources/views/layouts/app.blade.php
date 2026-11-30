@@ -100,7 +100,6 @@
                 </div>
             </div>
 
-            <!-- Navigation -->
             <nav class="flex-1 px-4 py-6 space-y-2 text-sm font-medium">
 
                 @auth
