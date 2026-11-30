@@ -86,7 +86,6 @@
                 <div class="flex flex-col">
                     <span class="font-bold text-xl text-white tracking-tight">AquaCare</span>
 
-                    <span class="text-[11px] text-slate-400 font-medium">
                         @if(Auth::check() && Auth::user()->isAdmin())
                             Panel Administrator
                         @elseif(Auth::check() && Auth::user()->isPetugas())
