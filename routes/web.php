@@ -199,3 +199,27 @@ Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 's
 
 Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])
     ->name('water-points.history');
+=======
+// ── 5. Monitoring Kualitas Air (PBI-03 & PBI-05 - Krisna/Arenko) ──────────
+Route::get('/monitoring', [MonitoringKualitasAirController::class, 'index'])->name('monitoring.index');
+Route::get('/monitoring/input', [MonitoringKualitasAirController::class, 'create'])->name('monitoring.create');
+Route::post('/monitoring/input', [MonitoringKualitasAirController::class, 'store'])->name('monitoring.store');
+Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 'show'])->name('monitoring.show');
+Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])->name('water-points.history');
+
+// ── 6. Dashboard Admin (Mockup Gambar 8) ──────────────────────────────────
+Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
+Route::get('/dashboard/latest-measurements', [DashboardController::class, 'latestMeasurements'])->name('dashboard.latest-measurements');
+
+// ── 7. Verifikasi & Penugasan Laporan (PBI-07 - Fathir) ───────────────────
+Route::get('/reports/verification', [VerificationController::class, 'index'])->name('reports.verification');
+Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])->name('reports.verification.update');
+Route::get('/reports/{id}', [VerificationController::class, 'show'])->name('reports.show');
+
+// ── 8. Penjadwalan Pemeriksaan Rutin (PBI-09 - Fathir) ────────────────────
+Route::get('/inspections', [InspectionController::class, 'index'])->name('inspections.index');
+Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
+Route::patch('/inspections/{id}', [InspectionController::class, 'update'])->name('inspections.update');
+Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateStatus'])->name('inspections.status');
+>>>>>>> Stashed changes
