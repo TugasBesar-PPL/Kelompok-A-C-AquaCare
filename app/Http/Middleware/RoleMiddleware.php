@@ -47,7 +47,6 @@ class RoleMiddleware
                     }
                 }
             }
-            abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk membuka halaman ini.');
         }
 
         return $next($request);
