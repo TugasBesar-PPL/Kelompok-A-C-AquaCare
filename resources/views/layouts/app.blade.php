@@ -211,7 +211,6 @@
                         </a>
 
                         <a href="{{ route('reports.index') }}"
-                            <span>Laporan Saya</span>
                         </a>
 
                     @else
