@@ -37,6 +37,7 @@ class RoleMiddleware
             return redirect()->route('login')->withErrors(['email' => 'Akun Anda telah dinonaktifkan. Hubungi administrator.']);
         }
 
+        if (!empty($roles)) {
             }
             abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk membuka halaman ini.');
         }
