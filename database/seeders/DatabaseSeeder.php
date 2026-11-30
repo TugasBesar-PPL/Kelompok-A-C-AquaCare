@@ -47,6 +47,29 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        $petugas2 = User::firstOrCreate(
+            ['email' => 'agus@aquacare.id'],
+            [
+                'name' => 'Agus Pratama',
+                'password' => Hash::make('password123'),
+                'role' => 'petugas',
+                'is_active' => true,
+                'phone' => '085722334411',
+            ]
+        );
+
+        // Petugas Nonaktif untuk menguji validasi UC-11 (Alur Alternatif A2: Petugas nonaktif ditolak)
+        $petugasInactive = User::firstOrCreate(
+            ['email' => 'rudi@aquacare.id'],
+            [
+                'name' => 'Rudi Hartono (Nonaktif)',
+                'password' => Hash::make('password123'),
+                'role' => 'petugas',
+                'is_active' => false,
+                'phone' => '087812345678',
+            ]
+        );
+
         // Warga 1 (Siti Rahma - sesuai mockup portal warga)
         User::firstOrCreate(
             ['email' => 'siti@gmail.com'],
