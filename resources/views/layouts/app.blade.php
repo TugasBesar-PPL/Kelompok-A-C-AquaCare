@@ -205,9 +205,9 @@
                     @else
                         <!-- Menu Warga -->
                         <a href="{{ route('reports.create') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('reports.create') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i class="fa-solid fa-file-circle-plus w-5 text-center"></i>
-                            <span>Buat Laporan</span>
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('reports.create') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-triangle-exclamation w-5 text-center text-base"></i>
+                            <span>Lapor Masalah</span>
                         </a>
 
                         <a href="{{ route('reports.index') }}"
