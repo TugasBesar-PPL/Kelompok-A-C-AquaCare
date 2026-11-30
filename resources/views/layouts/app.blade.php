@@ -101,6 +101,7 @@
             </div>
 
             <!-- Navigation Links -->
+            <nav class="flex-1 px-4 py-6 space-y-1.5 text-sm font-medium overflow-y-auto">
 
                 @auth
 
