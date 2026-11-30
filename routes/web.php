@@ -31,6 +31,7 @@ Route::get('/', function () {
         } elseif ($user->isPetugas()) {
             return redirect()->route('inspections.index');
         }
+<<<<<<< Updated upstream
 
         return redirect()->route('announcements.warga');
     }
