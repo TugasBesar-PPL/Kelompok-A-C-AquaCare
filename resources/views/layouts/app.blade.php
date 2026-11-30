@@ -221,7 +221,6 @@
                             <i class="fa-solid fa-book-open w-5 text-center text-base"></i>
                             <span>Edukasi</span>
                         </a>
-
                     @endif
 
                 @else
