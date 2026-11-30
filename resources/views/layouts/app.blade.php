@@ -100,6 +100,29 @@
                     <span class="font-bold text-xl text-white tracking-tight">AquaCare</span>
 
                     <span class="text-[11px] text-cyan-400 font-medium">
+=======
+        .custom-popup .leaflet-popup-content-wrapper {
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            padding: 4px;
+        }
+    </style>
+    @stack('styles')
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <div class="flex flex-1 min-h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-navy-900 text-slate-300 flex flex-col shrink-0 shadow-lg" style="background-color: #0f172a;">
+            <!-- Brand Logo -->
+            <div class="h-16 px-6 flex items-center gap-3 border-b border-slate-800">
+                <div class="w-9 h-9 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xl">
+                    <i class="fa-solid fa-droplet"></i>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-bold text-lg text-white tracking-wide">AquaCare</span>
+                    <span class="text-[10px] text-cyan-400 uppercase font-semibold tracking-wider">
+>>>>>>> Stashed changes
                         @if(Auth::check() && Auth::user()->isAdmin())
                             Panel Administrator
                         @elseif(Auth::check() && Auth::user()->isPetugas())
