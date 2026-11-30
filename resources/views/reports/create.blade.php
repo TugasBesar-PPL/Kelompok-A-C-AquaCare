@@ -1,4 +1,4 @@
-@extends('layouts.warga')
+@extends('layouts.app')
 
 @section('title', 'Ajukan Laporan Air | AquaCare')
 @section('breadcrumb', 'Ajukan Laporan')
