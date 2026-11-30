@@ -166,11 +166,7 @@
                 <select
                     id="water_point_id"
                     name="water_point_id"
-                    type="number"
-                    min="1"
-                    value="{{ old('water_point_id') }}"
-                    placeholder="Isi jika tersedia"
-                    class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-800 placeholder:text-slate-400 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-100"
+                    class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-100"
                 >
             </div>
 
