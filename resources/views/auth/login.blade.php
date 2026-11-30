@@ -61,7 +61,6 @@
                                class="w-full pl-10 pr-4 py-3 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 placeholder-slate-400 bg-white" 
                                placeholder="nama@aquacare.id">
                     </div>
->>>>>>> Stashed changes
                 </div>
                 <div>
 <<<<<<< Updated upstream
