@@ -32,6 +32,11 @@
     </div>
 
     <div class="flex items-center gap-2">
+        <a href="{{ route('monitoring.index') }}"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors shadow-xs">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Kembali ke Pengukuran</span>
+        </a>
         <a href="{{ route('monitoring.create', ['titik_air_id' => $titik->titik_air_id]) }}"
            class="px-4 py-2 rounded-lg bg-[#0f3443] text-white text-sm font-semibold hover:bg-[#164a5f]">
             + Input Pengukuran
