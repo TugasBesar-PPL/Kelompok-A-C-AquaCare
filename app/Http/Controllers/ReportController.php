@@ -175,7 +175,6 @@ class ReportController extends Controller
         try {
             LaporanMasalahAir::create([
                 'user_id' => $request->user()->id,
-                'titik_air_id' => $validated['water_point_id'] ?? null,
                 'kategori_masalah' => $validated['kategori'],
                 'wilayah' => $validated['wilayah'],
                 'deskripsi' => $validated['deskripsi'],
