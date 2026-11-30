@@ -175,9 +175,11 @@
                                 <span>Kelola Akun</span>
                             </a>
 
-                        <!-- Menu Warga -->
-                        <div class="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Informasi Kualitas Air
+                            <a href="{{ route('admin.audit-logs') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('admin.audit-logs') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <i class="fa-solid fa-clock-rotate-left w-5 text-center text-base"></i>
+                                <span>Log Aktivitas</span>
+                            </a>
                         </div>
 
                         <a href="{{ route('baku-mutu.index') }}"
