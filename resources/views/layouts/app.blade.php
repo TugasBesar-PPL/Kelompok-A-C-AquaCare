@@ -431,6 +431,7 @@
             <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shadow-xs sticky top-0 z-30">
                 <!-- Breadcrumbs -->
                 <div class="flex items-center gap-2 text-sm">
+<<<<<<< Updated upstream
                     <span class="text-slate-400">{{ Auth::check() && Auth::user()->isWarga() ? 'Portal Warga' : 'Dashboard' }}</span>
                     <span class="text-slate-300">/</span>
                     <span class="font-medium text-slate-700">@yield('breadcrumb', 'Ringkasan')</span>
