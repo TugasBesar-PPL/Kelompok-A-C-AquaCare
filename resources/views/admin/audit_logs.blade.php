@@ -70,7 +70,3 @@
     </div>
 </div>
 @endsection
-<<<<<<< Updated upstream
-
-=======
->>>>>>> Stashed changes
