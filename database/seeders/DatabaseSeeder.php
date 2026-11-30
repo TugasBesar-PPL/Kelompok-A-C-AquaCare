@@ -36,7 +36,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // Petugas Lapangan
-        User::firstOrCreate(
+        $petugas1 = User::firstOrCreate(
             ['email' => 'budi@aquacare.id'],
             [
                 'name' => 'Budi Santoso',
