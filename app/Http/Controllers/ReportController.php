@@ -17,6 +17,7 @@ class ReportController extends Controller
 {
     public function create(): View
     {
+        $titikAirList = \App\Models\TitikSumberAir::orderBy('nama')->get();
     }
 
     public function index(Request $request): View
