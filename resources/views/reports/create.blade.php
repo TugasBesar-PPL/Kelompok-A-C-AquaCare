@@ -168,6 +168,15 @@
                     name="water_point_id"
                     class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm text-slate-800 focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-100"
                 >
+                    <option value="">-- Pilih Titik Air Terkait (Jika Ada) --</option>
+                    @if(isset($titikAirList))
+                        @foreach($titikAirList as $titik)
+                            <option value="{{ $titik->titik_air_id }}" {{ old('water_point_id') == $titik->titik_air_id ? 'selected' : '' }}>
+                                {{ $titik->kode_titik }} - {{ $titik->nama }} ({{ $titik->wilayah }})
+                            </option>
+                        @endforeach
+                    @endif
+                </select>
             </div>
 
             <div class="md:col-span-2">
