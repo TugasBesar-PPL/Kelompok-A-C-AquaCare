@@ -1,6 +1,5 @@
 @extends('layouts.app')
 
-@section('title', 'Laporan Saya | AquaCare')
 @section('breadcrumb', 'Laporan Saya')
 
 @section('content')
