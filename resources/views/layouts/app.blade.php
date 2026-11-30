@@ -257,8 +257,13 @@
                             <i class="fa-solid fa-arrow-right-from-bracket"></i>
                         </button>
                     </form>
-                </div>
-            @endauth
+                @else
+                    <a href="{{ route('login') }}" class="text-xs font-semibold text-cyan-400 hover:text-cyan-300 flex items-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i>
+                        <span>Masuk ke Akun</span>
+                    </a>
+                @endauth
+            </div>
 
         </aside>
 
