@@ -45,6 +45,7 @@ class RoleMiddleware
                     if ($trimmed !== '') {
                         $allowedRoles[] = $trimmed;
                     }
+                }
             }
             abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk membuka halaman ini.');
         }
