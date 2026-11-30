@@ -47,3 +47,4 @@
                         </td>
                         <td class="px-5 py-3.5 whitespace-nowrap font-mono text-slate-600">
                             {{ $log->entitas }} #{{ $log->entitas_id }}
+                        </td>
