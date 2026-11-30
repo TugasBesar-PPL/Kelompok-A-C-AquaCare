@@ -112,7 +112,6 @@
                             <span>Dashboard</span>
                         </a>
 
-
                         <a href="{{ route('water-points.index') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('water-points.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                             <i class="fa-solid fa-faucet-drip w-5 text-center"></i>
