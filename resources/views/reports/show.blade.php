@@ -1,4 +1,4 @@
-﻿@extends(($isResidentView ?? auth()->user()->role === 'warga') ? 'layouts.warga' : 'layouts.app')
+@extends('layouts.app')
 
 @if ($isResidentView ?? auth()->user()->role === 'warga')
 
