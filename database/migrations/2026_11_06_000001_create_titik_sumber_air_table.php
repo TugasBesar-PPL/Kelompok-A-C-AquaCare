@@ -24,6 +24,17 @@ return new class extends Migration
             $table->decimal('longitude', 10, 7)->nullable();
             $table->string('foto')->nullable();
             $table->string('status_terkini', 50)->default('Belum Diuji');
+=======
+            $table->string('kode_titik')->nullable()->unique(); // e.g. ST-01, ST-03
+            $table->string('nama', 255); // e.g. Sumur Bor RW 03
+            $table->string('jenis', 255); // Sumur Bor, Sumur Gali, Mata Air, PDAM, dll
+            $table->string('alamat', 255);
+            $table->string('wilayah', 255); // RW 01, RW 02, Sukamaju, dll
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
+            $table->string('foto', 255)->nullable();
+            $table->string('status_terkini', 50)->default('Belum Diuji'); // Layak, Waspada, Tidak Layak, Belum Diuji
+>>>>>>> Stashed changes
             $table->timestamp('pengukuran_terakhir')->nullable();
             $table->timestamps();
 
