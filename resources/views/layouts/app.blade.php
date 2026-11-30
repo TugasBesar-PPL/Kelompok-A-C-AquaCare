@@ -462,6 +462,8 @@
 <<<<<<< Updated upstream
                             <span class="text-slate-300">|</span>
                             <a href="{{ route('register') }}" class="text-xs font-semibold text-slate-600 hover:underline">Daftar Warga</a>
+=======
+>>>>>>> Stashed changes
                         </div>
                     @endauth
                 </div>
