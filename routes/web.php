@@ -49,6 +49,7 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.po
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/quick-login/{role?}', [AuthController::class, 'quickLogin'])->name('quick-login');
 
+<<<<<<< Updated upstream
 // Dashboard operasional hanya untuk administrator.
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'role:admin'])
