@@ -213,6 +213,7 @@
                         <a href="{{ route('reports.index') }}"
                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('reports.index', 'reports.show') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
                             <i class="fa-solid fa-clock-rotate-left w-5 text-center text-base"></i>
+                            <span>Status Laporan</span>
                         </a>
 
                     @else
