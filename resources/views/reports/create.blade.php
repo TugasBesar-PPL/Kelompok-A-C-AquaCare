@@ -163,7 +163,7 @@
                 <label for="water_point_id" class="mb-2 block text-sm font-semibold text-slate-700">
                     Titik Sumber Air Terdekat <span class="font-normal text-slate-400">(opsional)</span>
                 </label>
-                <input
+                <select
                     id="water_point_id"
                     name="water_point_id"
                     type="number"
