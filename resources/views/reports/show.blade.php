@@ -139,6 +139,7 @@
                                 {{ \Illuminate\Support\Carbon::parse($item->tanggal_pembaruan)->format('d/m/Y H:i') }}
                             </p>
 
+<<<<<<< Updated upstream
                             <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
                                 {{ $item->catatan ?: 'Tidak ada catatan.' }}
                             </p>
