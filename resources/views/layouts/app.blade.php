@@ -182,10 +182,12 @@
                             </a>
                         </div>
 
-                        <a href="{{ route('baku-mutu.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('baku-mutu.index') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i class="fa-solid fa-flask-vial w-5 text-center"></i>
-                            <span>Standar Baku Mutu Air</span>
+                    @elseif(Auth::user()->isPetugas())
+                        <!-- Menu Petugas Lapangan -->
+                        <a href="{{ route('inspections.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('inspections.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-calendar-check w-5 text-center text-base"></i>
+                            <span>Jadwal Pemeriksaan</span>
                         </a>
 
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
