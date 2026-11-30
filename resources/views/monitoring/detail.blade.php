@@ -1,10 +1,7 @@
 @extends('layouts.app')
 
 @section('title', $titik->nama . ' — Detail Monitoring AquaCare')
-@section('breadcrumb')
-    <a href="{{ route('monitoring.index') }}" class="hover:underline">Titik Sumber Air</a> /
-    <span class="font-semibold text-slate-800">{{ $titik->kode_titik }} {{ $titik->nama }}</span>
-@endsection
+@section('breadcrumb', 'Pengukuran Air / ' . $titik->kode_titik . ' ' . $titik->nama)
 
 @section('content')
 @php
