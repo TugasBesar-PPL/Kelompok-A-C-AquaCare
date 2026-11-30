@@ -114,6 +114,7 @@
 
                         <a href="{{ route('water-points.index') }}"
                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('water-points.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-faucet-drip w-5 text-center text-base"></i>
                             <span>Titik Sumber Air</span>
                         </a>
 
