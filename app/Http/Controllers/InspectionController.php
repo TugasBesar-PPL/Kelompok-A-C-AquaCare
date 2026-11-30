@@ -202,6 +202,7 @@ class InspectionController extends Controller
     {
         if (Auth::check() && Auth::user()->role === 'petugas') {
             abort(403, 'Petugas lapangan tidak memiliki izin mengubah jadwal pemeriksaan.');
+        }
         $jadwal = JadwalPemeriksaan::findOrFail($id);
 
         $validated = $request->validate([
