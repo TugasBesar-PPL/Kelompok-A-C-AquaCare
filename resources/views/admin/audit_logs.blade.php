@@ -17,3 +17,4 @@
             Total Log: <span class="font-bold text-slate-800">{{ $logs->total() }}</span>
         </div>
     </div>
+
