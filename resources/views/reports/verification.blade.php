@@ -9,14 +9,6 @@
     <!-- Page Header -->
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-100 text-cyan-800">
-                    PBI-07 &bull; PIC: Fathir Aulia Helmi
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
-                    Use Case UC-11
-                </span>
-            </div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Verifikasi & Penugasan Laporan Warga</h1>
             <p class="text-xs text-slate-500 mt-1 max-w-2xl">
                 Sebagai admin, Anda dapat memeriksa validitas laporan permasalahan air dari warga, menerima lalu menugaskannya kepada petugas lapangan aktif, atau menolak laporan dengan mencantumkan alasan.
