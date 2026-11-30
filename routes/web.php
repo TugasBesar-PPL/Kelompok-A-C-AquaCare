@@ -8,16 +8,15 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InspectionController;
+use App\Http\Controllers\AuditLogController;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use Laravel\Socialite\Facades\Socialite;
 
 /*
 |--------------------------------------------------------------------------
 | Web Routes - AquaCare (Platform Monitoring & Pelaporan Air Bersih)
-<<<<<<< Updated upstream
-| PIC: Arrival Sudrajat (FD-01, FD-02, FD-03, PBI-06, PBI-07 & PBI-18)
-=======
->>>>>>> Stashed changes
 |--------------------------------------------------------------------------
 */
 
@@ -31,10 +30,7 @@ Route::get('/', function () {
         } elseif ($user->isPetugas()) {
             return redirect()->route('inspections.index');
         }
-<<<<<<< Updated upstream
 
-=======
->>>>>>> Stashed changes
         return redirect()->route('announcements.warga');
     }
 
@@ -49,28 +45,6 @@ Route::post('/register', [AuthController::class, 'register'])->name('register.po
 Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
 Route::get('/quick-login/{role?}', [AuthController::class, 'quickLogin'])->name('quick-login');
 
-<<<<<<< Updated upstream
-// Dashboard operasional hanya untuk administrator.
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'role:admin'])
-    ->name('dashboard');
-
-Route::get('/inspections', [InspectionController::class, 'index'])
-    ->middleware(['auth', 'role:admin,petugas'])
-    ->name('inspections.index');
-
-Route::middleware(['auth', 'role:admin,petugas'])->group(function () {
-    Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
-    Route::patch('/inspections/{id}', [InspectionController::class, 'update'])->whereNumber('id')->name('inspections.update');
-});
-
-Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateStatus'])
-    ->whereNumber('id')
-    ->middleware(['auth', 'role:admin,petugas'])
-    ->name('inspections.status');
-
-// ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
-=======
 // Google OAuth Routes
 Route::get('/auth/google/redirect', function () {
     return Socialite::driver('google')->redirect();
@@ -99,8 +73,29 @@ Route::get('/auth/google/callback', function () {
     }
 })->name('google.callback');
 
-// ── 2. Panel Administrator (FD-03 & PBI-18 - Arrival) ─────────────────────
->>>>>>> Stashed changes
+// Dashboard operasional hanya untuk administrator.
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('dashboard');
+Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
+Route::get('/dashboard/latest-measurements', [DashboardController::class, 'latestMeasurements'])->name('dashboard.latest-measurements');
+
+// Jadwal Pemeriksaan (PBI-09)
+Route::get('/inspections', [InspectionController::class, 'index'])
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('inspections.index');
+
+Route::middleware(['auth', 'role:admin,petugas'])->group(function () {
+    Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
+    Route::patch('/inspections/{id}', [InspectionController::class, 'update'])->whereNumber('id')->name('inspections.update');
+});
+
+Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateStatus'])
+    ->whereNumber('id')
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('inspections.status');
+
+// ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     // PBI-18: Baku Mutu Parameter Air
@@ -119,15 +114,17 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         Route::patch('/{id}/role', [UserController::class, 'updateRole'])->name('update-role');
     });
 
-    // PBI-17: Log Aktivitas Sistem (Audit Trail)
-    Route::get('/audit-logs', function () {
-        $logs = \App\Models\AuditLog::with('user')->orderBy('waktu', 'desc')->paginate(20);
-        return view('admin.audit_logs', compact('logs'));
-<<<<<<< Updated upstream
-    })->name('admin.audit-logs');
-=======
-    })->name('audit-logs');
->>>>>>> Stashed changes
+    // PBI-17: Log Aktivitas Sistem (Web View)
+    Route::prefix('audit-logs')->name('admin.audit-logs.')->group(function () {
+        Route::get('/', [AuditLogController::class, 'index'])->name('index');
+    });
+    // Alias route nama admin.audit-logs untuk kompatibilitas menu
+    Route::get('/audit-logs-view', [AuditLogController::class, 'index'])->name('admin.audit-logs');
+});
+
+// ── PBI-17: JSON API Log Aktivitas ───────────────────────────────────────
+Route::middleware(['auth', 'role:admin'])->prefix('api/audit-logs')->group(function () {
+    Route::get('/', [AuditLogController::class, 'apiIndex'])->name('api.audit-logs.index');
 });
 
 // ── 3. JSON API Baku Mutu (PBI-18 - Arrival) ──────────────────────────────
@@ -181,7 +178,6 @@ Route::middleware('auth')->group(function () {
 // ── 6. Routes Fadhlan (PBI-01 & PBI-12) ──────────────────────────────────
 require base_path('routes/water_and_education.php');
 
-<<<<<<< Updated upstream
 // ── 7. Monitoring Kualitas Air (PBI-03 & PBI-05) ─────────────────────────
 Route::get('/monitoring', [MonitoringKualitasAirController::class, 'index'])
     ->name('monitoring.index');
@@ -199,27 +195,3 @@ Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 's
 
 Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])
     ->name('water-points.history');
-=======
-// ── 5. Monitoring Kualitas Air (PBI-03 & PBI-05 - Krisna/Arenko) ──────────
-Route::get('/monitoring', [MonitoringKualitasAirController::class, 'index'])->name('monitoring.index');
-Route::get('/monitoring/input', [MonitoringKualitasAirController::class, 'create'])->name('monitoring.create');
-Route::post('/monitoring/input', [MonitoringKualitasAirController::class, 'store'])->name('monitoring.store');
-Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 'show'])->name('monitoring.show');
-Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])->name('water-points.history');
-
-// ── 6. Dashboard Admin (Mockup Gambar 8) ──────────────────────────────────
-Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
-Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
-Route::get('/dashboard/latest-measurements', [DashboardController::class, 'latestMeasurements'])->name('dashboard.latest-measurements');
-
-// ── 7. Verifikasi & Penugasan Laporan (PBI-07 - Fathir) ───────────────────
-Route::get('/reports/verification', [VerificationController::class, 'index'])->name('reports.verification');
-Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])->name('reports.verification.update');
-Route::get('/reports/{id}', [VerificationController::class, 'show'])->name('reports.show');
-
-// ── 8. Penjadwalan Pemeriksaan Rutin (PBI-09 - Fathir) ────────────────────
-Route::get('/inspections', [InspectionController::class, 'index'])->name('inspections.index');
-Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
-Route::patch('/inspections/{id}', [InspectionController::class, 'update'])->name('inspections.update');
-Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateStatus'])->name('inspections.status');
->>>>>>> Stashed changes

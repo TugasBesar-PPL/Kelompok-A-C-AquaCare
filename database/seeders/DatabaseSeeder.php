@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace Database\Seeders;
 
@@ -22,8 +22,7 @@ class DatabaseSeeder extends Seeder
         // ── Arrival: Baku Mutu Parameter Air (PBI-18) ──
         $this->call(BakuMutuParameterSeeder::class);
 
-        // ── Arrival: Akun Pengguna Dasar (FD-01, FD-02, FD-03) ──
-        // Admin (Arrival Sudrajat - PIC PBI-18 & Fitur Dasar)
+        // ── 1. Akun Pengguna (Admin, Petugas, Warga) ──
         $admin = User::firstOrCreate(
             ['email' => 'admin@aquacare.id'],
             [
@@ -35,7 +34,11 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Petugas Lapangan
+        // ── Pengumuman (PBI-12) ──
+        $this->call([
+            PengumumanSeeder::class,
+        ]);
+
         $petugas1 = User::firstOrCreate(
             ['email' => 'budi@aquacare.id'],
             [
@@ -70,7 +73,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Warga 1 (Siti Rahma - sesuai mockup portal warga)
         $warga1 = User::firstOrCreate(
             ['email' => 'siti@gmail.com'],
             [
@@ -82,7 +84,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Warga 2 (Joko Susilo)
         $warga2 = User::firstOrCreate(
             ['email' => 'joko@gmail.com'],
             [
@@ -116,12 +117,6 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // ── Fadhlan: Titik Sumber Air & Pengumuman (PBI-01, PBI-12) ──
-        $this->call([
-            TitikSumberAirSeeder::class,
-            PengumumanSeeder::class,
-        ]);
-
         // 2. Titik Sumber Air (Total 16 titik: 12 Layak, 3 Waspada, 1 Tidak Layak)
         $titikData = [
             ['ST-01', 'PDAM Tirta Asri RW 01', 'PDAM', 'Jl. Kenanga No. 5', 'RW 01', -6.917464, 107.619123, 'Layak'],
@@ -144,19 +139,17 @@ class DatabaseSeeder extends Seeder
 
         $titikMap = [];
         foreach ($titikData as $t) {
-            $created = TitikSumberAir::updateOrCreate(
-                ['nama' => $t[1]],
-                [
-                    'kode_titik' => $t[0],
-                    'jenis' => $t[2],
-                    'alamat' => $t[3],
-                    'wilayah' => $t[4],
-                    'latitude' => $t[5],
-                    'longitude' => $t[6],
-                    'status_terkini' => $t[7],
-                    'pengukuran_terakhir' => Carbon::now()->subHours(rand(2, 48)),
-                ]
-            );
+            $created = TitikSumberAir::create([
+                'kode_titik' => $t[0],
+                'nama' => $t[1],
+                'jenis' => $t[2],
+                'alamat' => $t[3],
+                'wilayah' => $t[4],
+                'latitude' => $t[5],
+                'longitude' => $t[6],
+                'status_terkini' => $t[7],
+                'pengukuran_terakhir' => Carbon::now()->subHours(rand(2, 48)),
+            ]);
             $titikMap[$t[0]] = $created->titik_air_id;
         }
 
