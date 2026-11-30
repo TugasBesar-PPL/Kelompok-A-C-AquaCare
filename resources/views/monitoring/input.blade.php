@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Input Hasil Pengukuran — AquaCare')
-@section('breadcrumb', 'Pengukuran / Input Hasil Pengukuran (PBI-03)')
+@section('breadcrumb', 'Pengukuran Air / Input Pengukuran')
 
 @section('content')
 <div class="max-w-2xl bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
