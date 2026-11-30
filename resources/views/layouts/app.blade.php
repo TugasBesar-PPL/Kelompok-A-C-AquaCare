@@ -367,14 +367,9 @@
             </main>
 
             <!-- Footer -->
-            <footer class="px-8 py-4 border-t border-slate-200/80 bg-white text-xs text-slate-400 flex justify-between items-center">
-                <span>
-                    &copy; 2026 AquaCare - Platform Monitoring dan Pelaporan Air Bersih (SDG 6)
-                </span>
-
-                <span>
-                    Sistem Terintegrasi Air Bersih
-                </span>
+            <footer class="px-8 py-4 border-t border-slate-200 bg-white text-xs text-slate-500 flex justify-between items-center">
+                <span>AquaCare &copy; 2026 - Platform Monitoring & Pelaporan Air Bersih (SDG 6)</span>
+                <span>Sistem Terintegrasi Air Bersih</span>
             </footer>
 
         </div>
