@@ -1,4 +1,3 @@
-@extends('layouts.warga')
 
 @section('title', 'Laporan Saya | AquaCare')
 @section('breadcrumb', 'Laporan Saya')
