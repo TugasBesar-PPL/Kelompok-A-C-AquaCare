@@ -44,19 +44,6 @@
                     @endforeach
                 </div>
             @endif
-            @if (session('success'))
-                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">{{ session('success') }}</div>
-=======
-    <div class="max-w-md w-full bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-        
-        <!-- Header -->
-        <div class="bg-navy-900 px-8 py-7 text-center text-white relative">
-            <div class="w-12 h-12 rounded-xl bg-cyan-500/20 text-cyan-400 mx-auto flex items-center justify-center font-bold text-2xl mb-3">
-                <i class="fa-solid fa-droplet"></i>
-            </div>
-            <h1 class="text-2xl font-black tracking-tight">AquaCare</h1>
-            <p class="text-xs text-slate-300 mt-1 font-medium">Platform Monitoring & Pelaporan Air Bersih</p>
-        </div>
 
         <div class="p-8 space-y-5">
 
