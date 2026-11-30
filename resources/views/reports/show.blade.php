@@ -37,6 +37,7 @@
                     <dd class="text-sm font-semibold text-slate-800">#{{ $report->laporan_id }}</dd>
                 </div>
 
+<<<<<<< Updated upstream
                 <div>
                     <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Status Laporan</dt>
                     <dd>
