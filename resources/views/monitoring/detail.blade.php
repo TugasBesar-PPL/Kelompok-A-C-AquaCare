@@ -267,7 +267,7 @@ const summaryData = {{ \Illuminate\Support\Js::from($ringkasan) }};
             document.getElementById('statAvg').textContent = summaryData[paramKey].avg;
 
             trendChart.destroy();
-            trendChart = new Chart(ctx, buildConfig(paramKey));
+            trendChart = new     Chart(ctx, buildConfig(paramKey));
         });
     });
 </script>
