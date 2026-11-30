@@ -33,3 +33,4 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($logs as $log)
+                    <tr class="hover:bg-slate-50/70 transition-colors">
