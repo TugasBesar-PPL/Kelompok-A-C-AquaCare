@@ -130,7 +130,7 @@
                         @elseif(Auth::check() && Auth::user()->isWarga())
                             Portal Warga
                         @else
-                            Monitoring Air Bersih
+                            Air Bersih & Sanitasi
                         @endif
                     </span>
                 </div>
