@@ -157,15 +157,11 @@
                                 Pengaturan & Konten
                             </div>
 
-                            <span class="text-xs px-2 py-0.5 rounded-full font-bold bg-blue-500 text-white">
-                                {{ \App\Models\JadwalPemeriksaan::where('status_pemeriksaan', 'dijadwalkan')->count() }}
-                            </span>
-                        </a>
-
-                        <!-- Layanan Publik -->
-                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Layanan Publik
-                        </div>
+                            <a href="{{ route('baku-mutu.admin.index') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('baku-mutu.admin.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <i class="fa-solid fa-sliders w-5 text-center text-base"></i>
+                                <span>Baku Mutu Air</span>
+                            </a>
 
                         <a href="{{ route('announcements.warga') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
