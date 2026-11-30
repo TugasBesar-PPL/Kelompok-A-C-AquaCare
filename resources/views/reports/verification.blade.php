@@ -23,7 +23,7 @@
             <ul class="list-disc list-inside text-[11px] space-y-0.5 text-cyan-800/90">
                 <li><strong>Terima:</strong> Wajib pilih petugas yang berstatus <em>aktif</em>.</li>
                 <li><strong>Tolak:</strong> Wajib menyertakan alasan penolakan.</li>
-                <li><strong>Audit Log:</strong> Otomatis tercatat di sistem (PBI-17).</li>
+                <li><strong>Audit Log:</strong> Otomatis tercatat di log aktivitas sistem.</li>
             </ul>
         </div>
     </div>
