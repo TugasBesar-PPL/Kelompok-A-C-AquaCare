@@ -459,6 +459,7 @@
                     @else
                         <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
                             <a href="{{ route('login') }}" class="text-xs font-semibold text-cyan-600 hover:underline">Masuk</a>
+<<<<<<< Updated upstream
                             <span class="text-slate-300">|</span>
                             <a href="{{ route('register') }}" class="text-xs font-semibold text-slate-600 hover:underline">Daftar Warga</a>
                         </div>
