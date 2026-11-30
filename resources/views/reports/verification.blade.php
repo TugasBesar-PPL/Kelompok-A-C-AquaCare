@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'AquaCare - Verifikasi & Penugasan Laporan (PBI-07)')
+@section('title', 'AquaCare - Verifikasi & Penugasan Laporan')
 @section('breadcrumb', 'Verifikasi Laporan')
 
 @section('content')
