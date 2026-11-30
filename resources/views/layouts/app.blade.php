@@ -231,7 +231,6 @@
                     </a>
 
                     <a href="{{ route('register') }}"
-                        <i class="fa-solid fa-user-plus w-5 text-center"></i>
                         <span>Daftar Akun Warga</span>
                     </a>
 
