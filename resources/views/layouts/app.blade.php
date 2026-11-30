@@ -274,6 +274,123 @@
                     </a>
                 @endauth
 
+=======
+            <nav class="flex-1 px-4 py-5 space-y-1.5 text-sm font-medium overflow-y-auto">
+                @if(!Auth::check() || Auth::user()->isAdmin())
+                    <a href="{{ route('dashboard') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('dashboard') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                        <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i>
+                        <span>Dashboard</span>
+                    </a>
+
+                    <a href="{{ route('water-points.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('water-points.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                        <i class="fa-solid fa-faucet-drip w-5 text-center text-base"></i>
+                        <span>Titik Sumber Air</span>
+                    </a>
+
+                    <a href="{{ route('monitoring.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('monitoring.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                        <i class="fa-solid fa-flask-vial w-5 text-center text-base"></i>
+                        <span>Pengukuran Air</span>
+                    </a>
+
+                    <div class="pt-2 pb-1">
+                        <div class="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Pelaporan & Jadwal
+                        </div>
+                        <a href="{{ route('reports.verification') }}" 
+                           class="flex items-center justify-between px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('reports.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-clipboard-check w-5 text-center text-base"></i>
+                                <span>Verifikasi Laporan</span>
+                            </div>
+                            <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ request()->routeIs('reports.*') ? 'bg-white text-cyan-700' : 'bg-amber-500 text-white' }}">
+                                {{ \App\Models\LaporanMasalahAir::where('status_laporan', 'Menunggu')->count() }}
+                            </span>
+                        </a>
+
+                        <a href="{{ route('inspections.index') }}" 
+                           class="flex items-center justify-between px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('inspections.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <div class="flex items-center gap-3">
+                                <i class="fa-solid fa-calendar-check w-5 text-center text-base"></i>
+                                <span>Jadwal Pemeriksaan</span>
+                            </div>
+                            <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ request()->routeIs('inspections.*') ? 'bg-white text-cyan-700' : 'bg-blue-500 text-white' }}">
+                                {{ \App\Models\JadwalPemeriksaan::where('status_pemeriksaan', 'dijadwalkan')->count() }}
+                            </span>
+                        </a>
+                    </div>
+
+                    <div class="pt-2 pb-1">
+                        <div class="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                            Pengaturan & Konten
+                        </div>
+                        <a href="{{ route('baku-mutu.admin.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('baku-mutu.admin.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-sliders w-5 text-center text-base"></i>
+                            <span>Baku Mutu Air</span>
+                        </a>
+
+                        <a href="{{ route('announcements.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('announcements.*') && !request()->routeIs('announcements.warga*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-bullhorn w-5 text-center text-base"></i>
+                            <span>Pengumuman</span>
+                        </a>
+
+                        <a href="{{ route('admin.users.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('admin.users.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-users-gear w-5 text-center text-base"></i>
+                            <span>Kelola Akun</span>
+                        </a>
+
+                        <a href="{{ route('audit-logs') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('audit-logs') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-clock-rotate-left w-5 text-center text-base"></i>
+                            <span>Log Aktivitas</span>
+                        </a>
+                    </div>
+                @elseif(Auth::user()->isPetugas())
+                    <a href="{{ route('inspections.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('inspections.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                        <i class="fa-solid fa-calendar-check w-5 text-center text-base"></i>
+                        <span>Jadwal Pemeriksaan</span>
+                    </a>
+                    <a href="{{ route('monitoring.index') }}" 
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('monitoring.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                        <i class="fa-solid fa-flask-vial w-5 text-center text-base"></i>
+                        <span>Input Pengukuran</span>
+                    </a>
+                    <a href="{{ route('baku-mutu.index') }}"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('baku-mutu.index') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                        <i class="fa-solid fa-sliders w-5 text-center text-base"></i>
+                        <span>Standar Baku Mutu</span>
+                    </a>
+                @else
+                    <a href="{{ route('home') }}"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('home') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                        <i class="fa-solid fa-house w-5 text-center text-base"></i>
+                        <span>Beranda</span>
+                    </a>
+                    <a href="#"
+                       onclick="alert('Fitur Form Lapor Masalah Air sedang dalam tahap integrasi.'); return false;"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors hover:bg-slate-800 text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-triangle-exclamation w-5 text-center text-base"></i>
+                        <span>Lapor Masalah</span>
+                    </a>
+                    <a href="#"
+                       onclick="alert('Fitur Status Laporan Warga sedang dalam tahap integrasi.'); return false;"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors hover:bg-slate-800 text-slate-300 hover:text-white">
+                        <i class="fa-solid fa-clock-rotate-left w-5 text-center text-base"></i>
+                        <span>Status Laporan</span>
+                    </a>
+                    <a href="{{ route('announcements.warga') }}"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                        <i class="fa-solid fa-book-open w-5 text-center text-base"></i>
+                        <span>Edukasi</span>
+                    </a>
+                @endif
+>>>>>>> Stashed changes
             </nav>
 
             <!-- Bottom User Card / Logout -->
