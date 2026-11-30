@@ -361,6 +361,7 @@
             </div>
             @endif
 
+            <!-- Main Body -->
             <main class="flex-1 p-8">
                 @yield('content')
             </main>
