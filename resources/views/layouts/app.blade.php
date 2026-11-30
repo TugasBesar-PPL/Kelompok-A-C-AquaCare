@@ -112,7 +112,6 @@
                             <span>Dashboard</span>
                         </a>
 
-                            Data Titik Air & Konten
                         </div>
 
                         <a href="{{ route('water-points.index') }}"
