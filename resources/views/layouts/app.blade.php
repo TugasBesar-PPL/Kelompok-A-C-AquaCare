@@ -73,7 +73,6 @@
 
     <div class="flex flex-1 min-h-screen">
 
-        <!-- Sidebar -->
         <aside class="w-64 bg-navy-950 text-slate-300 flex flex-col shrink-0 shadow-lg"
                style="background-color: #0f172a;">
 
