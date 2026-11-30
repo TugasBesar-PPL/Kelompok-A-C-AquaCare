@@ -1,4 +1,4 @@
-@extends('layouts.aquacare')
+@extends('layouts.app')
 
 @section('title', 'Input Hasil Pengukuran — AquaCare')
 @section('breadcrumb', 'Pengukuran / Input Hasil Pengukuran (PBI-03)')
