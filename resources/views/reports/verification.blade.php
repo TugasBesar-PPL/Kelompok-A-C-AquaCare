@@ -232,7 +232,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-base text-white">Verifikasi Laporan Masalah Air</h3>
-                    <p class="text-xs text-slate-300">PBI-07: Verifikasi dan Penugasan Laporan (UC-11)</p>
+                    <p class="text-xs text-slate-300">Verifikasi dan Penugasan Laporan Tindak Lanjut</p>
                 </div>
             </div>
             <button onclick="closeVerificationModal()" class="text-slate-400 hover:text-white transition-colors p-1">
