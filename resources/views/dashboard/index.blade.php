@@ -276,7 +276,7 @@
                 </div>
                 <div>
                     <h3 class="font-bold text-base text-white">Verifikasi Laporan Masalah Air</h3>
-                    <p class="text-xs text-slate-300">PBI-07: Validasi laporan dan penugasan tindak lanjut ke petugas.</p>
+                    <p class="text-xs text-slate-300">Validasi laporan dan penugasan tindak lanjut ke petugas.</p>
                 </div>
             </div>
             <button onclick="closeVerificationModal()" class="text-slate-400 hover:text-white transition-colors p-1">
