@@ -94,6 +94,7 @@
 >>>>>>> Stashed changes
                 </div>
                 <div>
+<<<<<<< Updated upstream
                     <label for="password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider">Password</label>
                     <input id="password" type="password" name="password" value="password123" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-100">
                 </div>
