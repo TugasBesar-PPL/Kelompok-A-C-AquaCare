@@ -16,3 +16,4 @@
         <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
             Total Log: <span class="font-bold text-slate-800">{{ $logs->total() }}</span>
         </div>
+    </div>
