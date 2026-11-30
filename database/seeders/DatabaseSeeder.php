@@ -144,17 +144,19 @@ class DatabaseSeeder extends Seeder
 
         $titikMap = [];
         foreach ($titikData as $t) {
-            $created = TitikSumberAir::create([
-                'kode_titik' => $t[0],
-                'nama' => $t[1],
-                'jenis' => $t[2],
-                'alamat' => $t[3],
-                'wilayah' => $t[4],
-                'latitude' => $t[5],
-                'longitude' => $t[6],
-                'status_terkini' => $t[7],
-                'pengukuran_terakhir' => Carbon::now()->subHours(rand(2, 48)),
-            ]);
+            $created = TitikSumberAir::updateOrCreate(
+                ['nama' => $t[1]],
+                [
+                    'kode_titik' => $t[0],
+                    'jenis' => $t[2],
+                    'alamat' => $t[3],
+                    'wilayah' => $t[4],
+                    'latitude' => $t[5],
+                    'longitude' => $t[6],
+                    'status_terkini' => $t[7],
+                    'pengukuran_terakhir' => Carbon::now()->subHours(rand(2, 48)),
+                ]
+            );
             $titikMap[$t[0]] = $created->titik_air_id;
         }
 
