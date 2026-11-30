@@ -5,8 +5,17 @@
 
 @section('content')
 <div class="max-w-2xl bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-    <h1 class="text-xl font-bold text-slate-900 mb-1">Input Hasil Pengukuran Kualitas Air</h1>
-    <p class="text-sm text-slate-500 mb-6">Catat hasil pengukuran lima parameter pada titik sumber air.</p>
+    <div class="flex items-center justify-between mb-4">
+        <div>
+            <h1 class="text-xl font-bold text-slate-900 mb-1">Input Hasil Pengukuran Kualitas Air</h1>
+            <p class="text-sm text-slate-500">Catat hasil pengukuran lima parameter pada titik sumber air.</p>
+        </div>
+        <a href="{{ route('monitoring.index') }}"
+           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors shadow-xs">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Kembali</span>
+        </a>
+    </div>
 
     <form action="{{ route('monitoring.store') }}" method="POST" class="space-y-4">
         @csrf
