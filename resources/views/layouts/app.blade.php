@@ -118,6 +118,7 @@
                             <span>Titik Sumber Air</span>
                         </a>
 
+                        <a href="{{ route('monitoring.index') }}"
                         </a>
 
                         <!-- Modul Verifikasi -->
