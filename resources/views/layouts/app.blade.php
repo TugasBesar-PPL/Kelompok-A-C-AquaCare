@@ -246,7 +246,6 @@
                         <div class="w-8 h-8 rounded-full bg-cyan-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
                             {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                         </div>
-
                         <div class="flex flex-col truncate">
                             <span class="text-xs font-bold text-white truncate">
                                 {{ Auth::user()->name }}
