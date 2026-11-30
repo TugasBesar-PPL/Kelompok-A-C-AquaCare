@@ -35,3 +35,4 @@
                     @forelse($logs as $log)
                     <tr class="hover:bg-slate-50/70 transition-colors">
                         <td class="px-5 py-3.5 whitespace-nowrap text-slate-500 font-mono text-[11px]">
+                            {{ $log->waktu ? $log->waktu->translatedFormat('d M Y, H:i:s') : $log->created_at->translatedFormat('d M Y, H:i:s') }}
