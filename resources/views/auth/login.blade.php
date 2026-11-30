@@ -80,6 +80,7 @@
             <form method="POST" action="{{ route('login.post') }}" class="space-y-4">
                 @csrf
                 <div>
+<<<<<<< Updated upstream
                     <label for="email" class="mb-1.5 block text-xs font-bold uppercase tracking-wider">Email Akun</label>
                     <input id="email" type="email" name="email" value="{{ old('email', 'admin@aquacare.id') }}" required autofocus class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-100">
                 </div>
