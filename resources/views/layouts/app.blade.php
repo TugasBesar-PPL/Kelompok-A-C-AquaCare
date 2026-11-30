@@ -485,6 +485,9 @@
             @if(session('error'))
 <<<<<<< Updated upstream
             <div class="mx-8 mt-6 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between shadow-xs" role="alert">
+=======
+            <div class="mx-8 mt-6 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between shadow-xs">
+>>>>>>> Stashed changes
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg"></i>
                     <p class="font-medium text-sm">{{ session('error') }}</p>
