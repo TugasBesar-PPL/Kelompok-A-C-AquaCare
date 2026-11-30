@@ -1,6 +1,5 @@
 @extends('layouts.app')
 
-@section('breadcrumb', 'Laporan Saya')
 
 @section('content')
 <div class="mx-auto max-w-6xl">
