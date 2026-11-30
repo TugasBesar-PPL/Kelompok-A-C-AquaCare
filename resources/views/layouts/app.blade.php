@@ -296,15 +296,11 @@
                             <span class="text-sm font-semibold text-slate-700 capitalize">{{ ucfirst(Auth::user()->role) }}</span>
                         </div>
                     @else
-                        <a href="{{ route('login') }}" class="text-xs font-semibold text-cyan-600 hover:underline">
-                            Masuk
-                        </a>
-
-                        <span class="text-slate-300">|</span>
-
-                        <a href="{{ route('register') }}" class="text-xs font-semibold text-slate-600 hover:underline">
-                            Daftar Warga
-                        </a>
+                        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+                            <a href="{{ route('login') }}" class="text-xs font-semibold text-cyan-600 hover:underline">Masuk</a>
+                            <span class="text-slate-300">|</span>
+                            <a href="{{ route('register') }}" class="text-xs font-semibold text-slate-600 hover:underline">Daftar Warga</a>
+                        </div>
                     @endauth
                 </div>
 
