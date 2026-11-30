@@ -21,6 +21,7 @@
             </p>
         </div>
 
+        <a href="{{ Auth::check() && Auth::user()->isAdmin() ? route('baku-mutu.admin.index') : route('baku-mutu.index') }}" 
            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold transition-colors shadow-xs">
             <i class="fa-solid fa-arrow-left"></i>
             <span>Kembali ke Daftar</span>
