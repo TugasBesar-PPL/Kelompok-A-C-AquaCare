@@ -13,3 +13,4 @@
                 Riwayat catatan audit seluruh tindakan sistem, verifikasi laporan, dan perubahan data oleh administrator dan petugas.
             </p>
         </div>
+        <div class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
