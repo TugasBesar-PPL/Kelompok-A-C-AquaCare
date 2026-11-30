@@ -289,9 +289,12 @@
                     @endif
 
                     @auth
-                        <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-semibold bg-cyan-50 border border-cyan-200/80 text-cyan-700 capitalize">
-                            {{ ucfirst(Auth::user()->role) }}
-                        </span>
+                        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+                            <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                                {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
+                            </div>
+                            <span class="text-sm font-semibold text-slate-700 capitalize">{{ ucfirst(Auth::user()->role) }}</span>
+                        </div>
                     @else
                         <a href="{{ route('login') }}" class="text-xs font-semibold text-cyan-600 hover:underline">
                             Masuk
