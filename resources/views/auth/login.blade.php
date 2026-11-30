@@ -67,7 +67,7 @@
                     <label for="password" class="mb-1.5 block text-xs font-bold text-slate-700 uppercase tracking-wider">Password</label>
                     <div class="relative">
                         <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="password" name="password" value="password123" required 
+                        <input id="password" type="password" name="password" value="password123" required 
                                class="w-full pl-10 pr-4 py-3 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 placeholder-slate-400 bg-white" 
                                placeholder="••••••••">
                     </div>
