@@ -216,23 +216,6 @@
                             <span>Status Laporan</span>
                         </a>
 
-                    @else
-
-                        <!-- Menu Petugas -->
-                        <div class="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Informasi Kualitas Air
-                        </div>
-
-                        <a href="{{ route('baku-mutu.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('baku-mutu.index') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i class="fa-solid fa-flask-vial w-5 text-center"></i>
-                            <span>Standar Baku Mutu Air</span>
-                        </a>
-
-                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Portal Warga
-                        </div>
-
                         <a href="{{ route('announcements.warga') }}"
                            class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                             <i class="fa-solid fa-book-open w-5 text-center"></i>
