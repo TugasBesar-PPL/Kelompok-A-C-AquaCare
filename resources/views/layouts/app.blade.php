@@ -271,16 +271,12 @@
         <div class="flex-1 flex flex-col min-w-0 bg-slate-100">
 
             <!-- Top Navbar -->
-            <header class="h-20 bg-white border-b border-slate-200/80 px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs">
-
-                <div class="flex flex-col">
-                    <span class="text-[11px] font-bold text-cyan-600 tracking-wider uppercase">
-                        AQUACARE / @yield('breadcrumb-parent', Auth::check() ? strtoupper(Auth::user()->role) : 'PORTAL')
-                    </span>
-
-                    <h2 class="text-lg font-bold text-slate-800">
-                        @yield('breadcrumb', 'Dashboard')
-                    </h2>
+            <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shadow-xs sticky top-0 z-30">
+                <!-- Breadcrumbs -->
+                <div class="flex items-center gap-2 text-sm">
+                    <span class="text-slate-400">{{ Auth::check() && Auth::user()->isWarga() ? 'Portal Warga' : 'Dashboard' }}</span>
+                    <span class="text-slate-300">/</span>
+                    <span class="font-medium text-slate-700">@yield('breadcrumb', 'Ringkasan')</span>
                 </div>
 
                 <div class="flex items-center gap-3">
