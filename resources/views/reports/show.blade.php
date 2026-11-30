@@ -143,6 +143,36 @@
                             <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
                                 {{ $item->catatan ?: 'Tidak ada catatan.' }}
                             </p>
+=======
+                <!-- Hasil Verifikasi & Penugasan -->
+                <div class="space-y-3">
+                    <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">Hasil Verifikasi Admin</h3>
+                    
+                    @if($report->adminVerifikator || $report->status_laporan !== 'Menunggu')
+                        <div class="bg-cyan-50/50 rounded-xl p-4 border border-cyan-200 space-y-3">
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <span class="text-slate-500 block">Admin Verifikator:</span>
+                                    <span class="font-bold text-cyan-900">{{ $report->adminVerifikator->name ?? 'Fathir Aulia Helmi (Admin)' }}</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">Waktu Verifikasi / Penugasan:</span>
+                                    <span class="font-semibold text-slate-700">
+                                        {{ $report->tanggal_ditugaskan ? $report->tanggal_ditugaskan->translatedFormat('d M Y, H:i') . ' WIB' : ($report->updated_at ? $report->updated_at->translatedFormat('d M Y, H:i') . ' WIB' : '-') }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">Petugas Ditugaskan:</span>
+                                    <span class="font-bold text-slate-800">
+                                        {{ $report->petugas ? $report->petugas->name . ' (' . ($report->petugas->phone ?? 'Petugas') . ')' : '-' }}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">Prioritas Penanganan:</span>
+                                    <span class="font-bold text-slate-800">{{ $report->prioritas ?? '-' }}</span>
+                                </div>
+                            </div>
+>>>>>>> Stashed changes
 
                             @if ($item->foto_bukti)
                                 <img
