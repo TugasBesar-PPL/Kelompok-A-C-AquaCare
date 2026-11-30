@@ -83,7 +83,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // Warga 2 (Joko Susilo)
-        User::firstOrCreate(
+        $warga2 = User::firstOrCreate(
             ['email' => 'joko@gmail.com'],
             [
                 'name' => 'Joko Susilo',
