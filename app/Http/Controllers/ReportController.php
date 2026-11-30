@@ -146,6 +146,7 @@ class ReportController extends Controller
             'lokasi.alamat' => ['required', 'string', 'max:1000'],
             'deskripsi' => ['required', 'string', 'max:10000'],
             'foto' => ['required', 'image', 'mimes:jpg,jpeg,png', 'max:5120'],
+            'water_point_id' => ['nullable', 'integer'],
         ]);
 
         try {
