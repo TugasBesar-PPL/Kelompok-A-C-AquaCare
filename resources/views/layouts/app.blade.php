@@ -253,10 +253,7 @@
                     </div>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-
-                        <button type="submit"
-                                title="Keluar"
-                                class="text-slate-400 hover:text-rose-400 p-2 rounded-lg hover:bg-slate-800/80 transition-colors">
+                        <button type="submit" title="Keluar" class="text-slate-400 hover:text-rose-400 transition-colors p-1.5 rounded">
                             <i class="fa-solid fa-arrow-right-from-bracket"></i>
                         </button>
                     </form>
