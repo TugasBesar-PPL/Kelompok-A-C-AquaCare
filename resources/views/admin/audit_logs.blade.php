@@ -28,3 +28,4 @@
                         <th class="px-5 py-3.5">Pengguna</th>
                         <th class="px-5 py-3.5">Aksi</th>
                         <th class="px-5 py-3.5">Entitas</th>
+                        <th class="px-5 py-3.5">Keterangan</th>
