@@ -423,6 +423,7 @@
 
         <!-- Main Content Area -->
         <div class="flex-1 flex flex-col min-w-0 bg-slate-100">
+<<<<<<< Updated upstream
 
             <!-- Top Navbar -->
             <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shadow-xs sticky top-0 z-30">
