@@ -38,8 +38,10 @@
 
         <div class="space-y-5 p-8">
             @if ($errors->any())
-                <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-                    @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
+                <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700">
+                    @foreach ($errors->all() as $error)
+                        <p class="flex items-center gap-2"><i class="fa-solid fa-circle-exclamation text-rose-500"></i> {{ $error }}</p>
+                    @endforeach
                 </div>
             @endif
             @if (session('success'))
