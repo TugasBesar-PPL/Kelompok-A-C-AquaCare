@@ -29,6 +29,7 @@ Route::get('/', function () {
             return redirect()->route('inspections.index');
         }
 
+        return redirect()->route('announcements.warga');
     }
 
     return redirect()->route('login');
