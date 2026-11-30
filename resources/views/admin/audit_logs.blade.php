@@ -32,3 +32,4 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
+                    @forelse($logs as $log)
