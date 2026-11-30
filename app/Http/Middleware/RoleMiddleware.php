@@ -49,6 +49,7 @@ class RoleMiddleware
             }
 
             if (!in_array($user->role, $allowedRoles, true)) {
+                if ($request->expectsJson()) {
         }
 
         return $next($request);
