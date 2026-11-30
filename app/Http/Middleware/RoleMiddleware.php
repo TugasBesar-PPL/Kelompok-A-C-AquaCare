@@ -40,6 +40,7 @@ class RoleMiddleware
         if (!empty($roles)) {
             $allowedRoles = [];
             foreach ($roles as $r) {
+                foreach (explode(',', $r) as $sub) {
             }
             abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk membuka halaman ini.');
         }
