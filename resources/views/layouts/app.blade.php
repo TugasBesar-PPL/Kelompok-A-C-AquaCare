@@ -303,7 +303,6 @@
                         </div>
                     @endauth
                 </div>
-
             </header>
 
             <!-- Alerts -->
