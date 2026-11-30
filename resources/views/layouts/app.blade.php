@@ -224,7 +224,6 @@
                     @endif
 
                 @else
-
                     <a href="{{ route('login') }}"
                        class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800/60 transition-all">
                         <i class="fa-solid fa-right-to-bracket w-5 text-center"></i>
