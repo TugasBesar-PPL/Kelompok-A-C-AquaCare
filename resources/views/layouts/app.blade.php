@@ -124,16 +124,9 @@
                             <span>Pengukuran Air</span>
                         </a>
 
-                        <!-- Modul Verifikasi -->
-                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Modul Verifikasi
-                        </div>
-
-                        <a href="{{ route('reports.verification') }}"
-                           class="flex items-center justify-between px-4 py-3 rounded-xl transition-all {{ request()->routeIs('reports.verification') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid fa-clipboard-check w-5 text-center"></i>
-                                <span>Verifikasi Laporan</span>
+                        <div class="pt-3 pb-1">
+                            <div class="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                Pelaporan & Jadwal
                             </div>
 
                             <span class="text-xs px-2 py-0.5 rounded-full font-bold bg-amber-500 text-white">
