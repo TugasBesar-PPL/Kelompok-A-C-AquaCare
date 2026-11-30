@@ -30,3 +30,4 @@
                         <th class="px-5 py-3.5">Entitas</th>
                         <th class="px-5 py-3.5">Keterangan</th>
                     </tr>
+                </thead>
