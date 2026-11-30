@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Route;
 | Web Routes - AquaCare (Platform Monitoring & Pelaporan Air Bersih)
 <<<<<<< Updated upstream
 | PIC: Arrival Sudrajat (FD-01, FD-02, FD-03, PBI-06, PBI-07 & PBI-18)
+=======
+>>>>>>> Stashed changes
 |--------------------------------------------------------------------------
 */
 
