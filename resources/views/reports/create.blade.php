@@ -161,7 +161,7 @@
 
             <div class="md:col-span-2">
                 <label for="water_point_id" class="mb-2 block text-sm font-semibold text-slate-700">
-                    ID titik air <span class="font-normal text-slate-400">(opsional)</span>
+                    Titik Sumber Air Terdekat <span class="font-normal text-slate-400">(opsional)</span>
                 </label>
                 <input
                     id="water_point_id"
