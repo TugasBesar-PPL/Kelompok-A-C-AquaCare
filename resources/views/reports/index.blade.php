@@ -1,5 +1,6 @@
 @extends('layouts.app')
 
+@section('title', 'Status Laporan Saya | AquaCare')
 
 @section('content')
 <div class="mx-auto max-w-6xl">
