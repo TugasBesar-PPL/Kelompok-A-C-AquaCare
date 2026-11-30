@@ -41,6 +41,7 @@ class RoleMiddleware
             $allowedRoles = [];
             foreach ($roles as $r) {
                 foreach (explode(',', $r) as $sub) {
+                    $trimmed = trim($sub);
             }
             abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk membuka halaman ini.');
         }
