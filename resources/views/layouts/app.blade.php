@@ -211,7 +211,6 @@
                         </a>
 
                         <a href="{{ route('reports.index') }}"
-                            <i class="fa-solid fa-clipboard-list w-5 text-center"></i>
                             <span>Laporan Saya</span>
                         </a>
 
