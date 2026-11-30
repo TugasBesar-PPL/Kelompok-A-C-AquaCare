@@ -22,6 +22,7 @@
                 <span>+ Jadwal Baru</span>
             </button>
         </div>
+        @endif
     </div>
 
     <!-- Bentrok Alert Banner if Session has collision error -->
