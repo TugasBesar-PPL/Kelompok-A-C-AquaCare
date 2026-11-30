@@ -71,7 +71,7 @@ class DatabaseSeeder extends Seeder
         );
 
         // Warga 1 (Siti Rahma - sesuai mockup portal warga)
-        User::firstOrCreate(
+        $warga1 = User::firstOrCreate(
             ['email' => 'siti@gmail.com'],
             [
                 'name' => 'Siti Rahma',
