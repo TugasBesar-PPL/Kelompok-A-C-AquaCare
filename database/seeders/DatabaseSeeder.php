@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
 
         // ── Arrival: Akun Pengguna Dasar (FD-01, FD-02, FD-03) ──
         // Admin (Arrival Sudrajat - PIC PBI-18 & Fitur Dasar)
-        User::firstOrCreate(
+        $admin = User::firstOrCreate(
             ['email' => 'admin@aquacare.id'],
             [
                 'name' => 'Arrival Sudrajat (Admin)',
