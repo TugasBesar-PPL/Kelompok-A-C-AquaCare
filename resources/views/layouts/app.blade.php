@@ -240,12 +240,10 @@
             </nav>
 
             <!-- Bottom User Card / Logout -->
-            @auth
-                <div class="p-4 border-t border-slate-800/80 bg-navy-900/40 flex items-center justify-between"
-                     style="background-color: rgba(9,13,22,0.6);">
-
-                    <div class="flex items-center gap-3 overflow-hidden">
-                        <div class="w-9 h-9 rounded-full bg-cyan-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+            <div class="p-4 border-t border-slate-800 bg-navy-950/60 flex items-center justify-between">
+                @auth
+                    <div class="flex items-center gap-2.5 overflow-hidden">
+                        <div class="w-8 h-8 rounded-full bg-cyan-700 text-white font-bold text-xs flex items-center justify-center shrink-0">
                             {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                         </div>
 
