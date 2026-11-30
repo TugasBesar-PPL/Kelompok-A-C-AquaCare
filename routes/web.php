@@ -125,6 +125,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         return view('admin.audit_logs', compact('logs'));
 <<<<<<< Updated upstream
     })->name('admin.audit-logs');
+=======
+    })->name('audit-logs');
+>>>>>>> Stashed changes
 });
 
 // ── 3. JSON API Baku Mutu (PBI-18) ───────────────────────────────────────
