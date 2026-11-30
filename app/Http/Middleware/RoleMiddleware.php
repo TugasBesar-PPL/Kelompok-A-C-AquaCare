@@ -37,7 +37,6 @@ class RoleMiddleware
             return redirect()->route('login')->withErrors(['email' => 'Akun Anda telah dinonaktifkan. Hubungi administrator.']);
         }
 
-        if (!empty($roles) && !in_array($user->role, $roles, true)) {
             if ($request->expectsJson()) {
                 return response()->json(['message' => 'Akses ditolak.'], 403);
             }
