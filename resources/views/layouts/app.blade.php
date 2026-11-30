@@ -118,7 +118,6 @@
                             <span>Titik Sumber Air</span>
                         </a>
 
-                            <span>Pengumuman & Edukasi</span>
                         </a>
 
                         <!-- Modul Verifikasi -->
