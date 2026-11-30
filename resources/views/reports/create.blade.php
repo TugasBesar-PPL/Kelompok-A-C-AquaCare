@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Ajukan Laporan Air | AquaCare')
-@section('breadcrumb', 'Ajukan Laporan')
+@section('breadcrumb', 'Lapor Masalah')
 
 @section('content')
 <div class="mx-auto max-w-4xl">
