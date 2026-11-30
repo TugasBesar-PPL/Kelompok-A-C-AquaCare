@@ -1,46 +1,161 @@
 <?php
 
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BakuMutuController;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\MonitoringKualitasAirController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\VerificationController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\AuditLogController;
-use App\Http\Controllers\Auth\LoginController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes
+| Web Routes - AquaCare (Platform Monitoring & Pelaporan Air Bersih)
+| PIC: Arrival Sudrajat (FD-01, FD-02, FD-03, PBI-06, PBI-07 & PBI-18)
 |--------------------------------------------------------------------------
 */
 
-// Halaman utama
+// Home / Root Redirect
 Route::get('/', function () {
-    return view('welcome');
+    if (Auth::check()) {
+        $user = Auth::user();
+
+        if ($user->isAdmin()) {
+            return redirect()->route('baku-mutu.admin.index');
+        }
+
+        return redirect()->route('baku-mutu.index');
+    }
+
+    return redirect()->route('login');
+})->name('home');
+
+// ── 1. Authentication Routes (FD-01 & FD-02) ──────────────────────────────
+Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('login.post');
+Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('register.post');
+Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/quick-login/{role?}', [AuthController::class, 'quickLogin'])->name('quick-login');
+
+// Dashboard operasional hanya untuk administrator.
+Route::get('/dashboard', [DashboardController::class, 'index'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('dashboard');
+
+Route::get('/inspections', [InspectionController::class, 'index'])
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('inspections.index');
+
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
+    Route::patch('/inspections/{id}', [InspectionController::class, 'update'])->whereNumber('id')->name('inspections.update');
 });
 
-// Auth routes
-Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-Route::post('/login', [LoginController::class, 'login']);
-Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateStatus'])
+    ->whereNumber('id')
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('inspections.status');
 
-/*
-|--------------------------------------------------------------------------
-| Admin Routes — Memerlukan login + role admin
-|--------------------------------------------------------------------------
-*/
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    // Dashboard placeholder (akan diimplementasi PBI-02)
-    Route::get('/dashboard', function () {
-        return view('admin.dashboard');
-    })->name('dashboard');
+// ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
-    // PBI-17: Log Aktivitas
-    Route::get('/audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
+    // PBI-18: Baku Mutu Parameter Air
+    Route::prefix('water-standards')->name('baku-mutu.admin.')->group(function () {
+        Route::get('/', [BakuMutuController::class, 'manage'])->name('index');
+        Route::get('/{kode}/edit', [BakuMutuController::class, 'editPage'])->name('edit');
+        Route::put('/{kode}', [BakuMutuController::class, 'updateWeb'])->name('update');
+        Route::get('/{kode}/riwayat', [BakuMutuController::class, 'historyPage'])->name('history');
+    });
+
+    // FD-03: Kelola Akun Petugas & Peran
+    Route::prefix('users')->name('admin.users.')->group(function () {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::patch('/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('toggle-status');
+        Route::patch('/{id}/role', [UserController::class, 'updateRole'])->name('update-role');
+    });
+
+    // PBI-17: Log Aktivitas Sistem
+    Route::prefix('audit-logs')->name('admin.audit-logs.')->group(function () {
+        Route::get('/', [AuditLogController::class, 'index'])->name('index');
+    });
 });
 
-/*
-|--------------------------------------------------------------------------
-| API Routes — JSON responses
-|--------------------------------------------------------------------------
-*/
-Route::middleware(['auth', 'role:admin'])->prefix('api')->group(function () {
-    // PBI-17: API endpoint log aktivitas
-    Route::get('/audit-logs', [AuditLogController::class, 'apiIndex'])->name('api.audit-logs.index');
+// ── PBI-17: JSON API Log Aktivitas ───────────────────────────────────────
+Route::middleware(['auth', 'role:admin'])->prefix('api/audit-logs')->group(function () {
+    Route::get('/', [AuditLogController::class, 'apiIndex'])->name('api.audit-logs.index');
 });
+
+// ── 3. JSON API Baku Mutu (PBI-18) ───────────────────────────────────────
+Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
+    Route::get('/', [BakuMutuController::class, 'index'])->name('index');
+    Route::put('/{kode}', [BakuMutuController::class, 'update'])->name('update');
+    Route::get('/{kode}/history', [BakuMutuController::class, 'history'])->name('history');
+});
+
+// ── 4. Verifikasi Laporan (PBI-07) ───────────────────────────────────────
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/reports/verification', [VerificationController::class, 'index'])
+        ->name('reports.verification');
+
+    Route::get('/reports/{id}', [VerificationController::class, 'show'])
+        ->whereNumber('id')
+        ->name('reports.verification.show');
+
+    Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])
+        ->whereNumber('id')
+        ->name('reports.verification.update');
+});
+
+// ── 5. Laporan Warga (PBI-06) ────────────────────────────────────────────
+Route::middleware('auth')->group(function () {
+
+    Route::get('/my-reports', [ReportController::class, 'index'])
+        ->name('reports.index');
+
+    Route::get('/my-reports/{id}/photo', [ReportController::class, 'reportPhoto'])
+        ->whereNumber('id')
+        ->name('reports.photo');
+
+    Route::get('/my-reports/{id}/history/{penangananId}/photo', [ReportController::class, 'historyPhoto'])
+        ->whereNumber('id')
+        ->whereNumber('penangananId')
+        ->name('reports.history-photo');
+
+    Route::get('/my-reports/{id}', [ReportController::class, 'show'])
+        ->whereNumber('id')
+        ->name('reports.show');
+
+    Route::get('/reports/create', [ReportController::class, 'create'])
+        ->name('reports.create');
+
+    Route::post('/reports', [ReportController::class, 'store'])
+        ->name('reports.store');
+});
+
+// ── 6. Routes Fadhlan (PBI-01 & PBI-12) ──────────────────────────────────
+require base_path('routes/water_and_education.php');
+
+// ── 7. Monitoring Kualitas Air (PBI-03 & PBI-05) ─────────────────────────
+Route::get('/monitoring', [MonitoringKualitasAirController::class, 'index'])
+    ->name('monitoring.index');
+
+Route::get('/monitoring/input', [MonitoringKualitasAirController::class, 'create'])
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('monitoring.create');
+
+Route::post('/monitoring/input', [MonitoringKualitasAirController::class, 'store'])
+    ->middleware(['auth', 'role:admin,petugas'])
+    ->name('monitoring.store');
+
+Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 'show'])
+    ->name('monitoring.show');
+
+Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])
+    ->name('water-points.history');

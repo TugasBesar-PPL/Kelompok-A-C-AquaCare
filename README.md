@@ -1,59 +1,147 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# AquaCare — Platform Monitoring dan Pelaporan Air Bersih
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+> **Tugas Besar Pengembangan Perangkat Lunak (PPL) — Kelompok A-C**
+> Mendukung pencapaian *Sustainable Development Goals* (SDGs) Poin ke-6: **Air Bersih dan Sanitasi Layak** (Target 6.1 & 6.b).
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 👥 Tim Pengembang
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| No | NIM | Nama | Peran | Modul / PBI yang Dipegang |
+|:--:|:---:|:---|:---|:---|
+| 1 | `102022400119` | **Arrival Sudrajat** | Project Manager & Fullstack Dev | Fitur Dasar (FD-01–03), PBI-02, PBI-11, PBI-18 |
+| 2 | `102022430001` | **Fathir Aulia Helmi** | Fullstack Developer | PBI-07, PBI-09, PBI-16 |
+| 3 | `102022400084` | **Muhammad Fadhlan Setyawan** | Fullstack Developer & UI/UX | PBI-01, PBI-10, PBI-12 |
+| 4 | `102022400318` | **Rafli M Fauzan** | Fullstack Developer | PBI-06, PBI-08, PBI-14 |
+| 5 | `102022400076` | **Raqieza Walloaz** | Fullstack Developer | PBI-13, PBI-15, PBI-17 |
+| 6 | `102022400090` | **Krisna Arenko Malik** | Fullstack Developer | PBI-03, PBI-04, PBI-05 |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+## 📖 Deskripsi Produk
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+**AquaCare** adalah platform berbasis web untuk monitoring kondisi air bersih dan pelaporan permasalahan air secara terpadu. Sistem ini menghubungkan tiga pihak: **Warga**, **Petugas Lapangan**, dan **Admin/Pengelola**.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Permasalahan yang Diselesaikan:
+- Pelaporan masalah air (keruh, berbau, kebocoran pipa, aliran mati) yang sebelumnya manual melalui telepon/WhatsApp tanpa pencatatan terstruktur.
+- Tidak adanya transparansi status penanganan dan tindak lanjut laporan bagi warga.
+- Belum adanya pencatatan hasil uji kualitas air (pH, kekeruhan, TDS, suhu, sisa klor) yang terintegrasi dengan standar baku mutu resmi.
+- Pengambilan keputusan operasional dan pemeliharaan sumber air yang belum berbasis data.
 
-## Laravel Sponsors
+### Solusi Utama:
+1. **Portal Warga**: Pengajuan laporan masalah air (deskripsi, foto, geolokasi), pemantauan status penanganan, edukasi kualitas air, dan survei kepuasan layanan.
+2. **Panel Petugas**: Akses tugas pemeriksaan lapangan, pencatatan parameter kualitas air, dan pembaruan progres perbaikan dengan bukti foto.
+3. **Panel Administrator**: Verifikasi dan penugasan laporan, pengaturan standar baku mutu air berversi, manajemen master data titik air, penjadwalan pemeriksaan rutin, notifikasi otomatis status air *Tidak Layak*, serta visualisasi statistik.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## 🛠️ Kebutuhan Teknis & Tech Stack
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Sesuai dengan Spesifikasi Kebutuhan Teknis (Tabel 5 Proposal):
+- **Backend**: Laravel 12 (PHP 8.2+)
+- **Frontend**: Blade Templating + Tailwind CSS
+- **Pustaka Ikon & Font**: Font Awesome 6 + Plus Jakarta Sans
+- **Peta & GIS**: LeafletJS + OpenStreetMap
+- **Database**: SQLite (Environment Development) / MySQL (Production)
+- **Testing**: PHPUnit / Pest Framework
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 🚀 Panduan Menjalankan Proyek
 
-## Code of Conduct
+### 1. Kloning dan Instalasi Dependensi
+```bash
+git clone https://github.com/TugasBesar-PPL/Kelompok-A-C-AquaCare.git
+cd Kelompok-A-C-AquaCare
+composer install
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 2. Konfigurasi Lingkungan (.env)
+Salin berkas `.env.example` menjadi `.env` dan buat *application key*:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-## Security Vulnerabilities
+### 3. Migrasi & Seeding Database
+Jalankan migrasi basis data beserta *seeder* data awal pengujian:
+```bash
+php artisan migrate:fresh --seed
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### 4. Menjalankan Server Lokal
+```bash
+php artisan serve
+```
+Buka browser pada alamat: **`http://127.0.0.1:8000`**
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 🔐 Akun Uji Coba Default (Demo Credentials)
+
+| Peran (Role) | Email | Password | Akses Cepat |
+|---|---|---|---|
+| **Admin** | `admin@aquacare.id` | `password123` | `/quick-login/admin` |
+| **Petugas** | `budi@aquacare.id` | `password123` | `/quick-login/petugas` |
+| **Warga** | `siti@gmail.com` | `password123` | `/quick-login/warga` |
+
+---
+
+## 📋 Pembagian Modul & Product Backlog Item (PBI)
+
+### Fitur Dasar Keamanan (Mandatori Proposal)
+- **FD-01**: Autentikasi Pengguna Masuk & Keluar (Sesi aman 2 jam, *auto-lock* 15 menit jika 5x gagal login).
+- **FD-02**: Registrasi Akun Warga Baru.
+- **FD-03**: Manajemen Akun Petugas & Hak Akses Peran oleh Administrator.
+
+### Rincian 18 Product Backlog Item (PBI)
+| ID | Nama PBI | PIC | Target Sprint | Status di Branch `main` |
+|:---:|:---|:---:|:---:|:---:|
+| **PBI-01** | Manajemen Data Titik Sumber Air | Fadhlan | Sprint 1 | ✅ Terintegrasi (CRUD & Form Request) |
+| **PBI-02** | Dashboard Ringkasan Kondisi Air | Arrival | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-03** | Input Hasil Pengukuran Kualitas Air | Krisna | Sprint 1 | ⏳ Proses Integrasi |
+| **PBI-04** | Penentuan Status Kelayakan Otomatis | Krisna | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-05** | Riwayat dan Grafik Tren Kualitas Air | Krisna | Sprint 1 | ⏳ Proses Integrasi |
+| **PBI-06** | Pengajuan dan Pelacakan Laporan Masalah Air | Fauzan | Sprint 1 | ⏳ Proses Integrasi |
+| **PBI-07** | Verifikasi dan Penugasan Laporan | Fathir | Sprint 1 | ⏳ Proses Integrasi |
+| **PBI-08** | Pembaruan Progres Penanganan Laporan | Fauzan | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-09** | Penjadwalan Pemeriksaan Rutin | Fathir | Sprint 1 | ⏳ Proses Integrasi |
+| **PBI-10** | Peta Sebaran Titik Air (Leaflet) | Fadhlan | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-11** | Notifikasi Peringatan Air Tidak Layak | Arrival | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-12** | Pengumuman dan Edukasi Air Bersih | Fadhlan | Sprint 1 | ✅ Terintegrasi (Portal Warga & Admin) |
+| **PBI-13** | Ekspor Laporan Kualitas Air (PDF/Excel) | Raqie | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-14** | Statistik Laporan Warga | Fauzan | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-15** | Penilaian Kepuasan Layanan Warga | Raqie | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-16** | Prioritas dan Pencarian Laporan | Fathir | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-17** | Log Aktivitas Sistem (*Audit Trail*) | Raqie | Sprint 1 | ⏳ Proses Integrasi |
+| **PBI-18** | Pengaturan Standar Baku Mutu Parameter Air | Arrival | Sprint 1 | ✅ Terintegrasi (Versioned Limits) |
+
+---
+
+## 🗺️ Peta Navigasi & Endpoint Utama
+
+| Kategori | Halaman / Fitur | URL / Endpoint | Hak Akses |
+|---|---|---|---|
+| **Autentikasi** | Halaman Masuk | `/login` | Publik |
+| | Registrasi Warga | `/register` | Publik |
+| **Data Induk** | Kelola Titik Sumber Air | `/admin/water-points` | Admin |
+| | Formulir Tambah Titik Air | `/admin/water-points/create` | Admin |
+| **Regulasi** | Standar Baku Mutu Air | `/admin/water-standards` | Admin |
+| | Informasi Baku Mutu | `/water-standards` | Petugas & Warga |
+| **Pengguna** | Kelola Akun & Hak Akses | `/admin/users` | Admin |
+| **Konten** | Kelola Pengumuman & Edukasi | `/admin/announcements` | Admin |
+| **Warga** | Portal Informasi & Edukasi | `/edukasi` | Publik / Warga |
+| **REST API** | API Titik Sumber Air | `/api/water-points` | Authorized |
+| | API Pengumuman | `/api/announcements` | Authorized |
+| | API Baku Mutu Air | `/water-standards` | Authorized |
+
+---
+
+## 🧪 Pengujian Sistem (Automated Tests)
+
+Semua fungsionalitas utama diuji menggunakan automated feature tests untuk memastikan integritas logika bisnis:
+```bash
+php artisan test
+```
+
+*Dokumentasi implementasi teknis perorangan Fadhlan dapat dilihat pada [README_Fadhlan.md](README_Fadhlan.md).*

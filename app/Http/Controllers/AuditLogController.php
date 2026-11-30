@@ -85,7 +85,7 @@ class AuditLogController extends Controller
         // Transform data sesuai kontrak PRD
         $logs->getCollection()->transform(function ($log) {
             return [
-                'id' => $log->id,
+                'id' => $log->log_id ?? $log->id,
                 'user' => $log->user ? [
                     'id' => $log->user->id,
                     'name' => $log->user->name,
@@ -93,7 +93,7 @@ class AuditLogController extends Controller
                 'aksi' => $log->aksi,
                 'entitas' => $log->entitas,
                 'entitas_id' => $log->entitas_id,
-                'waktu' => $log->waktu->toIso8601String(),
+                'waktu' => $log->waktu ? $log->waktu->toIso8601String() : ($log->created_at ? $log->created_at->toIso8601String() : now()->toIso8601String()),
             ];
         });
 

@@ -1,0 +1,39 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * PBI-01: Manajemen Data Titik Sumber Air
+     * PBI-10: Peta Sebaran Titik Air
+     */
+    public function up(): void
+    {
+        Schema::create('titik_sumber_air', function (Blueprint $table) {
+            $table->id('titik_air_id');
+            $table->string('kode_titik')->unique();
+            $table->string('nama');
+            $table->string('jenis');
+            $table->string('alamat');
+            $table->string('wilayah');
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
+            $table->string('foto')->nullable();
+            $table->string('status_terkini', 50)->default('Belum Diuji');
+            $table->timestamp('pengukuran_terakhir')->nullable();
+            $table->timestamps();
+
+            $table->index('wilayah');
+            $table->index('status_terkini');
+            $table->index('jenis');
+        });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('titik_sumber_air');
+    }
+};
