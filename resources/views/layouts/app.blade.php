@@ -105,26 +105,11 @@
 
                 @auth
                     @if(Auth::user()->isAdmin())
-
-                        <!-- Menu Admin -->
-                        <div class="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Pengaturan & Standar
-                        </div>
-
-                        <a href="{{ route('baku-mutu.admin.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('baku-mutu.admin.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i class="fa-solid fa-sliders w-5 text-center"></i>
-                            <span>Baku Mutu Air</span>
-                        </a>
-
-                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Manajemen Akun
-                        </div>
-
-                        <a href="{{ route('admin.users.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.users.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i class="fa-solid fa-users-gear w-5 text-center"></i>
-                            <span>Kelola Akun</span>
+                        <!-- Menu Administrator -->
+                        <a href="{{ route('dashboard') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('dashboard') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i>
+                            <span>Dashboard</span>
                         </a>
 
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
