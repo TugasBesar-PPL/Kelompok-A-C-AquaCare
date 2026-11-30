@@ -268,7 +268,7 @@
         </aside>
 
         <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col min-w-0 bg-[#f8fafc]">
+        <div class="flex-1 flex flex-col min-w-0 bg-slate-100">
 
             <!-- Top Navbar -->
             <header class="h-20 bg-white border-b border-slate-200/80 px-8 flex items-center justify-between sticky top-0 z-30 shadow-xs">
