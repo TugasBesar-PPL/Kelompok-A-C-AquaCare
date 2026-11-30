@@ -231,6 +231,7 @@
                     </a>
 
                     <a href="{{ route('register') }}"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors">
                         <span>Daftar Akun Warga</span>
                     </a>
 
