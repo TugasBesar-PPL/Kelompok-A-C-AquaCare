@@ -29,7 +29,6 @@ Route::get('/', function () {
             return redirect()->route('inspections.index');
         }
 
-        return redirect()->route('baku-mutu.index');
     }
 
     return redirect()->route('login');
