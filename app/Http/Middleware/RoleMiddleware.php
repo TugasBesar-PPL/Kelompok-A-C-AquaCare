@@ -48,6 +48,7 @@ class RoleMiddleware
                 }
             }
 
+            if (!in_array($user->role, $allowedRoles, true)) {
         }
 
         return $next($request);
