@@ -169,7 +169,11 @@
                                 <span>Pengumuman</span>
                             </a>
 
-                    @elseif(Auth::user()->isWarga())
+                            <a href="{{ route('admin.users.index') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('admin.users.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <i class="fa-solid fa-users-gear w-5 text-center text-base"></i>
+                                <span>Kelola Akun</span>
+                            </a>
 
                         <!-- Menu Warga -->
                         <div class="px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
