@@ -1,4 +1,4 @@
-@extends('layouts.app')
+﻿@extends(($isResidentView ?? auth()->user()->role === 'warga') ? 'layouts.warga' : 'layouts.app')
 
 @if ($isResidentView ?? auth()->user()->role === 'warga')
 
@@ -37,7 +37,6 @@
                     <dd class="text-sm font-semibold text-slate-800">#{{ $report->laporan_id }}</dd>
                 </div>
 
-<<<<<<< Updated upstream
                 <div>
                     <dt class="mb-1 text-xs font-bold uppercase tracking-wider text-slate-500">Status Laporan</dt>
                     <dd>
@@ -45,24 +44,6 @@
                             {{ $report->status_laporan }}
                         </span>
                     </dd>
-=======
-                <div class="flex-1 h-1 mx-2 {{ in_array($report->status_laporan, ['Ditugaskan', 'Diproses', 'Selesai']) ? 'bg-cyan-600' : 'bg-slate-200' }}"></div>
-
-                <!-- Step 2: Diverifikasi & Ditugaskan -->
-                <div class="flex flex-col items-center">
-                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs 
-                        {{ in_array($report->status_laporan, ['Ditugaskan', 'Diproses', 'Selesai']) ? 'bg-cyan-600 text-white ring-4 ring-cyan-100' : ($report->status_laporan === 'Ditolak' ? 'bg-rose-600 text-white ring-4 ring-rose-100' : 'bg-slate-200 text-slate-500') }}">
-                        @if($report->status_laporan === 'Ditolak')
-                            <i class="fa-solid fa-xmark"></i>
-                        @elseif(in_array($report->status_laporan, ['Ditugaskan', 'Diproses', 'Selesai']))
-                            <i class="fa-solid fa-check"></i>
-                        @else
-                            2
-                        @endif
-                    </div>
-                    <span class="text-xs font-bold text-slate-800 mt-1.5">Verifikasi Admin</span>
-                    <span class="text-[10px] text-slate-500">{{ $report->status_laporan === 'Ditolak' ? 'Ditolak' : ($report->status_laporan === 'Menunggu' ? 'Menunggu' : 'Ditugaskan') }}</span>
->>>>>>> Stashed changes
                 </div>
 
                 <div>
@@ -139,40 +120,9 @@
                                 {{ \Illuminate\Support\Carbon::parse($item->tanggal_pembaruan)->format('d/m/Y H:i') }}
                             </p>
 
-<<<<<<< Updated upstream
                             <p class="mt-3 whitespace-pre-line text-sm leading-6 text-slate-700">
                                 {{ $item->catatan ?: 'Tidak ada catatan.' }}
                             </p>
-=======
-                <!-- Hasil Verifikasi & Penugasan -->
-                <div class="space-y-3">
-                    <h3 class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">Hasil Verifikasi Admin</h3>
-                    
-                    @if($report->adminVerifikator || $report->status_laporan !== 'Menunggu')
-                        <div class="bg-cyan-50/50 rounded-xl p-4 border border-cyan-200 space-y-3">
-                            <div class="grid grid-cols-2 gap-3">
-                                <div>
-                                    <span class="text-slate-500 block">Admin Verifikator:</span>
-                                    <span class="font-bold text-cyan-900">{{ $report->adminVerifikator->name ?? 'Fathir Aulia Helmi (Admin)' }}</span>
-                                </div>
-                                <div>
-                                    <span class="text-slate-500 block">Waktu Verifikasi / Penugasan:</span>
-                                    <span class="font-semibold text-slate-700">
-                                        {{ $report->tanggal_ditugaskan ? $report->tanggal_ditugaskan->translatedFormat('d M Y, H:i') . ' WIB' : ($report->updated_at ? $report->updated_at->translatedFormat('d M Y, H:i') . ' WIB' : '-') }}
-                                    </span>
-                                </div>
-                                <div>
-                                    <span class="text-slate-500 block">Petugas Ditugaskan:</span>
-                                    <span class="font-bold text-slate-800">
-                                        {{ $report->petugas ? $report->petugas->name . ' (' . ($report->petugas->phone ?? 'Petugas') . ')' : '-' }}
-                                    </span>
-                                </div>
-                                <div>
-                                    <span class="text-slate-500 block">Prioritas Penanganan:</span>
-                                    <span class="font-bold text-slate-800">{{ $report->prioritas ?? '-' }}</span>
-                                </div>
-                            </div>
->>>>>>> Stashed changes
 
                             @if ($item->foto_bukti)
                                 <img

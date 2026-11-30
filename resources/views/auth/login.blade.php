@@ -62,15 +62,6 @@
                                placeholder="nama@aquacare.id">
                     </div>
                 </div>
-                <div>
-<<<<<<< Updated upstream
-                    <label for="password" class="mb-1.5 block text-xs font-bold uppercase tracking-wider">Password</label>
-                    <input id="password" type="password" name="password" value="password123" required class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-cyan-500 focus:outline-none focus:ring-2 focus:ring-cyan-100">
-                </div>
-                <button type="submit" class="w-full rounded-xl bg-cyan-600 py-3 text-sm font-bold text-white hover:bg-cyan-700">Masuk ke Sistem</button>
-            </form>
-
-            <p class="text-center text-xs text-slate-500">Belum punya akun warga? <a href="{{ route('register') }}" class="font-bold text-cyan-700 underline">Daftar sekarang</a></p>
 
             <section class="border-t border-slate-200 pt-5">
                 <p class="mb-3 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400">Akses Cepat Pengujian (Evaluasi)</p>
