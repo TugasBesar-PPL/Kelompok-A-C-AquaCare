@@ -8,3 +8,4 @@
     <!-- Page Header -->
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
+            <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Log Aktivitas Sistem (Audit Trail)</h1>
