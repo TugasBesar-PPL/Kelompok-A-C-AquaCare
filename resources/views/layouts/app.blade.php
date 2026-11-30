@@ -163,11 +163,11 @@
                                 <span>Baku Mutu Air</span>
                             </a>
 
-                        <a href="{{ route('announcements.warga') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i class="fa-solid fa-book-open w-5 text-center"></i>
-                            <span>Edukasi & Info Warga</span>
-                        </a>
+                            <a href="{{ route('announcements.index') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('announcements.*') && !request()->routeIs('announcements.warga*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <i class="fa-solid fa-bullhorn w-5 text-center text-base"></i>
+                                <span>Pengumuman</span>
+                            </a>
 
                     @elseif(Auth::user()->isWarga())
 
