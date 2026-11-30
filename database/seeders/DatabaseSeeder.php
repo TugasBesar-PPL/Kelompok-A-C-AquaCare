@@ -22,9 +22,8 @@ class DatabaseSeeder extends Seeder
         // ── Arrival: Baku Mutu Parameter Air (PBI-18) ──
         $this->call(BakuMutuParameterSeeder::class);
 
-        // ── Arrival: Akun Pengguna Dasar (FD-01, FD-02, FD-03) ──
-        // Admin (Arrival Sudrajat - PIC PBI-18 & Fitur Dasar)
-        User::firstOrCreate(
+        // ── 1. Akun Pengguna (Admin, Petugas, Warga) ──
+        $admin = User::firstOrCreate(
             ['email' => 'admin@aquacare.id'],
             [
                 'name' => 'Arrival Sudrajat (Admin)',
@@ -35,8 +34,12 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Petugas Lapangan
-        User::firstOrCreate(
+        // ── Pengumuman (PBI-12) ──
+        $this->call([
+            PengumumanSeeder::class,
+        ]);
+
+        $petugas1 = User::firstOrCreate(
             ['email' => 'budi@aquacare.id'],
             [
                 'name' => 'Budi Santoso',
@@ -47,8 +50,30 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Warga 1 (Siti Rahma - sesuai mockup portal warga)
-        User::firstOrCreate(
+        $petugas2 = User::firstOrCreate(
+            ['email' => 'agus@aquacare.id'],
+            [
+                'name' => 'Agus Pratama',
+                'password' => Hash::make('password123'),
+                'role' => 'petugas',
+                'is_active' => true,
+                'phone' => '085722334411',
+            ]
+        );
+
+        // Petugas Nonaktif untuk menguji validasi UC-11 (Alur Alternatif A2: Petugas nonaktif ditolak)
+        $petugasInactive = User::firstOrCreate(
+            ['email' => 'rudi@aquacare.id'],
+            [
+                'name' => 'Rudi Hartono (Nonaktif)',
+                'password' => Hash::make('password123'),
+                'role' => 'petugas',
+                'is_active' => false,
+                'phone' => '087812345678',
+            ]
+        );
+
+        $warga1 = User::firstOrCreate(
             ['email' => 'siti@gmail.com'],
             [
                 'name' => 'Siti Rahma',
@@ -59,8 +84,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Warga 2 (Joko Susilo)
-        User::firstOrCreate(
+        $warga2 = User::firstOrCreate(
             ['email' => 'joko@gmail.com'],
             [
                 'name' => 'Joko Susilo',
@@ -71,75 +95,27 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // ── Fadhlan: Titik Sumber Air & Pengumuman (PBI-01, PBI-12) ──
-        $this->call([
-            TitikSumberAirSeeder::class,
-            PengumumanSeeder::class,
-        ]);
+        $warga3 = User::firstOrCreate(
+            ['email' => 'ahmad@gmail.com'],
+            [
+                'name' => 'Ahmad Fauzi',
+                'password' => Hash::make('password123'),
+                'role' => 'warga',
+                'is_active' => true,
+                'phone' => '085611223344',
+            ]
+        );
 
-        $petugas1 = User::create([
-            'name' => 'Budi Santoso',
-            'email' => 'budi@aquacare.id',
-            'password' => Hash::make('password123'),
-            'role' => 'petugas',
-            'is_active' => true,
-            'phone' => '082211334455',
-        ]);
-
-        $petugas2 = User::create([
-            'name' => 'Agus Pratama',
-            'email' => 'agus@aquacare.id',
-            'password' => Hash::make('password123'),
-            'role' => 'petugas',
-            'is_active' => true,
-            'phone' => '085722334411',
-        ]);
-
-        // Petugas Nonaktif untuk menguji validasi UC-11 (Alur Alternatif A2: Petugas nonaktif ditolak)
-        $petugasInactive = User::create([
-            'name' => 'Rudi Hartono (Nonaktif)',
-            'email' => 'rudi@aquacare.id',
-            'password' => Hash::make('password123'),
-            'role' => 'petugas',
-            'is_active' => false,
-            'phone' => '087812345678',
-        ]);
-
-        $warga1 = User::create([
-            'name' => 'Siti Rahma',
-            'email' => 'siti@gmail.com',
-            'password' => Hash::make('password123'),
-            'role' => 'warga',
-            'is_active' => true,
-            'phone' => '081399887766',
-        ]);
-
-        $warga2 = User::create([
-            'name' => 'Joko Susilo',
-            'email' => 'joko@gmail.com',
-            'password' => Hash::make('password123'),
-            'role' => 'warga',
-            'is_active' => true,
-            'phone' => '081288776655',
-        ]);
-
-        $warga3 = User::create([
-            'name' => 'Ahmad Fauzi',
-            'email' => 'ahmad@gmail.com',
-            'password' => Hash::make('password123'),
-            'role' => 'warga',
-            'is_active' => true,
-            'phone' => '085611223344',
-        ]);
-
-        $warga4 = User::create([
-            'name' => 'Dewi Lestari',
-            'email' => 'dewi@gmail.com',
-            'password' => Hash::make('password123'),
-            'role' => 'warga',
-            'is_active' => true,
-            'phone' => '089677889900',
-        ]);
+        $warga4 = User::firstOrCreate(
+            ['email' => 'dewi@gmail.com'],
+            [
+                'name' => 'Dewi Lestari',
+                'password' => Hash::make('password123'),
+                'role' => 'warga',
+                'is_active' => true,
+                'phone' => '089677889900',
+            ]
+        );
 
         // 2. Titik Sumber Air (Total 16 titik: 12 Layak, 3 Waspada, 1 Tidak Layak)
         $titikData = [

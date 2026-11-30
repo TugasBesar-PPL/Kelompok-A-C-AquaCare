@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -53,6 +54,11 @@ class User extends Authenticatable
         ];
     }
 
+    public function hasRole(string $role): bool
+    {
+        return $this->role === $role;
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';
@@ -68,22 +74,27 @@ class User extends Authenticatable
         return $this->role === 'warga';
     }
 
-    public function laporanDibuat()
+    public function auditLogs(): HasMany
+    {
+        return $this->hasMany(AuditLog::class, 'user_id');
+    }
+
+    public function laporanDibuat(): HasMany
     {
         return $this->hasMany(LaporanMasalahAir::class, 'user_id');
     }
 
-    public function laporanDitugaskan()
+    public function laporanDitugaskan(): HasMany
     {
         return $this->hasMany(LaporanMasalahAir::class, 'petugas_id');
     }
 
-    public function laporanDiverifikasi()
+    public function laporanDiverifikasi(): HasMany
     {
         return $this->hasMany(LaporanMasalahAir::class, 'admin_verifikator_id');
     }
 
-    public function jadwalPemeriksaan()
+    public function jadwalPemeriksaan(): HasMany
     {
         return $this->hasMany(JadwalPemeriksaan::class, 'petugas_id');
     }

@@ -184,6 +184,17 @@
                             </span>
                         </a>
 
+                        <!-- Audit & Sistem -->
+                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                            Audit & Sistem
+                        </div>
+
+                        <a href="{{ route('admin.audit-logs.index') }}"
+                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('admin.audit-logs.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
+                            <i class="fa-solid fa-clock-rotate-left w-5 text-center"></i>
+                            <span>Log Aktivitas</span>
+                        </a>
+
                         <!-- Layanan Publik -->
                         <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Layanan Publik

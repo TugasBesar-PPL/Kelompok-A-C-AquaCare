@@ -8,6 +8,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InspectionController;
+use App\Http\Controllers\AuditLogController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -78,6 +79,16 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         Route::patch('/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('toggle-status');
         Route::patch('/{id}/role', [UserController::class, 'updateRole'])->name('update-role');
     });
+
+    // PBI-17: Log Aktivitas Sistem
+    Route::prefix('audit-logs')->name('admin.audit-logs.')->group(function () {
+        Route::get('/', [AuditLogController::class, 'index'])->name('index');
+    });
+});
+
+// ── PBI-17: JSON API Log Aktivitas ───────────────────────────────────────
+Route::middleware(['auth', 'role:admin'])->prefix('api/audit-logs')->group(function () {
+    Route::get('/', [AuditLogController::class, 'apiIndex'])->name('api.audit-logs.index');
 });
 
 // ── 3. JSON API Baku Mutu (PBI-18) ───────────────────────────────────────
