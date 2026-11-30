@@ -36,8 +36,7 @@
             <p class="mt-1 text-xs text-slate-300">Platform Monitoring & Pelaporan Air Bersih</p>
         </header>
 
-<<<<<<< Updated upstream
-        <div class="space-y-6 p-8">
+        <div class="space-y-5 p-8">
             @if ($errors->any())
                 <div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
                     @foreach ($errors->all() as $error)<p>{{ $error }}</p>@endforeach
