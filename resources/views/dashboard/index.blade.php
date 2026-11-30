@@ -57,7 +57,6 @@
         <div class="bg-white rounded-xl p-4 border border-cyan-200 bg-gradient-to-br from-cyan-50/50 to-white shadow-xs flex flex-col justify-between">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-cyan-800 uppercase tracking-wider">Lap. Masuk</span>
-                <span class="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">PBI-07</span>
             </div>
             <div class="flex items-baseline justify-between mt-2">
                 <span class="text-3xl font-extrabold text-cyan-900">{{ $laporanMasuk }}</span>
