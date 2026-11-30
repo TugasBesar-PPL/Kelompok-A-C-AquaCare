@@ -130,7 +130,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 >>>>>>> Stashed changes
 });
 
-// ── 3. JSON API Baku Mutu (PBI-18) ───────────────────────────────────────
+// ── 3. JSON API Baku Mutu (PBI-18 - Arrival) ──────────────────────────────
 Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
     Route::get('/', [BakuMutuController::class, 'index'])->name('index');
     Route::put('/{kode}', [BakuMutuController::class, 'update'])->name('update');
