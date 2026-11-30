@@ -66,6 +66,7 @@
     </style>
 
     @stack('styles')
+    @yield('styles')
 </head>
 
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
