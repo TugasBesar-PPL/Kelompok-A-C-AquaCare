@@ -247,13 +247,8 @@
                             {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                         </div>
                         <div class="flex flex-col truncate">
-                            <span class="text-xs font-bold text-white truncate">
-                                {{ Auth::user()->name }}
-                            </span>
-
-                            <span class="text-[10px] text-slate-400 capitalize">
-                                {{ Auth::user()->role }}
-                            </span>
+                            <span class="text-xs font-semibold text-white truncate">{{ Auth::user()->name }}</span>
+                            <span class="text-[10px] text-slate-400 capitalize">{{ Auth::user()->role }}</span>
                         </div>
                     </div>
 
