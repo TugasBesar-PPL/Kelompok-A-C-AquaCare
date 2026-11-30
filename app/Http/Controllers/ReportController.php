@@ -152,6 +152,7 @@ class ReportController extends Controller
         $titikAirId = null;
         if (!empty($validated['water_point_id'])) {
             $titikAirId = \App\Models\TitikSumberAir::where('titik_air_id', $validated['water_point_id'])->exists()
+                ? (int) $validated['water_point_id']
         try {
             $photoPath = $request->file('foto')->store('laporan', 'local');
         } catch (Throwable $exception) {
