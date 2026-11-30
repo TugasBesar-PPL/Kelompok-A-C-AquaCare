@@ -112,7 +112,6 @@
                             <span>Dashboard</span>
                         </a>
 
-                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
                             Data Titik Air & Konten
                         </div>
 
