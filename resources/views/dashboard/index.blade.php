@@ -222,7 +222,7 @@
             <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h3 class="font-bold text-slate-800 text-sm">Pengukuran Terbaru</h3>
-                    <span class="text-xs text-cyan-600 font-semibold cursor-pointer">PBI-03</span>
+                    <a href="{{ route('monitoring.index') }}" class="text-xs text-cyan-600 hover:underline font-semibold cursor-pointer">Lihat Semua</a>
                 </div>
 
                 <!-- Table Pengukuran Terbaru (Mockup Gambar 8) -->
