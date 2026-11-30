@@ -24,7 +24,9 @@ Route::get('/', function () {
         $user = Auth::user();
 
         if ($user->isAdmin()) {
-            return redirect()->route('baku-mutu.admin.index');
+            return redirect()->route('dashboard');
+        } elseif ($user->isPetugas()) {
+            return redirect()->route('inspections.index');
         }
 
         return redirect()->route('baku-mutu.index');
