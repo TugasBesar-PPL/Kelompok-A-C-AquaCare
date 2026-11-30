@@ -39,3 +39,4 @@
                         </td>
                         <td class="px-5 py-3.5 whitespace-nowrap font-bold text-slate-800">
                             {{ $log->user->name ?? 'Sistem' }}
+                        </td>
