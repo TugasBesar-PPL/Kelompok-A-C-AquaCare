@@ -7,7 +7,7 @@
 <div class="flex items-center justify-between mb-6">
     <div>
         <h1 class="text-2xl font-bold text-slate-900">Monitoring Kualitas Air</h1>
-        <p class="text-sm text-slate-500">Pilih titik sumber air untuk melihat riwayat & grafik tren (PBI-05) atau input pengukuran baru (PBI-03).</p>
+        <p class="text-sm text-slate-500">Pilih titik sumber air untuk melihat riwayat & grafik tren atau input pengukuran baru.</p>
     </div>
     <a href="{{ route('monitoring.create') }}"
        class="px-4 py-2.5 rounded-lg bg-[#0f3443] text-white text-sm font-semibold hover:bg-[#164a5f]">
