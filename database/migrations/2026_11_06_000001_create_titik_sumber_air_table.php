@@ -14,6 +14,7 @@ return new class extends Migration
     {
         Schema::create('titik_sumber_air', function (Blueprint $table) {
             $table->id('titik_air_id');
+<<<<<<< Updated upstream
             $table->string('kode_titik')->unique();
             $table->string('nama');
             $table->string('jenis');
