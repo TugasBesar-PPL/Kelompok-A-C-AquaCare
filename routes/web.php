@@ -181,6 +181,7 @@ Route::middleware('auth')->group(function () {
 // ── 6. Routes Fadhlan (PBI-01 & PBI-12) ──────────────────────────────────
 require base_path('routes/water_and_education.php');
 
+<<<<<<< Updated upstream
 // ── 7. Monitoring Kualitas Air (PBI-03 & PBI-05) ─────────────────────────
 Route::get('/monitoring', [MonitoringKualitasAirController::class, 'index'])
     ->name('monitoring.index');
