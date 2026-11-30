@@ -11,6 +11,7 @@ class TitikSumberAirSeeder extends Seeder
     {
         $points = [
             [
+                'kode_titik' => 'ST-03',
                 'nama' => 'Sumur Bor RW 03',
                 'jenis' => 'Sumur Bor',
                 'alamat' => 'Jl. Melati No. 12, RW 03',
@@ -22,6 +23,7 @@ class TitikSumberAirSeeder extends Seeder
                 'pengukuran_terakhir' => '2026-10-24 08:30:00',
             ],
             [
+                'kode_titik' => 'ST-07',
                 'nama' => 'Mata Air Kenanga',
                 'jenis' => 'Mata Air',
                 'alamat' => 'Jl. Kenanga No. 5, RW 01',
@@ -33,6 +35,7 @@ class TitikSumberAirSeeder extends Seeder
                 'pengukuran_terakhir' => '2026-10-24 09:15:00',
             ],
             [
+                'kode_titik' => 'ST-11',
                 'nama' => 'Sumur Gali RW 05',
                 'jenis' => 'Sumur Gali',
                 'alamat' => 'Gg. Anggrek No. 8, RW 05',
@@ -44,6 +47,7 @@ class TitikSumberAirSeeder extends Seeder
                 'pengukuran_terakhir' => '2026-10-24 10:00:00',
             ],
             [
+                'kode_titik' => 'ST-02',
                 'nama' => 'PDAM Blok A',
                 'jenis' => 'PDAM',
                 'alamat' => 'Komplek Permata Blok A4',
@@ -55,6 +59,7 @@ class TitikSumberAirSeeder extends Seeder
                 'pengukuran_terakhir' => '2026-10-24 10:45:00',
             ],
             [
+                'kode_titik' => 'ST-09',
                 'nama' => 'Sumur Bor RW 06',
                 'jenis' => 'Sumur Bor',
                 'alamat' => 'Jl. Flamboyan No. 17, RW 06',
@@ -68,7 +73,7 @@ class TitikSumberAirSeeder extends Seeder
         ];
 
         foreach ($points as $item) {
-            TitikSumberAir::updateOrCreate(['nama' => $item['nama']], $item);
+            TitikSumberAir::updateOrCreate(['kode_titik' => $item['kode_titik']], $item);
         }
     }
 }

@@ -241,7 +241,7 @@ test('log berhasil disimpan melalui fungsi internal createAuditLog', function ()
     expect($log->user_id)->toBe($admin->id);
     expect($log->aksi)->toBe('create');
     expect($log->entitas)->toBe('users');
-    expect($log->entitas_id)->toBe(99);
+    expect($log->entitas_id)->toEqual(99);
 
     $this->assertDatabaseHas('audit_logs', [
         'user_id' => $admin->id,

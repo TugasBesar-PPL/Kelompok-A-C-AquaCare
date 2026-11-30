@@ -232,7 +232,7 @@
                 <div class="border-t border-slate-200/80 px-5 py-4">
                     <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
                         <p class="text-xs text-slate-500">
-                            Menampilkan <span class="font-bold text-slate-700">{{ $logs->firstItem() }}</span>–<span class="font-bold text-slate-700">{{ $logs->lastItem() }}</span> dari <span class="font-bold text-slate-700">{{ $logs->total() }}</span> aktivitas
+                            Menampilkan {{ $logs->firstItem() }}–{{ $logs->lastItem() }} dari {{ $logs->total() }} aktivitas
                         </p>
                         <div class="flex items-center gap-1">
                             {{-- Previous --}}
