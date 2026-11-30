@@ -4,3 +4,4 @@
 @section('breadcrumb', 'Log Aktivitas')
 
 @section('content')
+<div class="space-y-6">
