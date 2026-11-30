@@ -217,7 +217,6 @@
                         </a>
 
                         <a href="{{ route('announcements.warga') }}"
-                            <i class="fa-solid fa-book-open w-5 text-center"></i>
                             <span>Edukasi & Info Warga</span>
                         </a>
 
