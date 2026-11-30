@@ -33,6 +33,8 @@ Route::get('/', function () {
         }
 <<<<<<< Updated upstream
 
+=======
+>>>>>>> Stashed changes
         return redirect()->route('announcements.warga');
     }
 
