@@ -7,6 +7,10 @@
 
     <title>@yield('title', 'AquaCare - Platform Monitoring dan Pelaporan Air Bersih')</title>
 
+<<<<<<< Updated upstream
+=======
+    <!-- Tailwind CSS CDN -->
+>>>>>>> Stashed changes
     <script src="https://cdn.tailwindcss.com"></script>
 
     <script>
