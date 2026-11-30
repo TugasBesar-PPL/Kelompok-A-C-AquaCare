@@ -118,7 +118,6 @@
                             <span>Titik Sumber Air</span>
                         </a>
 
-                            <i class="fa-solid fa-bullhorn w-5 text-center"></i>
                             <span>Pengumuman & Edukasi</span>
                         </a>
 
