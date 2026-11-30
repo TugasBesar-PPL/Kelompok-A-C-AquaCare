@@ -211,7 +211,6 @@
                         </a>
 
                         <a href="{{ route('reports.index') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('reports.index', 'reports.show') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
                             <i class="fa-solid fa-clipboard-list w-5 text-center"></i>
                             <span>Laporan Saya</span>
                         </a>
