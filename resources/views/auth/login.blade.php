@@ -57,7 +57,7 @@
                     <label for="email" class="mb-1.5 block text-xs font-bold text-slate-700 uppercase tracking-wider">Email Akun</label>
                     <div class="relative">
                         <i class="fa-solid fa-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                        <input type="email" name="email" value="{{ old('email', 'admin@aquacare.id') }}" required 
+                        <input id="email" type="email" name="email" value="{{ old('email', 'admin@aquacare.id') }}" required autofocus 
                                class="w-full pl-10 pr-4 py-3 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 placeholder-slate-400 bg-white" 
                                placeholder="nama@aquacare.id">
                     </div>
