@@ -80,6 +80,12 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
         Route::patch('/{id}/toggle-status', [UserController::class, 'toggleStatus'])->name('toggle-status');
         Route::patch('/{id}/role', [UserController::class, 'updateRole'])->name('update-role');
     });
+
+    // PBI-17: Log Aktivitas Sistem (Audit Trail)
+    Route::get('/audit-logs', function () {
+        $logs = \App\Models\AuditLog::with('user')->orderBy('waktu', 'desc')->paginate(20);
+        return view('admin.audit_logs', compact('logs'));
+    })->name('admin.audit-logs');
 });
 
 // ── 3. JSON API Baku Mutu (PBI-18) ───────────────────────────────────────
