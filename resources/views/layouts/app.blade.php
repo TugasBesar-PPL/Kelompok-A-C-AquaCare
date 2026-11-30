@@ -129,10 +129,28 @@
                                 Pelaporan & Jadwal
                             </div>
 
-                            <span class="text-xs px-2 py-0.5 rounded-full font-bold bg-amber-500 text-white">
-                                {{ \App\Models\LaporanMasalahAir::where('status_laporan', 'Menunggu')->count() }}
-                            </span>
-                        </a>
+                            <a href="{{ route('reports.verification') }}"
+                               class="flex items-center justify-between px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('reports.verification*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-solid fa-clipboard-check w-5 text-center text-base"></i>
+                                    <span>Verifikasi Laporan</span>
+                                </div>
+                                <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ request()->routeIs('reports.verification*') ? 'bg-white text-cyan-700' : 'bg-amber-500 text-white' }}">
+                                    {{ \App\Models\LaporanMasalahAir::where('status_laporan', 'Menunggu')->count() }}
+                                </span>
+                            </a>
+
+                            <a href="{{ route('inspections.index') }}"
+                               class="flex items-center justify-between px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('inspections.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-solid fa-calendar-check w-5 text-center text-base"></i>
+                                    <span>Jadwal Pemeriksaan</span>
+                                </div>
+                                <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ request()->routeIs('inspections.*') ? 'bg-white text-cyan-700' : 'bg-blue-500 text-white' }}">
+                                    {{ \App\Models\JadwalPemeriksaan::where('status_pemeriksaan', 'dijadwalkan')->count() }}
+                                </span>
+                            </a>
+                        </div>
 
                         <a href="{{ route('inspections.index') }}"
                            class="flex items-center justify-between px-4 py-3 rounded-xl transition-all {{ request()->routeIs('inspections.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
