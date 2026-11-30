@@ -149,6 +149,7 @@ class ReportController extends Controller
             'water_point_id' => ['nullable', 'integer'],
         ]);
 
+        $titikAirId = null;
         try {
             $photoPath = $request->file('foto')->store('laporan', 'local');
         } catch (Throwable $exception) {
