@@ -69,6 +69,7 @@
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
         }
+<<<<<<< Updated upstream
 
         .custom-popup .leaflet-popup-content-wrapper {
             border-radius: 0.75rem;
