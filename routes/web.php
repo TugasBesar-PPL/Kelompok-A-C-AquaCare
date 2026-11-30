@@ -41,7 +41,7 @@ Route::get('/', function () {
     return redirect()->route('login');
 })->name('home');
 
-// ── 1. Authentication Routes (FD-01 & FD-02) ──────────────────────────────
+// ── 1. Authentication Routes (FD-01, FD-02 & Google OAuth) ──────────────────
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login'])->name('login.post');
 Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
