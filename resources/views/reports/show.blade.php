@@ -45,6 +45,24 @@
                             {{ $report->status_laporan }}
                         </span>
                     </dd>
+=======
+                <div class="flex-1 h-1 mx-2 {{ in_array($report->status_laporan, ['Ditugaskan', 'Diproses', 'Selesai']) ? 'bg-cyan-600' : 'bg-slate-200' }}"></div>
+
+                <!-- Step 2: Diverifikasi & Ditugaskan -->
+                <div class="flex flex-col items-center">
+                    <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs 
+                        {{ in_array($report->status_laporan, ['Ditugaskan', 'Diproses', 'Selesai']) ? 'bg-cyan-600 text-white ring-4 ring-cyan-100' : ($report->status_laporan === 'Ditolak' ? 'bg-rose-600 text-white ring-4 ring-rose-100' : 'bg-slate-200 text-slate-500') }}">
+                        @if($report->status_laporan === 'Ditolak')
+                            <i class="fa-solid fa-xmark"></i>
+                        @elseif(in_array($report->status_laporan, ['Ditugaskan', 'Diproses', 'Selesai']))
+                            <i class="fa-solid fa-check"></i>
+                        @else
+                            2
+                        @endif
+                    </div>
+                    <span class="text-xs font-bold text-slate-800 mt-1.5">Verifikasi Admin</span>
+                    <span class="text-[10px] text-slate-500">{{ $report->status_laporan === 'Ditolak' ? 'Ditolak' : ($report->status_laporan === 'Menunggu' ? 'Menunggu' : 'Ditugaskan') }}</span>
+>>>>>>> Stashed changes
                 </div>
 
                 <div>
