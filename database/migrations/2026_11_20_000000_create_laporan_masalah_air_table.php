@@ -8,6 +8,10 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasTable('laporan_masalah_air')) {
+            return;
+        }
+
         Schema::create('laporan_masalah_air', function (Blueprint $table) {
             $table->id('laporan_id');
             $table->foreignId('user_id')->constrained('users');
