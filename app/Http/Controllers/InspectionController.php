@@ -200,6 +200,7 @@ class InspectionController extends Controller
      */
     public function update(Request $request, $id)
     {
+        if (Auth::check() && Auth::user()->role === 'petugas') {
         $jadwal = JadwalPemeriksaan::findOrFail($id);
 
         $validated = $request->validate([
