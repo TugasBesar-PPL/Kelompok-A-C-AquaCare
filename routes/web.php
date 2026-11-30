@@ -52,6 +52,7 @@ Route::get('/inspections', [InspectionController::class, 'index'])
     ->middleware(['auth', 'role:admin,petugas'])
     ->name('inspections.index');
 
+Route::middleware(['auth', 'role:admin,petugas'])->group(function () {
     Route::post('/inspections', [InspectionController::class, 'store'])->name('inspections.store');
     Route::patch('/inspections/{id}', [InspectionController::class, 'update'])->whereNumber('id')->name('inspections.update');
 });
