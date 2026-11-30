@@ -190,14 +190,10 @@
                             <span>Jadwal Pemeriksaan</span>
                         </a>
 
-                        <div class="pt-4 px-4 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                            Portal Warga
-                        </div>
-
-                        <a href="{{ route('announcements.warga') }}"
-                           class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <i class="fa-solid fa-book-open w-5 text-center"></i>
-                            <span>Edukasi & Info Warga</span>
+                        <a href="{{ route('monitoring.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('monitoring.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-flask-vial w-5 text-center text-base"></i>
+                            <span>Input Pengukuran</span>
                         </a>
 
                         <!-- PBI-06: Pelaporan Warga -->
