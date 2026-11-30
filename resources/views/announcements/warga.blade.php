@@ -51,7 +51,7 @@
                 {{-- Gambar Banner / Placeholder --}}
                 <div class="h-44 bg-slate-100 relative overflow-hidden flex items-center justify-center">
                     @if($item->gambar)
-                        <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->judul }}" class="w-full h-full object-cover">
+                        <img src="{{ asset('storage/' . $item->gambar) }}" alt="{{ $item->judul }}" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1548839140-29a749e1bc4e?w=600&q=80';" class="w-full h-full object-cover">
                     @else
                         <div class="text-5xl text-slate-300 select-none">
                             @if($item->kategori == 'edukasi')
