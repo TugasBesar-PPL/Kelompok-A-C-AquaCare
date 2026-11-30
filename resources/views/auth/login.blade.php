@@ -45,22 +45,10 @@
                 </div>
             @endif
 
-        <div class="p-8 space-y-5">
-
-            <!-- Flash Error -->
-            @if($errors->any())
-            <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-xs">
-                @foreach($errors->all() as $err)
-                    <p class="flex items-center gap-2"><i class="fa-solid fa-circle-exclamation text-rose-500"></i> {{ $err }}</p>
-                @endforeach
-            </div>
-            @endif
-
-            @if(session('success'))
-            <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-xs">
-                <p class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i> {{ session('success') }}</p>
-            </div>
->>>>>>> Stashed changes
+            @if (session('success'))
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800">
+                    <p class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600"></i> {{ session('success') }}</p>
+                </div>
             @endif
 
             <form method="POST" action="{{ route('login.post') }}" class="space-y-4">
