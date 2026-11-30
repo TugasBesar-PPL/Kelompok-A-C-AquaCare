@@ -130,8 +130,6 @@
                     </a>
                 </div>
             </div>
-
->>>>>>> Stashed changes
         </div>
     </main>
 </body>
