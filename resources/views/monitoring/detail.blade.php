@@ -182,6 +182,9 @@
 </div>
 
 @if ($riwayatDesc->isNotEmpty())
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1"></script>
 <script>
 const labels = {{ \Illuminate\Support\Js::from($chartLabels) }};
 const seriesData = {{ \Illuminate\Support\Js::from($chartSeries) }};
