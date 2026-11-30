@@ -152,11 +152,9 @@
                             </a>
                         </div>
 
-                        <a href="{{ route('inspections.index') }}"
-                           class="flex items-center justify-between px-4 py-3 rounded-xl transition-all {{ request()->routeIs('inspections.*') ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/20 font-semibold' : 'text-slate-300 hover:text-white hover:bg-slate-800/60' }}">
-                            <div class="flex items-center gap-3">
-                                <i class="fa-solid fa-calendar-check w-5 text-center"></i>
-                                <span>Jadwal Pemeriksaan</span>
+                        <div class="pt-3 pb-1">
+                            <div class="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                Pengaturan & Konten
                             </div>
 
                             <span class="text-xs px-2 py-0.5 rounded-full font-bold bg-blue-500 text-white">
