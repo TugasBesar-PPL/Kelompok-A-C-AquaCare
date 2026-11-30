@@ -150,6 +150,7 @@ class ReportController extends Controller
         ]);
 
         $titikAirId = null;
+        if (!empty($validated['water_point_id'])) {
         try {
             $photoPath = $request->file('foto')->store('laporan', 'local');
         } catch (Throwable $exception) {
