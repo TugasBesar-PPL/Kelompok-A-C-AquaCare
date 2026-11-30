@@ -15,6 +15,7 @@
             </p>
         </div>
 
+        @if(!$isPetugasOnly)
         <div class="flex items-center gap-3">
             <button onclick="openCreateModal()" class="inline-flex items-center gap-2 px-4 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-lg shadow-sm transition-colors">
                 <i class="fa-solid fa-calendar-plus text-sm"></i>
