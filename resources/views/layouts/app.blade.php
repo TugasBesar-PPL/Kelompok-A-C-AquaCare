@@ -318,18 +318,29 @@
             </div>
             @endif
 
-                            <div>
-                                <span class="font-bold">Terjadi kesalahan:</span>
+            @if(session('error'))
+            <div class="mx-8 mt-6 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between shadow-xs" role="alert">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg"></i>
+                    <p class="font-medium text-sm">{{ session('error') }}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-rose-500 hover:text-rose-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            @endif
 
-                                <ul class="list-disc list-inside mt-1 text-xs space-y-1">
-                                    @foreach($errors->all() as $error)
-                                        <li>{{ $error }}</li>
-                                    @endforeach
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                @endif
+            @if(session('status'))
+            <div class="mx-8 mt-6 p-4 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-800 flex items-start justify-between shadow-xs">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-circle-info text-cyan-500 text-lg"></i>
+                    <p class="font-medium text-sm">{{ session('status') }}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-cyan-500 hover:text-cyan-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            @endif
 
             </div>
 
