@@ -18,7 +18,7 @@
         <!-- Testing Tools / Info Box -->
         <div class="bg-cyan-50/70 border border-cyan-200 rounded-xl p-3.5 text-xs text-cyan-900 shrink-0 max-w-xs">
             <span class="font-bold flex items-center gap-1.5 text-cyan-800 mb-1">
-                <i class="fa-solid fa-circle-info"></i> Ketentuan Validasi UC-11:
+                <i class="fa-solid fa-circle-info"></i> Ketentuan Verifikasi:
             </span>
             <ul class="list-disc list-inside text-[11px] space-y-0.5 text-cyan-800/90">
                 <li><strong>Terima:</strong> Wajib pilih petugas yang berstatus <em>aktif</em>.</li>
