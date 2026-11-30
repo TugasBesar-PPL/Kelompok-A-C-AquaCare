@@ -123,6 +123,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/audit-logs', function () {
         $logs = \App\Models\AuditLog::with('user')->orderBy('waktu', 'desc')->paginate(20);
         return view('admin.audit_logs', compact('logs'));
+<<<<<<< Updated upstream
     })->name('admin.audit-logs');
 });
 
