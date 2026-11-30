@@ -44,3 +44,4 @@
                             <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-cyan-100 text-cyan-800">
                                 {{ $log->aksi }}
                             </span>
+                        </td>
