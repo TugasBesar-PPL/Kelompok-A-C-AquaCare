@@ -1,4 +1,4 @@
-@extends('layouts.aquacare')
+@extends('layouts.app')
 
 @section('title', $titik->nama . ' — Detail Monitoring AquaCare')
 @section('breadcrumb')
