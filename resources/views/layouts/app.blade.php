@@ -251,7 +251,6 @@
                             <span class="text-[10px] text-slate-400 capitalize">{{ Auth::user()->role }}</span>
                         </div>
                     </div>
-
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
 
