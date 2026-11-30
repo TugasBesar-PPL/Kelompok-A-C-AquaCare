@@ -48,3 +48,26 @@
                         <td class="px-5 py-3.5 whitespace-nowrap font-mono text-slate-600">
                             {{ $log->entitas }} #{{ $log->entitas_id }}
                         </td>
+                        <td class="px-5 py-3.5 text-slate-600 max-w-md">
+                            {{ $log->keterangan ?? '-' }}
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="5" class="px-5 py-8 text-center text-slate-400">
+                            Belum ada riwayat log aktivitas yang tercatat.
+                        </td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if($logs->hasPages())
+        <div class="p-4 border-t border-slate-100">
+            {{ $logs->links() }}
+        </div>
+        @endif
+    </div>
+</div>
+@endsection
+
