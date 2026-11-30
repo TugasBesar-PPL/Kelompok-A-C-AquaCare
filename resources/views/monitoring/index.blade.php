@@ -1,4 +1,4 @@
-@extends('layouts.aquacare')
+@extends('layouts.app')
 
 @section('title', 'Daftar Titik Sumber Air — AquaCare')
 @section('breadcrumb', 'Titik Sumber Air / Daftar Monitoring')
