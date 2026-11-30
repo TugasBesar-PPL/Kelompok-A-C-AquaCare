@@ -235,7 +235,6 @@
                         <i class="fa-solid fa-user-plus w-5 text-center text-base"></i>
                         <span>Daftar Akun Warga</span>
                     </a>
-
                 @endauth
 
             </nav>
