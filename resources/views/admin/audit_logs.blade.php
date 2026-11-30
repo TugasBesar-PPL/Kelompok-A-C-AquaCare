@@ -31,3 +31,4 @@
                         <th class="px-5 py-3.5">Keterangan</th>
                     </tr>
                 </thead>
+                <tbody class="divide-y divide-slate-100">
