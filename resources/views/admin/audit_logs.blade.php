@@ -10,3 +10,4 @@
         <div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Log Aktivitas Sistem (Audit Trail)</h1>
             <p class="text-xs text-slate-500 mt-1 max-w-2xl">
+                Riwayat catatan audit seluruh tindakan sistem, verifikasi laporan, dan perubahan data oleh administrator dan petugas.
