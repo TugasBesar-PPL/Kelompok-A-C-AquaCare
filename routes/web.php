@@ -70,6 +70,37 @@ Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateSt
     ->name('inspections.status');
 
 // ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
+=======
+// Google OAuth Routes
+Route::get('/auth/google/redirect', function () {
+    return Socialite::driver('google')->redirect();
+})->name('google.redirect');
+
+Route::get('/auth/google/callback', function () {
+    try {
+        $googleUser = Socialite::driver('google')->user();
+
+        $user = User::firstOrCreate([
+            'email' => $googleUser->getEmail(),
+        ], [
+            'name' => $googleUser->getName(),
+            'password' => bcrypt(str()->random(24)),
+            'role' => 'warga',
+            'is_active' => true,
+        ]);
+
+        Auth::login($user, true);
+
+        return redirect()->route('dashboard')->with('success', "Selamat datang, {$user->name}!");
+    } catch (\Throwable $e) {
+        return redirect()->route('login')->withErrors([
+            'email' => 'Gagal masuk menggunakan akun Google: ' . $e->getMessage(),
+        ]);
+    }
+})->name('google.callback');
+
+// ── 2. Panel Administrator (FD-03 & PBI-18 - Arrival) ─────────────────────
+>>>>>>> Stashed changes
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     // PBI-18: Baku Mutu Parameter Air
