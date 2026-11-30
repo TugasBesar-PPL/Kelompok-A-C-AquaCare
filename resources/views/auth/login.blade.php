@@ -30,7 +30,7 @@
 </head>
 <body class="flex min-h-screen items-center justify-center bg-slate-100 p-4 text-slate-800">
     <main class="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl">
-        <header class="bg-slate-900 px-8 py-8 text-center text-white">
+        <header class="bg-navy-900 px-8 py-8 text-center text-white relative">
             <div class="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500/20 text-2xl text-cyan-400">💧</div>
             <h1 class="text-2xl font-black">AquaCare</h1>
             <p class="mt-1 text-xs text-slate-300">Platform Monitoring & Pelaporan Air Bersih</p>
