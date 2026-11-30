@@ -52,6 +52,7 @@ class RoleMiddleware
                 if ($request->expectsJson()) {
                     return response()->json(['message' => 'Akses ditolak.'], 403);
                 }
+                abort(403, 'Akses ditolak. Anda tidak memiliki izin untuk membuka halaman ini.');
         }
 
         return $next($request);
