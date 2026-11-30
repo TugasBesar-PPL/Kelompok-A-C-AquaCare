@@ -2,3 +2,4 @@
 
 @section('title', 'AquaCare - Log Aktivitas Sistem')
 @section('breadcrumb', 'Log Aktivitas')
+@section('content')
