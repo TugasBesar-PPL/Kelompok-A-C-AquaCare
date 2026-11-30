@@ -113,7 +113,6 @@
                         </a>
 
                         <a href="{{ route('water-points.index') }}"
-                            <i class="fa-solid fa-faucet-drip w-5 text-center"></i>
                             <span>Titik Sumber Air</span>
                         </a>
 
