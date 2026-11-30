@@ -271,5 +271,6 @@ const summaryData = {{ \Illuminate\Support\Js::from($ringkasan) }};
         });
     });
 </script>
+@endpush
 @endif
 @endsection
