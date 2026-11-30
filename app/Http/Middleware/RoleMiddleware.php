@@ -50,6 +50,7 @@ class RoleMiddleware
 
             if (!in_array($user->role, $allowedRoles, true)) {
                 if ($request->expectsJson()) {
+                    return response()->json(['message' => 'Akses ditolak.'], 403);
         }
 
         return $next($request);
