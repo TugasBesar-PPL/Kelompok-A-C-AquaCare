@@ -306,51 +306,17 @@
             </header>
 
             <!-- Alerts -->
-            <div class="px-8 pt-6">
-
-                @if(session('success'))
-                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-between text-sm shadow-xs">
-                        <div class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-circle-check text-emerald-600"></i>
-                            <span>{{ session('success') }}</span>
-                        </div>
-
-                        <button onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-bold">
-                            &times;
-                        </button>
-                    </div>
-                @endif
-
-                @if(session('error'))
-                    <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 flex items-center justify-between text-sm shadow-xs">
-                        <div class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-circle-exclamation text-rose-600"></i>
-                            <span>{{ session('error') }}</span>
-                        </div>
-
-                        <button onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 font-bold">
-                            &times;
-                        </button>
-                    </div>
-                @endif
-
-                @if(session('status'))
-                    <div class="p-4 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-800 flex items-center justify-between text-sm shadow-xs">
-                        <div class="flex items-center gap-2.5">
-                            <i class="fa-solid fa-circle-info text-cyan-600"></i>
-                            <span>{{ session('status') }}</span>
-                        </div>
-
-                        <button onclick="this.parentElement.remove()" class="text-cyan-600 hover:text-cyan-900 font-bold">
-                            &times;
-                        </button>
-                    </div>
-                @endif
-
-                @if($errors->any())
-                    <div class="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm shadow-xs">
-                        <div class="flex items-start gap-2.5">
-                            <i class="fa-solid fa-triangle-exclamation text-rose-600 mt-0.5"></i>
+            @if(session('success'))
+            <div class="mx-8 mt-6 p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start justify-between shadow-xs" role="status">
+                <div class="flex items-center gap-3">
+                    <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
+                    <p class="font-medium text-sm">{{ session('success') }}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-emerald-500 hover:text-emerald-700">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            @endif
 
                             <div>
                                 <span class="font-bold">Terjadi kesalahan:</span>
