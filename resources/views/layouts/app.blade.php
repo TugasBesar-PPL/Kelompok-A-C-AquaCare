@@ -100,6 +100,7 @@
                 </div>
             </div>
 
+            <!-- Navigation Links -->
 
                 @auth
 
