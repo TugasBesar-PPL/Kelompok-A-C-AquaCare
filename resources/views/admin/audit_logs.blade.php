@@ -1,3 +1,4 @@
 @extends('layouts.app')
 
 @section('title', 'AquaCare - Log Aktivitas Sistem')
+@section('breadcrumb', 'Log Aktivitas')
