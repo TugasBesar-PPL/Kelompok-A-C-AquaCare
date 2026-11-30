@@ -17,7 +17,6 @@ class ReportController extends Controller
 {
     public function create(): View
     {
-        return view('reports.create');
     }
 
     public function index(Request $request): View
