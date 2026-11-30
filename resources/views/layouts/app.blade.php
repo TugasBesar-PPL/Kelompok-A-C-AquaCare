@@ -279,7 +279,15 @@
                     <span class="font-medium text-slate-700">@yield('breadcrumb', 'Ringkasan')</span>
                 </div>
 
-                <div class="flex items-center gap-3">
+                <!-- Right Action Bar -->
+                <div class="flex items-center gap-4">
+                    @if(Auth::check() && Auth::user()->isAdmin())
+                    <div class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-3 py-1.5 rounded-full cursor-pointer transition-colors border border-slate-200">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                        <span class="font-semibold">4 notifikasi</span>
+                    </div>
+                    @endif
+
                     @auth
                         <span class="inline-flex items-center px-4 py-1.5 rounded-full text-xs font-semibold bg-cyan-50 border border-cyan-200/80 text-cyan-700 capitalize">
                             {{ ucfirst(Auth::user()->role) }}
