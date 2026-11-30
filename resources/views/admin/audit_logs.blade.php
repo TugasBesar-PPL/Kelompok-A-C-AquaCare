@@ -34,3 +34,4 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse($logs as $log)
                     <tr class="hover:bg-slate-50/70 transition-colors">
+                        <td class="px-5 py-3.5 whitespace-nowrap text-slate-500 font-mono text-[11px]">
