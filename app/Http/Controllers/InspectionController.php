@@ -103,6 +103,7 @@ class InspectionController extends Controller
      */
     public function store(Request $request)
     {
+        if (Auth::check() && Auth::user()->role === 'petugas') {
         $validated = $request->validate([
             'water_point_id' => 'required|exists:titik_sumber_air,titik_air_id',
             'officer_id' => 'required|exists:users,id',
