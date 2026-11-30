@@ -63,16 +63,8 @@
                     </div>
                 </div>
 
-            <section class="border-t border-slate-200 pt-5">
-                <p class="mb-3 text-center text-[11px] font-bold uppercase tracking-wider text-slate-400">Akses Cepat Pengujian (Evaluasi)</p>
-                <div class="grid grid-cols-3 gap-2 text-center text-xs font-semibold">
-                    <a href="{{ route('quick-login', 'admin') }}" class="rounded-xl bg-slate-900 px-2 py-3 text-cyan-300">Admin</a>
-                    <a href="{{ route('quick-login', 'petugas') }}" class="rounded-xl bg-slate-100 px-2 py-3 text-slate-700">Petugas</a>
-                    <a href="{{ route('quick-login', 'warga') }}" class="rounded-xl bg-slate-100 px-2 py-3 text-slate-700">Warga</a>
-                </div>
-            </section>
-=======
-                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Password</label>
+                <div>
+                    <label for="password" class="mb-1.5 block text-xs font-bold text-slate-700 uppercase tracking-wider">Password</label>
                     <div class="relative">
                         <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                         <input type="password" name="password" value="password123" required 
