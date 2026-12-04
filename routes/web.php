@@ -73,12 +73,12 @@ Route::get('/auth/google/callback', function () {
     }
 })->name('google.callback');
 
-// Dashboard operasional hanya untuk administrator.
-Route::get('/dashboard', [DashboardController::class, 'index'])
-    ->middleware(['auth', 'role:admin'])
-    ->name('dashboard');
-Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
-Route::get('/dashboard/latest-measurements', [DashboardController::class, 'latestMeasurements'])->name('dashboard.latest-measurements');
+// Dashboard operasional hanya untuk administrator (PBI-02).
+Route::middleware(['auth', 'role:admin'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
+    Route::get('/dashboard/latest-measurements', [DashboardController::class, 'latestMeasurements'])->name('dashboard.latest-measurements');
+});
 
 // Jadwal Pemeriksaan (PBI-09)
 Route::get('/inspections', [InspectionController::class, 'index'])
