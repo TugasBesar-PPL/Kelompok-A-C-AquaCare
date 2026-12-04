@@ -113,9 +113,15 @@
                         </a>
 
                         <a href="{{ route('water-points.index') }}"
-                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('water-points.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('water-points.index', 'water-points.create', 'water-points.edit', 'water-points.show') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
                             <i class="fa-solid fa-faucet-drip w-5 text-center text-base"></i>
                             <span>Titik Sumber Air</span>
+                        </a>
+
+                        <a href="{{ route('water-points.map') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('water-points.map') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-map-location-dot w-5 text-center text-base"></i>
+                            <span>Peta Sebaran</span>
                         </a>
 
                         <a href="{{ route('monitoring.index') }}"
@@ -202,6 +208,12 @@
                             <span>Standar Baku Mutu</span>
                         </a>
 
+                        <a href="{{ route('water-points.map') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('water-points.map') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-map-location-dot w-5 text-center text-base"></i>
+                            <span>Peta Sebaran</span>
+                        </a>
+
                     @else
                         <!-- Menu Warga -->
                         <a href="{{ route('reports.create') }}"
@@ -220,6 +232,12 @@
                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('announcements.warga*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
                             <i class="fa-solid fa-book-open w-5 text-center text-base"></i>
                             <span>Edukasi</span>
+                        </a>
+
+                        <a href="{{ route('water-points.map') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('water-points.map') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-map-location-dot w-5 text-center text-base"></i>
+                            <span>Peta Sebaran</span>
                         </a>
                     @endif
 
