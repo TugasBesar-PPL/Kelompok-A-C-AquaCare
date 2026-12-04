@@ -195,4 +195,38 @@ class WaterPointController extends Controller
             ->route('water-points.index')
             ->with('success', 'Titik sumber air berhasil dihapus.');
     }
+
+    /**
+     * PBI-10: Peta Sebaran Titik Sumber Air (Web & API)
+     */
+    public function map(Request $request)
+    {
+        $filters = $request->only(['status', 'wilayah']);
+
+        $points = TitikSumberAir::filter($filters)
+            ->orderBy('nama')
+            ->get([
+                'titik_air_id',
+                'kode_titik',
+                'nama',
+                'jenis',
+                'alamat',
+                'wilayah',
+                'latitude',
+                'longitude',
+                'status_terkini',
+                'pengukuran_terakhir',
+            ]);
+
+        if ($request->wantsJson() || $request->is('api/*') || $request->is('map/water-points')) {
+            return response()->json([
+                'success' => true,
+                'data' => $points,
+            ]);
+        }
+
+        $daftarWilayah = TitikSumberAir::distinct()->orderBy('wilayah')->pluck('wilayah');
+
+        return view('water-points.map', compact('points', 'daftarWilayah', 'filters'));
+    }
 }
