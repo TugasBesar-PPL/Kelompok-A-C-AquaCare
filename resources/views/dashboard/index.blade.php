@@ -12,7 +12,17 @@
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Dashboard Ringkasan Operasional</h1>
             <p class="text-sm text-slate-500 mt-0.5">Pemantauan titik kualitas air dan verifikasi laporan warga terpadu.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 shadow-xs">
+                <i class="fa-solid fa-faucet-drip text-cyan-600"></i>
+                <span>Total Titik Air:</span>
+                <span class="font-extrabold text-slate-900">{{ $totalTitik }}</span>
+            </div>
+            <div class="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 rounded-lg text-xs font-semibold text-slate-700 shadow-xs">
+                <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                <span>Laporan Aktif:</span>
+                <span class="font-extrabold text-slate-900">{{ $laporanAktif }}</span>
+            </div>
             <a href="{{ route('reports.verification') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-colors">
                 <i class="fa-solid fa-clipboard-check"></i>
                 <span>Kelola Verifikasi Laporan</span>
@@ -185,62 +195,70 @@
         <!-- Kolom Kanan: Sebaran Status Titik & Pengukuran Terbaru (4 Cols) -->
         <div class="lg:col-span-4 space-y-6">
 
-            <!-- Card: Sebaran Status Titik (16) (Mockup Gambar 8) -->
+            <!-- Card: Sebaran Status Titik ({{ $totalTitik }}) -->
             <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h3 class="font-bold text-slate-800 text-sm">Sebaran Status Titik ({{ $totalTitik }})</h3>
                     <span class="text-xs text-slate-400">Kondisi Terkini</span>
                 </div>
 
-                <!-- Stacked Progress Bar (Persis Mockup Gambar 8) -->
+                <!-- Stacked Progress Bar Dinamis -->
                 <div class="mt-4">
                     <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden flex shadow-inner">
-                        <div style="width: 75%;" class="bg-emerald-500 h-full" title="Layak: 75%"></div>
-                        <div style="width: 19%;" class="bg-amber-400 h-full" title="Waspada: 19%"></div>
-                        <div style="width: 6%;" class="bg-rose-500 h-full" title="Tidak Layak: 6%"></div>
+                        @if($totalTitik > 0)
+                            <div style="width: {{ $persenLayak }}%;" class="bg-emerald-500 h-full transition-all" title="Layak: {{ $persenLayak }}% ({{ $totalLayak }} titik)"></div>
+                            <div style="width: {{ $persenWaspada }}%;" class="bg-amber-400 h-full transition-all" title="Waspada: {{ $persenWaspada }}% ({{ $totalWaspada }} titik)"></div>
+                            <div style="width: {{ $persenTidakLayak }}%;" class="bg-rose-500 h-full transition-all" title="Tidak Layak: {{ $persenTidakLayak }}% ({{ $totalTidakLayak }} titik)"></div>
+                        @endif
                     </div>
 
                     <!-- Legend -->
-                    <div class="flex items-center justify-between mt-3 text-xs text-slate-600 font-medium">
+                    <div class="flex items-center justify-between mt-3 text-xs text-slate-600 font-medium gap-2">
                         <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-                            <span>Layak 75%</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span>Layak {{ $persenLayak }}%</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
-                            <span>Waspada 19%</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
+                            <span>Waspada {{ $persenWaspada }}%</span>
                         </div>
                         <div class="flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                            <span>Tidak Layak 6%</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+                            <span>Tidak Layak {{ $persenTidakLayak }}%</span>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Card: Pengukuran Terbaru (Mockup Gambar 8) -->
+            <!-- Card: Pengukuran Terbaru -->
             <div class="bg-white rounded-xl border border-slate-200 shadow-xs p-5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <h3 class="font-bold text-slate-800 text-sm">Pengukuran Terbaru</h3>
                     <a href="{{ route('monitoring.index') }}" class="text-xs text-cyan-600 hover:underline font-semibold cursor-pointer">Lihat Semua</a>
                 </div>
 
-                <!-- Table Pengukuran Terbaru (Mockup Gambar 8) -->
+                <!-- Table Pengukuran Terbaru -->
                 <div class="mt-2 divide-y divide-slate-100">
                     <div class="grid grid-cols-12 py-2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
                         <div class="col-span-6">Titik</div>
-                        <div class="col-span-3 text-center">pH</div>
+                        <div class="col-span-3 text-center">pH / NTU</div>
                         <div class="col-span-3 text-right">Status</div>
                     </div>
 
-                    @foreach($pengukuranTerbaru as $ukur)
+                    @forelse($pengukuranTerbaru as $ukur)
                     <div class="grid grid-cols-12 py-2.5 items-center text-xs">
                         <div class="col-span-6 font-medium text-slate-800 truncate" title="{{ $ukur->titikAir->nama ?? '-' }}">
-                            <span class="font-bold text-slate-900">{{ $ukur->titikAir->kode_titik ?? '' }}</span>
-                            <span class="text-slate-600">{{ Str::limit($ukur->titikAir->nama ?? '-', 14) }}</span>
+                            <a href="{{ route('monitoring.show', $ukur->titik_air_id) }}" class="hover:text-cyan-700 transition-colors block truncate">
+                                <span class="font-bold text-slate-900">{{ $ukur->titikAir->kode_titik ?? '' }}</span>
+                                <span class="text-slate-600">{{ Str::limit($ukur->titikAir->nama ?? '-', 14) }}</span>
+                            </a>
+                            <span class="text-[10px] text-slate-400 block">
+                                {{ $ukur->tanggal_pengukuran ? $ukur->tanggal_pengukuran->format('d M H:i') : '-' }}
+                            </span>
                         </div>
-                        <div class="col-span-3 text-center font-bold text-slate-700">
-                            {{ number_format($ukur->ph, 1) }}
+                        <div class="col-span-3 text-center">
+                            <span class="font-bold text-slate-700 block">{{ number_format((float) $ukur->ph, 1) }}</span>
+                            <span class="text-[10px] text-slate-400">{{ number_format((float) $ukur->kekeruhan, 1) }} NTU</span>
                         </div>
                         <div class="col-span-3 text-right">
                             @if($ukur->status_kelayakan === 'Layak')
@@ -252,7 +270,11 @@
                             @endif
                         </div>
                     </div>
-                    @endforeach
+                    @empty
+                    <div class="py-6 text-center text-xs text-slate-400">
+                        Belum ada data pengukuran kualitas air.
+                    </div>
+                    @endforelse
                 </div>
             </div>
 
@@ -484,6 +506,38 @@
 
 @section('scripts')
 <script>
+    function formatLokasi(lokasi) {
+        if (typeof lokasi === 'string') {
+            const trimmed = lokasi.trim();
+            if (!trimmed) return '-';
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (parsed !== lokasi) return formatLokasi(parsed);
+            } catch (_) {
+                return trimmed;
+            }
+            return trimmed;
+        }
+        if (lokasi === null || lokasi === undefined) return '-';
+        if (Array.isArray(lokasi)) {
+            const values = lokasi.map(formatLokasi).filter(value => value !== '-');
+            return values.length ? values.join(', ') : '-';
+        }
+        if (typeof lokasi === 'object') {
+            for (const key of ['alamat', 'address', 'alamat_lengkap', 'formatted_address']) {
+                if (lokasi[key] !== null && lokasi[key] !== undefined && String(lokasi[key]).trim()) {
+                    return String(lokasi[key]).trim();
+                }
+            }
+            const parts = Object.entries(lokasi)
+                .filter(([key, value]) => !['latitude', 'longitude', 'lat', 'lng', 'long'].includes(key.toLowerCase()) && value !== null && value !== '')
+                .map(([key, value]) => `${key.replaceAll('_', ' ')}: ${typeof value === 'object' ? formatLokasi(value) : String(value)}`)
+                .filter(value => !value.endsWith(': -'));
+            return parts.length ? parts.join(', ') : '-';
+        }
+        return String(lokasi).trim() || '-';
+    }
+
     function openVerificationModal(lap) {
         const form = document.getElementById('verificationForm');
         form.action = `/reports/${lap.laporan_id}/verification`;
@@ -493,13 +547,13 @@
             day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
         });
         document.getElementById('modalKategori').innerText = lap.kategori_masalah;
-        document.getElementById('modalWilayahLokasi').innerText = `${lap.wilayah} - ${lap.lokasi}`;
+        document.getElementById('modalWilayahLokasi').innerText = `${lap.wilayah || '-'} - ${formatLokasi(lap.lokasi)}`;
         document.getElementById('modalDeskripsi').innerText = lap.deskripsi;
 
         const fotoWrapper = document.getElementById('modalFotoWrapper');
         const fotoImg = document.getElementById('modalFotoImg');
         if (lap.foto_laporan) {
-            fotoImg.src = lap.foto_laporan;
+            fotoImg.src = lap.foto_laporan.startsWith('http') ? lap.foto_laporan : `/my-reports/${lap.laporan_id}/photo`;
             fotoWrapper.classList.remove('hidden');
         } else {
             fotoWrapper.classList.add('hidden');
@@ -546,7 +600,7 @@
     function openDetailModal(lap) {
         document.getElementById('detailKode').innerText = lap.kode_laporan;
         document.getElementById('detailKategori').innerText = lap.kategori_masalah;
-        document.getElementById('detailLokasi').innerText = `${lap.wilayah} - ${lap.lokasi}`;
+        document.getElementById('detailLokasi').innerText = `${lap.wilayah || '-'} - ${formatLokasi(lap.lokasi)}`;
         document.getElementById('detailPetugas').innerText = lap.petugas ? lap.petugas.name : (lap.petugas_id ? `Petugas #${lap.petugas_id}` : '-');
         document.getElementById('detailPrioritas').innerText = lap.prioritas || '-';
         document.getElementById('detailDeskripsi').innerText = lap.deskripsi;
