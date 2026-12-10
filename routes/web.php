@@ -134,8 +134,11 @@ Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
     Route::get('/{kode}/history', [BakuMutuController::class, 'history'])->name('history');
 });
 
-// ── 4. Verifikasi Laporan (PBI-07) ───────────────────────────────────────
+// ── 4. Verifikasi & Prioritas Laporan (PBI-07 & PBI-16) ──────────────────
 Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/reports', [VerificationController::class, 'listReports'])
+        ->name('admin.reports.index');
 
     Route::get('/reports/verification', [VerificationController::class, 'index'])
         ->name('reports.verification');
@@ -147,6 +150,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])
         ->whereNumber('id')
         ->name('reports.verification.update');
+
+    Route::patch('/reports/{id}/priority', [VerificationController::class, 'updatePriority'])
+        ->whereNumber('id')
+        ->name('reports.priority.update');
 });
 
 // ── 5. Laporan Warga (PBI-06) ────────────────────────────────────────────
