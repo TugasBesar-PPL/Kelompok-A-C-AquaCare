@@ -105,50 +105,62 @@
         @endif
 
         @if (!empty($detailParameter))
-            <div class="overflow-x-auto mt-4">
-                <table class="w-full text-xs text-left border-collapse">
-                    <thead class="text-slate-500 border-b border-slate-200">
+    <div class="mt-4 pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-700">Rincian Ambang Batas Parameter</span>
+            <button type="button"
+                    id="toggleDetailParamBtn"
+                    onclick="const tbl = document.getElementById('detailParamTable'); tbl.classList.toggle('hidden'); this.textContent = tbl.classList.contains('hidden') ? 'Tampilkan Rincian' : 'Sembunyikan Rincian';"
+                    class="text-xs font-medium text-teal-700 hover:underline">
+                Sembunyikan Rincian
+            </button>
+        </div>
+
+        <div id="detailParamTable" class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+                <thead class="text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="py-2 pr-3">Parameter</th>
+                        <th class="py-2 px-3">Nilai</th>
+                        <th class="py-2 px-3">Batas Layak</th>
+                        <th class="py-2 px-3">Batas Waspada</th>
+                        <th class="py-2 pl-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach ($detailParameter as $item)
+                        @php
+                            $unitSuffix = !empty($item['unit']) ? ' ' . $item['unit'] : '';
+                            $itemBadge = match($item['status']) {
+                                'Layak' => 'bg-emerald-100 text-emerald-800',
+                                'Waspada' => 'bg-amber-100 text-amber-800',
+                                default => 'bg-rose-100 text-rose-800',
+                            };
+                        @endphp
                         <tr>
-                            <th class="py-2 pr-3">Parameter</th>
-                            <th class="py-2 px-3">Nilai</th>
-                            <th class="py-2 px-3">Batas Layak</th>
-                            <th class="py-2 px-3">Batas Waspada</th>
-                            <th class="py-2 pl-3">Status</th>
+                            <td class="py-2 pr-3">
+                                <div class="font-medium text-slate-800">{{ $item['label'] }}</div>
+                                <div class="text-[11px] text-slate-400">{{ $item['kode'] }}</div>
+                            </td>
+                            <td class="py-2 px-3">
+                                {{ $item['nilai'] !== null ? $item['nilai'] . $unitSuffix : '-' }}
+                            </td>
+                            <td class="py-2 px-3">
+                                {{ $item['batas_layak']['min'] }} - {{ $item['batas_layak']['max'] }}{{ $unitSuffix }}
+                            </td>
+                            <td class="py-2 px-3">
+                                {{ $item['batas_waspada']['min'] }} - {{ $item['batas_waspada']['max'] }}{{ $unitSuffix }}
+                            </td>
+                            <td class="py-2 pl-3">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $itemBadge }}">
+                                    {{ $item['status'] }}
+                                </span>
+                            </td>
                         </tr>
-                    </thead>
-                    <tbody class="divide-y divide-slate-100">
-                        @foreach ($detailParameter as $item)
-    @php
-        $unitSuffix = !empty($item['unit']) ? ' ' . $item['unit'] : '';
-        $itemBadge = match($item['status']) {
-            'Layak' => 'bg-emerald-100 text-emerald-800',
-            'Waspada' => 'bg-amber-100 text-amber-800',
-            default => 'bg-rose-100 text-rose-800',
-        };
-    @endphp
-    <tr>
-        <td class="py-2 pr-3 font-medium text-slate-800">{{ $item['label'] }}</td>
-        <td class="py-2 px-3">
-            {{ $item['nilai'] !== null ? $item['nilai'] . $unitSuffix : '-' }}
-        </td>
-        <td class="py-2 px-3">
-            {{ $item['batas_layak']['min'] }} - {{ $item['batas_layak']['max'] }}{{ $unitSuffix }}
-        </td>
-        <td class="py-2 px-3">
-            {{ $item['batas_waspada']['min'] }} - {{ $item['batas_waspada']['max'] }}{{ $unitSuffix }}
-        </td>
-        <td class="py-2 pl-3">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $itemBadge }}">
-                {{ $item['status'] }}
-            </span>
-        </td>
-    </tr>
-@endforeach
-                       
-                    </tbody>
-                </table>
-            </div>
-        @endif
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
 @endif
 
