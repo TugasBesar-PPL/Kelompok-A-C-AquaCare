@@ -171,6 +171,28 @@ class EvaluasiKelayakanAirService
 
         return $hasil;
     }
+    /**
+     * Menyeragamkan nilai tiap parameter menjadi float atau null jika kosong/tidak valid.
+     *
+     * @param  object|array<string, mixed>  $data
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, float|null>
+     */
+    public function normalisasiParameter($data, ?array $standar = null): array
+    {
+        $standarAktif = $standar ?? $this->getStandarAktif();
+        $payload = is_array($data) ? $data : (array) $data;
+
+        $hasil = [];
+        foreach (array_keys($standarAktif) as $kode) {
+            $raw = $payload[$kode] ?? null;
+            $hasil[$kode] = ($raw !== null && $raw !== '' && is_numeric($raw))
+                ? (float) $raw
+                : null;
+        }
+
+        return $hasil;
+    }
 
     /**
      * Menentukan status akhir keseluruhan dari status tiap parameter.
