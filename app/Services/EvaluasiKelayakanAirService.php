@@ -181,6 +181,26 @@ class EvaluasiKelayakanAirService
 
         return $detail;
     }
+    /**
+     * Mengevaluasi sekumpulan model PengukuranKualitasAir menggunakan standar yang sama.
+     *
+     * @param  iterable<int, PengukuranKualitasAir>  $daftarPengukuran
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<int, array<string, mixed>>
+     */
+    public function evaluasiBanyakModel(iterable $daftarPengukuran, ?array $standar = null): array
+    {
+        $standarAktif = $standar ?? $this->getStandarAktif();
+        $hasil = [];
+
+        foreach ($daftarPengukuran as $pengukuran) {
+            if ($pengukuran instanceof PengukuranKualitasAir) {
+                $hasil[] = $this->evaluasiModel($pengukuran, $standarAktif);
+            }
+        }
+
+        return $hasil;
+    }
 
     /**
      * Menandakan apakah status kelayakan memerlukan tindakan lanjutan.
