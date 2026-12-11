@@ -278,4 +278,33 @@ class EvaluasiKelayakanAirService
             'catatan' => (string) ($hasilEvaluasi['catatan'] ?? ''),
         ];
     }
+    /**
+     * Memeriksa konsistensi ambang batas layak dan waspada pada tiap standar parameter.
+     * Mengembalikan daftar kode parameter yang ambang batasnya terbalik atau tidak konsisten.
+     *
+     * @param  array<string, array<string, mixed>>  $standar
+     * @return array<int, string>
+     */
+    public function validasiRentangStandar(array $standar): array
+    {
+        $tidakKonsisten = [];
+
+        foreach ($standar as $kode => $std) {
+            $min = (float) ($std['min'] ?? 0);
+            $max = (float) ($std['max'] ?? 0);
+            $waspadaMin = (float) ($std['waspada_min'] ?? $min);
+            $waspadaMax = (float) ($std['waspada_max'] ?? $max);
+
+            if (
+                $min > $max
+                || $waspadaMin > $waspadaMax
+                || $waspadaMin > $min
+                || $waspadaMax < $max
+            ) {
+                $tidakKonsisten[] = $kode;
+            }
+        }
+
+        return $tidakKonsisten;
+    }
 }
