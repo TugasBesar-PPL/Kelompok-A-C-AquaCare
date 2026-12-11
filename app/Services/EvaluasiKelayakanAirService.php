@@ -347,16 +347,14 @@ class EvaluasiKelayakanAirService
             ? $hasilEvaluasi['per_parameter']
             : [];
 
-        $jumlahLayak = count(array_filter($perParameter, fn (string $s): bool => $s === 'Layak'));
-        $jumlahWaspada = count(array_filter($perParameter, fn (string $s): bool => $s === 'Waspada'));
-        $jumlahTidakLayak = count(array_filter($perParameter, fn (string $s): bool => $s === 'Tidak Layak'));
+        $rekap = $this->ringkasPerParameter($perParameter);
 
         return [
             'status' => (string) ($hasilEvaluasi['status'] ?? 'Tidak Layak'),
-            'jumlah_parameter' => count($perParameter),
-            'jumlah_layak' => $jumlahLayak,
-            'jumlah_waspada' => $jumlahWaspada,
-            'jumlah_tidak_layak' => $jumlahTidakLayak,
+            'jumlah_parameter' => $rekap['total'],
+            'jumlah_layak' => $rekap['layak'],
+            'jumlah_waspada' => $rekap['waspada'],
+            'jumlah_tidak_layak' => $rekap['tidak_layak'],
             'parameter_kosong' => $hasilEvaluasi['parameter_kosong'] ?? [],
             'parameter_bermasalah' => $hasilEvaluasi['parameter_bermasalah'] ?? [],
             'catatan' => (string) ($hasilEvaluasi['catatan'] ?? ''),
