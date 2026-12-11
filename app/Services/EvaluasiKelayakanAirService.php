@@ -458,4 +458,27 @@ class EvaluasiKelayakanAirService
 
         return is_array($bermasalah) && !empty($bermasalah);
     }
+    /**
+     * Menyusun ringkasan satu baris dari hasil evaluasi untuk kebutuhan log atau info singkat.
+     *
+     * @param  array<string, mixed>  $hasilEvaluasi
+     */
+    public function formatRingkasanTeks(array $hasilEvaluasi): string
+    {
+        $status = (string) ($hasilEvaluasi['status'] ?? 'Tidak Layak');
+        $catatan = trim((string) ($hasilEvaluasi['catatan'] ?? ''));
+        $rekomendasi = trim((string) ($hasilEvaluasi['rekomendasi_tindakan'] ?? ''));
+
+        $bagian = ["Status: {$status}"];
+
+        if ($catatan !== '') {
+            $bagian[] = $catatan;
+        }
+
+        if ($rekomendasi !== '') {
+            $bagian[] = "Rekomendasi: {$rekomendasi}";
+        }
+
+        return implode(' — ', $bagian);
+    }
 }
