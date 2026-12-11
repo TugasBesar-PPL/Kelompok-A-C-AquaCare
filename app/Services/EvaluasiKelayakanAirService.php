@@ -59,6 +59,28 @@ class EvaluasiKelayakanAirService
     }
 
     /**
+     * Mengambil daftar kode parameter yang bernilai null atau bukan angka valid.
+     *
+     * @param  object|array<string, mixed>  $data
+     * @param  array<string, array<string, mixed>>  $standar
+     * @return array<int, string>
+     */
+    public function cariParameterKosong($data, array $standar): array
+    {
+        $payload = is_array($data) ? $data : (array) $data;
+        $kosong = [];
+
+        foreach (array_keys($standar) as $kode) {
+            $nilai = $payload[$kode] ?? null;
+            if ($nilai === null || $nilai === '' || !is_numeric($nilai)) {
+                $kosong[] = $kode;
+            }
+        }
+
+        return $kosong;
+    }
+
+    /**
      * Mengevaluasi status tiap parameter ('Layak', 'Waspada', 'Tidak Layak')
      * berdasarkan standar baku mutu aktif.
      *
@@ -73,7 +95,13 @@ class EvaluasiKelayakanAirService
 
         $hasil = [];
         foreach ($standarAktif as $kode => $std) {
-            $nilai = (float) ($payload->{$kode} ?? 0);
+            $raw = $payload->{$kode} ?? null;
+            if ($raw === null || $raw === '' || !is_numeric($raw)) {
+                $hasil[$kode] = 'Tidak Layak';
+                continue;
+            }
+
+            $nilai = (float) $raw;
 
             if ($nilai >= $std['min'] && $nilai <= $std['max']) {
                 $hasil[$kode] = 'Layak';
@@ -116,6 +144,7 @@ class EvaluasiKelayakanAirService
     public function evaluasi(array $parameter, $bakuMutu = null): array
     {
         $standar = is_array($bakuMutu) ? $bakuMutu : $this->getStandarAktif();
+        $parameterKosong = $this->cariParameterKosong($parameter, $standar);
         $perParameter = $this->evaluasiPerParameter($parameter, $standar);
         $status = $this->tentukanStatusKeseluruhan($perParameter);
 
@@ -123,14 +152,19 @@ class EvaluasiKelayakanAirService
             array_filter($perParameter, fn (string $s): bool => $s !== 'Layak')
         );
 
-        $catatan = empty($parameterBermasalah)
-            ? 'Seluruh parameter berada dalam rentang baku mutu layak.'
-            : 'Parameter di luar rentang layak: ' . implode(', ', $parameterBermasalah) . '.';
+        if (!empty($parameterKosong)) {
+            $catatan = 'Data parameter tidak lengkap/kosong: ' . implode(', ', $parameterKosong) . '.';
+        } elseif (empty($parameterBermasalah)) {
+            $catatan = 'Seluruh parameter berada dalam rentang baku mutu layak.';
+        } else {
+            $catatan = 'Parameter di luar rentang layak: ' . implode(', ', $parameterBermasalah) . '.';
+        }
 
         return [
             'status' => $status,
             'parameter' => $parameter,
             'per_parameter' => $perParameter,
+            'parameter_kosong' => $parameterKosong,
             'parameter_bermasalah' => $parameterBermasalah,
             'standar' => $standar,
             'catatan' => $catatan,
