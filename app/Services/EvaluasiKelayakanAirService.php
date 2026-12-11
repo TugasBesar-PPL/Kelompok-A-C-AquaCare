@@ -443,4 +443,19 @@ class EvaluasiKelayakanAirService
 
         return is_array($kosong) && !empty($kosong);
     }
+    /**
+     * Mengecek apakah hasil evaluasi memiliki parameter yang kosong atau tidak layak/waspada.
+     *
+     * @param  array<string, mixed>  $hasilEvaluasi
+     */
+    public function punyaParameterBermasalah(array $hasilEvaluasi): bool
+    {
+        if ($this->punyaParameterKosong($hasilEvaluasi)) {
+            return true;
+        }
+
+        $bermasalah = $hasilEvaluasi['parameter_bermasalah'] ?? [];
+
+        return is_array($bermasalah) && !empty($bermasalah);
+    }
 }
