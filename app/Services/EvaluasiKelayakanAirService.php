@@ -132,6 +132,16 @@ class EvaluasiKelayakanAirService
                 $hasil[$kode] = 'Tidak Layak';
             }
         }
+        foreach ($standarAktif as $kode => $std) {
+            $nilai = $dinormalisasi[$kode] ?? null;
+
+            if ($nilai === null) {
+                $hasil[$kode] = 'Tidak Layak';
+                continue;
+            }
+
+            $hasil[$kode] = $this->statusBerdasarkanNilai($nilai, $std);
+        }
 
         return $hasil;
     }
@@ -306,6 +316,29 @@ class EvaluasiKelayakanAirService
         }
 
         return $tidakKonsisten;
+    }
+    /**
+     * Menentukan status ('Layak', 'Waspada', 'Tidak Layak') untuk satu nilai numerik
+     * berdasarkan aturan ambang batas parameter.
+     *
+     * @param  array<string, mixed>  $standar
+     */
+    public function statusBerdasarkanNilai(float $nilai, array $standar): string
+    {
+        $min = (float) ($standar['min'] ?? 0);
+        $max = (float) ($standar['max'] ?? 0);
+        $waspadaMin = (float) ($standar['waspada_min'] ?? $min);
+        $waspadaMax = (float) ($standar['waspada_max'] ?? $max);
+
+        if ($nilai >= $min && $nilai <= $max) {
+            return 'Layak';
+        }
+
+        if ($nilai >= $waspadaMin && $nilai <= $waspadaMax) {
+            return 'Waspada';
+        }
+
+        return 'Tidak Layak';
     }
     /**
      * Mengevaluasi kelayakan kualitas air menggunakan ambang batas kustom
