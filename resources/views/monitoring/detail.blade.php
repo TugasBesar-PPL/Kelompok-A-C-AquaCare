@@ -69,6 +69,14 @@
 </div>
 
 @if (!empty($hasilEvaluasi))
+@php
+        $evalStatus = $hasilEvaluasi['status'] ?? 'Tidak Layak';
+        $evalBorderClass = match($evalStatus) {
+            'Layak' => 'border-emerald-300',
+            'Waspada' => 'border-amber-300',
+            default => 'border-rose-300',
+        };
+    @endphp
     <div class="bg-white rounded-xl border border-slate-200 p-4 mb-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="font-bold text-slate-900">
