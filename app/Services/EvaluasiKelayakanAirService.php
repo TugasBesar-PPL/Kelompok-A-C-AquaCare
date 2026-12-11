@@ -170,4 +170,31 @@ class EvaluasiKelayakanAirService
             'catatan' => $catatan,
         ];
     }
+    /**
+     * Menyusun ringkasan terstruktur dari output method evaluasi().
+     *
+     * @param  array<string, mixed>  $hasilEvaluasi
+     * @return array<string, mixed>
+     */
+    public function ringkasHasil(array $hasilEvaluasi): array
+    {
+        $perParameter = is_array($hasilEvaluasi['per_parameter'] ?? null)
+            ? $hasilEvaluasi['per_parameter']
+            : [];
+
+        $jumlahLayak = count(array_filter($perParameter, fn (string $s): bool => $s === 'Layak'));
+        $jumlahWaspada = count(array_filter($perParameter, fn (string $s): bool => $s === 'Waspada'));
+        $jumlahTidakLayak = count(array_filter($perParameter, fn (string $s): bool => $s === 'Tidak Layak'));
+
+        return [
+            'status' => (string) ($hasilEvaluasi['status'] ?? 'Tidak Layak'),
+            'jumlah_parameter' => count($perParameter),
+            'jumlah_layak' => $jumlahLayak,
+            'jumlah_waspada' => $jumlahWaspada,
+            'jumlah_tidak_layak' => $jumlahTidakLayak,
+            'parameter_kosong' => $hasilEvaluasi['parameter_kosong'] ?? [],
+            'parameter_bermasalah' => $hasilEvaluasi['parameter_bermasalah'] ?? [],
+            'catatan' => (string) ($hasilEvaluasi['catatan'] ?? ''),
+        ];
+    }
 }
