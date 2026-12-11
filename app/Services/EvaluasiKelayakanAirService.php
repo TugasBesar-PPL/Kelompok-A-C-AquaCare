@@ -57,120 +57,7 @@ class EvaluasiKelayakanAirService
 
         return $defaults;
     }
-    /**
-     * Menghasilkan rincian evaluasi lengkap untuk tiap parameter
-     * (nilai, satuan, status, serta batas layak dan waspada).
-     *
-     * @param  object|array<string, mixed>  $data
-     * @param  array<string, array<string, mixed>>|null  $standar
-     * @return array<string, array<string, mixed>>
-     */
-    public function detailParameter($data, ?array $standar = null): array
-    {
-        $standarAktif = $standar ?? $this->getStandarAktif();
-        $payload = is_array($data) ? (object) $data : $data;
-        $statusPerParam = $this->evaluasiPerParameter($payload, $standarAktif);
 
-        $detail = [];
-        foreach ($standarAktif as $kode => $std) {
-            $raw = $payload->{$kode} ?? null;
-            $nilaiValid = ($raw !== null && $raw !== '' && is_numeric($raw)) ? (float) $raw : null;
-
-            $detail[$kode] = [
-                'kode' => $kode,
-                'label' => $std['label'],
-                'unit' => $std['unit'],
-                'nilai' => $nilaiValid,
-                'status' => $statusPerParam[$kode] ?? 'Tidak Layak',
-                'batas_layak' => [
-                    'min' => $std['min'],
-                    'max' => $std['max'],
-                ],
-                'batas_waspada' => [
-                    'min' => $std['waspada_min'],
-                    'max' => $std['waspada_max'],
-                ],
-            ];
-        }
-
-        return $detail;
-    }
-    /**
-     * Menandakan apakah status kelayakan memerlukan tindakan lanjutan.
-     */
-    public function perluTindakanLanjut(string $status): bool
-    {
-        return in_array($status, ['Waspada', 'Tidak Layak'], true);
-    }
-
-    /**
-     * Menghasilkan rekomendasi tindakan berdasarkan status kelayakan air.
-     */
-    public function rekomendasiTindakan(string $status): string
-    {
-        return match ($status) {
-            'Tidak Layak' => 'Hentikan distribusi/penggunaan air sementara dan segera lakukan penanganan perbaikan.',
-            'Waspada'     => 'Tingkatkan frekuensi pemantauan dan lakukan pemeriksaan lanjutan pada parameter terkait.',
-            default       => 'Pertahankan pemantauan rutin sesuai jadwal pemeriksaan.',
-        };
-    }
-
-    /**
-     * Mengambil daftar kode parameter yang bernilai null atau bukan angka valid.
-     *
-     * @param  object|array<string, mixed>  $data
-     * @param  array<string, array<string, mixed>>  $standar
-     * @return array<int, string>
-     */
-    public function cariParameterKosong($data, array $standar): array
-    {
-        $payload = is_array($data) ? $data : (array) $data;
-        $kosong = [];
-
-        foreach (array_keys($standar) as $kode) {
-            $nilai = $payload[$kode] ?? null;
-            if ($nilai === null || $nilai === '' || !is_numeric($nilai)) {
-                $kosong[] = $kode;
-            }
-        }
-
-        return $kosong;
-    }
-
-    /**
-     * Mengevaluasi status tiap parameter ('Layak', 'Waspada', 'Tidak Layak')
-     * berdasarkan standar baku mutu aktif.
-     *
-     * @param  object|array<string, mixed>  $data
-     * @param  array<string, array<string, mixed>>|null  $standar
-     * @return array<string, string>
-     */
-    public function evaluasiPerParameter($data, ?array $standar = null): array
-    {
-        $standarAktif = $standar ?? $this->getStandarAktif();
-        $payload = is_array($data) ? (object) $data : $data;
-
-        $hasil = [];
-        foreach ($standarAktif as $kode => $std) {
-            $raw = $payload->{$kode} ?? null;
-            if ($raw === null || $raw === '' || !is_numeric($raw)) {
-                $hasil[$kode] = 'Tidak Layak';
-                continue;
-            }
-
-            $nilai = (float) $raw;
-
-            if ($nilai >= $std['min'] && $nilai <= $std['max']) {
-                $hasil[$kode] = 'Layak';
-            } elseif ($nilai >= $std['waspada_min'] && $nilai <= $std['waspada_max']) {
-                $hasil[$kode] = 'Waspada';
-            } else {
-                $hasil[$kode] = 'Tidak Layak';
-            }
-        }
-
-        return $hasil;
-    }
     /**
      * Menyeragamkan nilai tiap parameter menjadi float atau null jika kosong/tidak valid.
      *
@@ -192,6 +79,117 @@ class EvaluasiKelayakanAirService
         }
 
         return $hasil;
+    }
+
+    /**
+     * Mengambil daftar kode parameter yang bernilai null atau bukan angka valid.
+     *
+     * @param  object|array<string, mixed>  $data
+     * @param  array<string, array<string, mixed>>  $standar
+     * @return array<int, string>
+     */
+    public function cariParameterKosong($data, array $standar): array
+    {
+        $dinormalisasi = $this->normalisasiParameter($data, $standar);
+        $kosong = [];
+
+        foreach ($dinormalisasi as $kode => $nilai) {
+            if ($nilai === null) {
+                $kosong[] = $kode;
+            }
+        }
+
+        return $kosong;
+    }
+
+    /**
+     * Mengevaluasi status tiap parameter ('Layak', 'Waspada', 'Tidak Layak')
+     * berdasarkan standar baku mutu aktif.
+     *
+     * @param  object|array<string, mixed>  $data
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, string>
+     */
+    public function evaluasiPerParameter($data, ?array $standar = null): array
+    {
+        $standarAktif = $standar ?? $this->getStandarAktif();
+        $dinormalisasi = $this->normalisasiParameter($data, $standarAktif);
+
+        $hasil = [];
+        foreach ($standarAktif as $kode => $std) {
+            $nilai = $dinormalisasi[$kode] ?? null;
+
+            if ($nilai === null) {
+                $hasil[$kode] = 'Tidak Layak';
+                continue;
+            }
+
+            if ($nilai >= $std['min'] && $nilai <= $std['max']) {
+                $hasil[$kode] = 'Layak';
+            } elseif ($nilai >= $std['waspada_min'] && $nilai <= $std['waspada_max']) {
+                $hasil[$kode] = 'Waspada';
+            } else {
+                $hasil[$kode] = 'Tidak Layak';
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Menghasilkan rincian evaluasi lengkap untuk tiap parameter
+     * (nilai, satuan, status, serta batas layak dan waspada).
+     *
+     * @param  object|array<string, mixed>  $data
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, array<string, mixed>>
+     */
+    public function detailParameter($data, ?array $standar = null): array
+    {
+        $standarAktif = $standar ?? $this->getStandarAktif();
+        $dinormalisasi = $this->normalisasiParameter($data, $standarAktif);
+        $statusPerParam = $this->evaluasiPerParameter($dinormalisasi, $standarAktif);
+
+        $detail = [];
+        foreach ($standarAktif as $kode => $std) {
+            $detail[$kode] = [
+                'kode' => $kode,
+                'label' => $std['label'],
+                'unit' => $std['unit'],
+                'nilai' => $dinormalisasi[$kode] ?? null,
+                'status' => $statusPerParam[$kode] ?? 'Tidak Layak',
+                'batas_layak' => [
+                    'min' => $std['min'],
+                    'max' => $std['max'],
+                ],
+                'batas_waspada' => [
+                    'min' => $std['waspada_min'],
+                    'max' => $std['waspada_max'],
+                ],
+            ];
+        }
+
+        return $detail;
+    }
+
+    /**
+     * Menandakan apakah status kelayakan memerlukan tindakan lanjutan.
+     */
+    public function perluTindakanLanjut(string $status): bool
+    {
+        return in_array($status, ['Waspada', 'Tidak Layak'], true);
+    }
+
+    /**
+     * Menghasilkan rekomendasi tindakan berdasarkan status kelayakan air.
+     */
+    public function rekomendasiTindakan(string $status): string
+    {
+        return match ($status) {
+            'Tidak Layak' => 'Hentikan distribusi/penggunaan air sementara dan segera lakukan penanganan perbaikan.',
+            'Waspada'     => 'Tingkatkan frekuensi pemantauan dan lakukan pemeriksaan lanjutan pada parameter terkait.',
+            default       => 'Pertahankan pemantauan rutin sesuai jadwal pemeriksaan.',
+        };
     }
 
     /**
@@ -223,8 +221,9 @@ class EvaluasiKelayakanAirService
     public function evaluasi(array $parameter, $bakuMutu = null): array
     {
         $standar = is_array($bakuMutu) ? $bakuMutu : $this->getStandarAktif();
-        $parameterKosong = $this->cariParameterKosong($parameter, $standar);
-        $perParameter = $this->evaluasiPerParameter($parameter, $standar);
+        $dinormalisasi = $this->normalisasiParameter($parameter, $standar);
+        $parameterKosong = $this->cariParameterKosong($dinormalisasi, $standar);
+        $perParameter = $this->evaluasiPerParameter($dinormalisasi, $standar);
         $status = $this->tentukanStatusKeseluruhan($perParameter);
 
         $parameterBermasalah = array_keys(
@@ -241,7 +240,9 @@ class EvaluasiKelayakanAirService
 
         return [
             'status' => $status,
-            'parameter' => $parameter,
+            'perlu_tindakan_lanjut' => $this->perluTindakanLanjut($status),
+            'rekomendasi_tindakan' => $this->rekomendasiTindakan($status),
+            'parameter' => $dinormalisasi,
             'per_parameter' => $perParameter,
             'parameter_kosong' => $parameterKosong,
             'parameter_bermasalah' => $parameterBermasalah,
@@ -249,6 +250,7 @@ class EvaluasiKelayakanAirService
             'catatan' => $catatan,
         ];
     }
+
     /**
      * Menyusun ringkasan terstruktur dari output method evaluasi().
      *
