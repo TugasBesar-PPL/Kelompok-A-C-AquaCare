@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PengukuranKualitasAir;
-use App\Models\TitikSumberAir;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Request;
+use App\Http\Requests\WaterQualityExportFilterRequest;
+use App\Http\Requests\WaterQualityExportRequest;
+use App\Services\Exports\WaterQualityExcelGenerator;
+use App\Services\Exports\WaterQualityPdfGenerator;
+use App\Services\WaterQualityExportService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Controller persiapan untuk PBI-13: Ekspor Laporan Kualitas Air.
+ * Controller untuk PBI-13: Ekspor Laporan Kualitas Air.
  *
  * Aktor / Hak Akses:
  * - Hanya Admin (dilindungi middleware ['auth', 'role:admin']).
@@ -23,83 +27,92 @@ use Illuminate\Http\Request;
  */
 class WaterQualityExportController extends Controller
 {
+    public function __construct(
+        private readonly WaterQualityExportService $exportService,
+        private readonly WaterQualityPdfGenerator $pdfGenerator,
+        private readonly WaterQualityExcelGenerator $excelGenerator
+    ) {}
+
     /**
      * Pratinjau data pengukuran kualitas air sebelum diekspor.
-     * Endpoint target: GET /exports/water-quality/preview
+     * Endpoint: GET /exports/water-quality/preview
+     * Mengembalikan JSON untuk request API/AJAX, atau Blade view untuk akses browser Admin.
      */
-    public function preview(Request $request)
+    public function preview(WaterQualityExportFilterRequest $request): JsonResponse|View
     {
-        // TODO (Tahap Preview PBI-13):
-        // 1. Validasi filter menggunakan $this->validateFilters($request)
-        // 2. Ambil data menggunakan $this->buildMeasurementQuery($filters)
-        // 3. Kembalikan JSON (untuk API) atau Blade view pratinjau Admin (menggunakan layouts.app)
-        return response()->json([
-            'message' => 'Endpoint pratinjau ekspor kualitas air (PBI-13) belum diimplementasikan.',
-        ], 501);
-    }
+        $dataset = $this->exportService->getFilteredDataset($request->filters());
 
-    /**
-     * Ekspor data pengukuran kualitas air ke format PDF atau Excel (XLSX).
-     * Endpoint target: GET /exports/water-quality
-     */
-    public function export(Request $request)
-    {
-        // TODO (Tahap Ekspor PDF/Excel PBI-13):
-        // 1. Validasi filter + query format (in:pdf,xlsx)
-        // 2. Ambil data menggunakan $this->buildMeasurementQuery($filters)
-        // 3. Generate file sesuai format (PDF atau XLSX) dan kembalikan download response
-        return response()->json([
-            'message' => 'Endpoint ekspor PDF/Excel kualitas air (PBI-13) belum diimplementasikan.',
-        ], 501);
-    }
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success'              => true,
+                'message'              => $dataset['empty_message'] ?? 'Pratinjau data laporan kualitas air berhasil diambil.',
+                'data'                 => $dataset['rows'],
+                'filters'              => $dataset['filters'],
+                'selected_water_point' => $dataset['selected_water_point'],
+                'meta'                 => $dataset['meta'],
+            ]);
+        }
 
-    /**
-     * Validasi parameter filter umum untuk pratinjau dan ekspor.
-     *
-     * @return array{from?: string|null, to?: string|null, water_point_id?: int|string|null}
-     */
-    protected function validateFilters(Request $request): array
-    {
-        return $request->validate([
-            'from'           => ['nullable', 'date'],
-            'to'             => ['nullable', 'date', 'after_or_equal:from'],
-            'water_point_id' => ['nullable', 'integer', 'exists:titik_sumber_air,titik_air_id'],
+        return view('exports.water-quality', [
+            'waterPoints' => $this->exportService->getWaterPointOptions(),
+            'dataset'     => $dataset,
         ]);
     }
 
     /**
-     * Query builder terpusat untuk mengambil data pengukuran kualitas air terfilter,
-     * agar data pratinjau dan hasil ekspor PDF/Excel selalu konsisten.
+     * Ekspor data pengukuran kualitas air ke format PDF atau Excel (XLSX).
+     * Endpoint: GET /exports/water-quality
      */
-    protected function buildMeasurementQuery(array $filters): Builder
+    public function export(WaterQualityExportRequest $request): Response
     {
-        $query = PengukuranKualitasAir::query()
-            ->with('titikSumberAir:titik_air_id,kode_titik,nama,jenis,wilayah,status_terkini')
-            ->orderByDesc('tanggal_pengukuran');
+        $filters = $request->filters();
+        $format  = $request->exportFormat();
+        $dataset = $this->exportService->getFilteredDataset($filters);
 
-        if (! empty($filters['from'])) {
-            $query->whereDate('tanggal_pengukuran', '>=', $filters['from']);
+        if ($dataset['meta']['is_empty']) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success'              => false,
+                    'message'              => $dataset['empty_message'],
+                    'filters'              => $dataset['filters'],
+                    'selected_water_point' => $dataset['selected_water_point'],
+                    'meta'                 => $dataset['meta'],
+                ], 404);
+            }
+
+            return redirect()
+                ->route('exports.water-quality.preview', array_filter(
+                    $filters,
+                    static fn ($value): bool => $value !== null
+                ))
+                ->with('error', $dataset['empty_message']);
         }
 
-        if (! empty($filters['to'])) {
-            $query->whereDate('tanggal_pengukuran', '<=', $filters['to']);
-        }
+        $filename = $this->exportService->buildFilename($format, $filters);
 
-        if (! empty($filters['water_point_id'])) {
-            $query->where('titik_air_id', $filters['water_point_id']);
-        }
-
-        return $query;
+        return match ($format) {
+            'pdf'  => $this->generatePdfResponse($dataset, $filename),
+            'xlsx' => $this->generateExcelResponse($dataset, $filename),
+        };
     }
 
     /**
-     * Daftar titik sumber air untuk opsi filter dropdown pada halaman pratinjau.
+     * Hasilkan berkas PDF menggunakan WaterQualityPdfGenerator.
+     *
+     * @param  array<string, mixed>  $dataset
      */
-    protected function getWaterPointOptions()
+    protected function generatePdfResponse(array $dataset, string $filename): Response
     {
-        return TitikSumberAir::query()
-            ->select(['titik_air_id', 'kode_titik', 'nama', 'wilayah'])
-            ->orderBy('kode_titik')
-            ->get();
+        return $this->pdfGenerator->download($dataset, $filename);
+    }
+
+    /**
+     * Hasilkan berkas Excel (XLSX) menggunakan WaterQualityExcelGenerator.
+     *
+     * @param  array<string, mixed>  $dataset
+     */
+    protected function generateExcelResponse(array $dataset, string $filename): Response
+    {
+        return $this->excelGenerator->download($dataset, $filename);
     }
 }
