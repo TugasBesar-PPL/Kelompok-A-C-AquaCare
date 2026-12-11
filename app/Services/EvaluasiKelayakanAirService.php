@@ -95,6 +95,25 @@ class EvaluasiKelayakanAirService
 
         return $detail;
     }
+    /**
+     * Menandakan apakah status kelayakan memerlukan tindakan lanjutan.
+     */
+    public function perluTindakanLanjut(string $status): bool
+    {
+        return in_array($status, ['Waspada', 'Tidak Layak'], true);
+    }
+
+    /**
+     * Menghasilkan rekomendasi tindakan berdasarkan status kelayakan air.
+     */
+    public function rekomendasiTindakan(string $status): string
+    {
+        return match ($status) {
+            'Tidak Layak' => 'Hentikan distribusi/penggunaan air sementara dan segera lakukan penanganan perbaikan.',
+            'Waspada'     => 'Tingkatkan frekuensi pemantauan dan lakukan pemeriksaan lanjutan pada parameter terkait.',
+            default       => 'Pertahankan pemantauan rutin sesuai jadwal pemeriksaan.',
+        };
+    }
 
     /**
      * Mengambil daftar kode parameter yang bernilai null atau bukan angka valid.
