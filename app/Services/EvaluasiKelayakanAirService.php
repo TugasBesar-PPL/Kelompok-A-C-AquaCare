@@ -307,4 +307,24 @@ class EvaluasiKelayakanAirService
 
         return $tidakKonsisten;
     }
+    /**
+     * Mengevaluasi kelayakan kualitas air menggunakan ambang batas kustom
+     * yang digabungkan di atas standar aktif saat ini.
+     *
+     * @param  array<string, mixed>  $parameter
+     * @param  array<string, array<string, mixed>>  $standarKustom
+     * @return array<string, mixed>
+     */
+    public function evaluasiDenganStandarKhusus(array $parameter, array $standarKustom): array
+    {
+        $standarDasar = $this->getStandarAktif();
+
+        foreach ($standarKustom as $kode => $aturan) {
+            if (isset($standarDasar[$kode]) && is_array($aturan)) {
+                $standarDasar[$kode] = array_merge($standarDasar[$kode], $aturan);
+            }
+        }
+
+        return $this->evaluasi($parameter, $standarDasar);
+    }
 }
