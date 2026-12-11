@@ -39,6 +39,35 @@ class EvaluasiKelayakanAirService
     }
 
     /**
+     * Mengevaluasi status tiap parameter ('Layak', 'Waspada', 'Tidak Layak')
+     * berdasarkan standar baku mutu aktif.
+     *
+     * @param  object|array<string, mixed>  $data
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, string>
+     */
+    public function evaluasiPerParameter($data, ?array $standar = null): array
+    {
+        $standarAktif = $standar ?? $this->getStandarAktif();
+        $payload = is_array($data) ? (object) $data : $data;
+
+        $hasil = [];
+        foreach ($standarAktif as $kode => $std) {
+            $nilai = (float) ($payload->{$kode} ?? 0);
+
+            if ($nilai >= $std['min'] && $nilai <= $std['max']) {
+                $hasil[$kode] = 'Layak';
+            } elseif ($nilai >= $std['waspada_min'] && $nilai <= $std['waspada_max']) {
+                $hasil[$kode] = 'Waspada';
+            } else {
+                $hasil[$kode] = 'Tidak Layak';
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
      * Mengevaluasi kelayakan kualitas air berdasarkan nilai parameter
      * dan ambang batas baku mutu.
      *
@@ -49,10 +78,12 @@ class EvaluasiKelayakanAirService
     public function evaluasi(array $parameter, $bakuMutu = null): array
     {
         $standar = is_array($bakuMutu) ? $bakuMutu : $this->getStandarAktif();
+        $perParameter = $this->evaluasiPerParameter($parameter, $standar);
 
         return [
             'status' => 'Layak',
             'parameter' => $parameter,
+            'per_parameter' => $perParameter,
             'standar' => $standar,
             'catatan' => null,
         ];
