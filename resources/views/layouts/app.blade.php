@@ -71,14 +71,15 @@
 
 <body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
 
-    <div class="flex flex-1 min-h-screen">
+    <div class="flex w-full min-w-0 flex-1 min-h-screen">
 
         <!-- Sidebar Navigation -->
-        <aside class="w-64 bg-navy-950 text-slate-300 flex flex-col shrink-0 shadow-lg"
+        <aside id="appSidebar" aria-label="Navigasi utama"
+               class="invisible fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] -translate-x-full flex-col bg-navy-950 text-slate-300 shadow-lg transition-transform duration-200 md:visible md:static md:z-auto md:w-64 md:max-w-none md:shrink-0 md:translate-x-0 md:transition-none"
                style="background-color: #0f172a;">
 
             <!-- Brand Logo -->
-            <div class="h-20 px-6 flex items-center gap-3 border-b border-slate-800/80">
+            <div class="h-20 px-5 md:px-6 flex items-center gap-3 border-b border-slate-800/80">
                 <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-xl shadow-inner">
                     <i class="fa-solid fa-droplet"></i>
                 </div>
@@ -98,6 +99,11 @@
                         @endif
                     </span>
                 </div>
+
+                <button id="closeMobileSidebar" type="button" aria-label="Tutup menu navigasi"
+                        class="ml-auto inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-300 transition hover:bg-slate-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-400 md:hidden">
+                    <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+                </button>
             </div>
 
             <!-- Navigation Links -->
@@ -190,6 +196,12 @@
 
                     @elseif(Auth::user()->isPetugas())
                         <!-- Menu Petugas Lapangan -->
+                        <a href="{{ route('petugas.tasks.index') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('petugas.tasks.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-clipboard-list w-5 text-center text-base"></i>
+                            <span>Tugas Saya</span>
+                        </a>
+
                         <a href="{{ route('inspections.index') }}"
                            class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('inspections.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
                             <i class="fa-solid fa-calendar-check w-5 text-center text-base"></i>
@@ -285,33 +297,41 @@
 
         </aside>
 
+        <button id="mobileSidebarOverlay" type="button" aria-label="Tutup menu navigasi" aria-hidden="true" tabindex="-1"
+                class="fixed inset-0 z-40 hidden bg-slate-950/55 backdrop-blur-[1px] md:hidden"></button>
+
         <!-- Main Content Area -->
-        <div class="flex-1 flex flex-col min-w-0 bg-slate-100">
+        <div class="flex min-w-0 flex-1 flex-col bg-slate-100">
 
             <!-- Top Navbar -->
-            <header class="h-16 bg-white border-b border-slate-200 px-8 flex items-center justify-between shadow-xs sticky top-0 z-30">
+            <header class="sticky top-0 z-30 flex min-h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 py-2 shadow-xs md:h-16 md:px-5 md:py-0 lg:px-8">
+                <button id="openMobileSidebar" type="button" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="appSidebar"
+                        class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-cyan-500 md:hidden">
+                    <i class="fa-solid fa-bars text-lg" aria-hidden="true"></i>
+                </button>
+
                 <!-- Breadcrumbs -->
-                <div class="flex items-center gap-2 text-sm">
-                    <span class="text-slate-400">{{ Auth::check() && Auth::user()->isWarga() ? 'Portal Warga' : 'Dashboard' }}</span>
-                    <span class="text-slate-300">/</span>
-                    <span class="font-medium text-slate-700">@yield('breadcrumb', 'Ringkasan')</span>
+                <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden text-xs sm:gap-2 sm:text-sm">
+                    <span class="hidden shrink-0 text-slate-400 sm:inline">{{ Auth::check() && Auth::user()->isWarga() ? 'Portal Warga' : 'Dashboard' }}</span>
+                    <span class="hidden text-slate-300 sm:inline">/</span>
+                    <span class="truncate font-medium text-slate-700">@yield('breadcrumb', 'Ringkasan')</span>
                 </div>
 
                 <!-- Right Action Bar -->
-                <div class="flex items-center gap-4">
+                <div class="flex shrink-0 items-center gap-2 md:gap-4">
                     @if(Auth::check() && Auth::user()->isAdmin())
-                    <div class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs px-3 py-1.5 rounded-full cursor-pointer transition-colors border border-slate-200">
+                    <div class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:bg-slate-200 cursor-pointer sm:flex">
                         <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
                         <span class="font-semibold">4 notifikasi</span>
                     </div>
                     @endif
 
                     @auth
-                        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+                        <div class="flex items-center gap-2 pl-2 sm:gap-2.5 sm:pl-3 border-l border-slate-200">
                             <div class="w-8 h-8 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
                                 {{ strtoupper(substr(Auth::user()->name, 0, 2)) }}
                             </div>
-                            <span class="text-sm font-semibold text-slate-700 capitalize">{{ ucfirst(Auth::user()->role) }}</span>
+                            <span class="hidden text-sm font-semibold text-slate-700 capitalize sm:inline">{{ ucfirst(Auth::user()->role) }}</span>
                         </div>
                     @else
                         <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
@@ -325,7 +345,7 @@
 
             <!-- Alerts -->
             @if(session('success'))
-            <div class="mx-8 mt-6 p-4 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-start justify-between shadow-xs" role="status">
+            <div class="mx-3 mt-4 flex items-start justify-between rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-emerald-800 shadow-xs sm:mx-5 lg:mx-8 lg:mt-6" role="status">
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i>
                     <p class="font-medium text-sm">{{ session('success') }}</p>
@@ -337,7 +357,7 @@
             @endif
 
             @if(session('error'))
-            <div class="mx-8 mt-6 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between shadow-xs" role="alert">
+            <div class="mx-3 mt-4 flex items-start justify-between rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-xs sm:mx-5 lg:mx-8 lg:mt-6" role="alert">
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg"></i>
                     <p class="font-medium text-sm">{{ session('error') }}</p>
@@ -349,7 +369,7 @@
             @endif
 
             @if(session('status'))
-            <div class="mx-8 mt-6 p-4 rounded-lg bg-cyan-50 border border-cyan-200 text-cyan-800 flex items-start justify-between shadow-xs">
+            <div class="mx-3 mt-4 flex items-start justify-between rounded-lg border border-cyan-200 bg-cyan-50 p-4 text-cyan-800 shadow-xs sm:mx-5 lg:mx-8 lg:mt-6">
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-circle-info text-cyan-500 text-lg"></i>
                     <p class="font-medium text-sm">{{ session('status') }}</p>
@@ -361,7 +381,7 @@
             @endif
 
             @if($errors->any())
-            <div class="mx-8 mt-6 p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 flex items-start justify-between shadow-xs" role="alert">
+            <div class="mx-3 mt-4 flex items-start justify-between rounded-lg border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-xs sm:mx-5 lg:mx-8 lg:mt-6" role="alert">
                 <div class="flex items-start gap-3">
                     <i class="fa-solid fa-circle-exclamation text-rose-500 text-lg mt-0.5"></i>
                     <div>
@@ -380,12 +400,12 @@
             @endif
 
             <!-- Main Body -->
-            <main class="flex-1 p-8">
+            <main class="min-w-0 flex-1 p-3 sm:p-5 lg:p-8">
                 @yield('content')
             </main>
 
             <!-- Footer -->
-            <footer class="px-8 py-4 border-t border-slate-200 bg-white text-xs text-slate-500 flex justify-between items-center">
+            <footer class="flex flex-col items-start justify-between gap-1 border-t border-slate-200 bg-white px-3 py-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-5 lg:px-8">
                 <span>AquaCare &copy; 2026 - Platform Monitoring & Pelaporan Air Bersih (SDG 6)</span>
                 <span>Sistem Terintegrasi Air Bersih</span>
             </footer>
@@ -395,5 +415,85 @@
 
     @yield('scripts')
     @stack('scripts')
+    <script>
+        (() => {
+            const sidebar = document.getElementById('appSidebar');
+            const openButton = document.getElementById('openMobileSidebar');
+            const closeButton = document.getElementById('closeMobileSidebar');
+            const overlay = document.getElementById('mobileSidebarOverlay');
+            const desktopQuery = window.matchMedia('(min-width: 768px)');
+
+            if (!sidebar || !openButton || !closeButton || !overlay) return;
+
+            function setDrawerOpen(isOpen, restoreFocus = false) {
+                const mobile = !desktopQuery.matches;
+
+                if (!mobile) {
+                    sidebar.classList.remove('invisible', '-translate-x-full');
+                    sidebar.classList.add('visible', 'translate-x-0');
+                    sidebar.removeAttribute('inert');
+                    sidebar.setAttribute('aria-hidden', 'false');
+                    overlay.classList.add('hidden');
+                    overlay.setAttribute('aria-hidden', 'true');
+                    openButton.setAttribute('aria-expanded', 'false');
+                    document.body.classList.remove('overflow-hidden');
+                    return;
+                }
+
+                sidebar.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+                sidebar.toggleAttribute('inert', !isOpen);
+                sidebar.classList.toggle('invisible', !isOpen);
+                sidebar.classList.toggle('-translate-x-full', !isOpen);
+                sidebar.classList.toggle('visible', isOpen);
+                sidebar.classList.toggle('translate-x-0', isOpen);
+                overlay.classList.toggle('hidden', !isOpen);
+                overlay.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+                openButton.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                document.body.classList.toggle('overflow-hidden', isOpen);
+
+                if (isOpen) {
+                    closeButton.focus();
+                } else if (restoreFocus) {
+                    openButton.focus();
+                }
+            }
+
+            openButton.addEventListener('click', () => setDrawerOpen(true));
+            closeButton.addEventListener('click', () => setDrawerOpen(false, true));
+            overlay.addEventListener('click', () => setDrawerOpen(false, true));
+
+            sidebar.addEventListener('click', event => {
+                if (event.target.closest('a')) setDrawerOpen(false);
+            });
+            sidebar.addEventListener('submit', () => setDrawerOpen(false));
+
+            document.addEventListener('keydown', event => {
+                if (!desktopQuery.matches && openButton.getAttribute('aria-expanded') === 'true') {
+                    if (event.key === 'Escape') {
+                        event.preventDefault();
+                        setDrawerOpen(false, true);
+                        return;
+                    }
+
+                    if (event.key === 'Tab') {
+                        const focusable = Array.from(sidebar.querySelectorAll('a[href], button:not([disabled]), input:not([disabled])'));
+                        if (focusable.length === 0) return;
+                        const first = focusable[0];
+                        const last = focusable[focusable.length - 1];
+                        if (event.shiftKey && document.activeElement === first) {
+                            event.preventDefault();
+                            last.focus();
+                        } else if (!event.shiftKey && document.activeElement === last) {
+                            event.preventDefault();
+                            first.focus();
+                        }
+                    }
+                }
+            });
+
+            desktopQuery.addEventListener('change', () => setDrawerOpen(false));
+            setDrawerOpen(false);
+        })();
+    </script>
 </body>
 </html>

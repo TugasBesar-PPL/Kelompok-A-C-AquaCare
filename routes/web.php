@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BakuMutuController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReportProgressPageController;
+use App\Http\Controllers\ReportProgressController;
 use App\Http\Controllers\MonitoringKualitasAirController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
@@ -94,6 +96,22 @@ Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateSt
     ->whereNumber('id')
     ->middleware(['auth', 'role:admin,petugas'])
     ->name('inspections.status');
+
+// PBI-08: Tugas laporan dan pembaruan progres khusus petugas yang ditugaskan.
+Route::middleware(['auth', 'role:petugas'])->prefix('petugas/laporan')->name('petugas.reports.')->group(function () {
+    Route::get('/', [ReportProgressController::class, 'index'])->name('index');
+    Route::get('/{id}', [ReportProgressController::class, 'show'])->whereNumber('id')->name('show');
+    Route::patch('/{id}/progres', [ReportProgressController::class, 'update'])->whereNumber('id')->name('progress.update');
+    Route::get('/{id}/foto', [ReportProgressController::class, 'photo'])->whereNumber('id')->name('photo');
+    Route::get('/{id}/riwayat/{penangananId}/foto', [ReportProgressController::class, 'historyPhoto'])
+        ->whereNumber('id')->whereNumber('penangananId')->name('history-photo');
+});
+
+// PBI-08: Blade page routes; report data remains served by the JSON API above.
+Route::middleware(['auth', 'role:petugas'])->prefix('petugas/tugas-saya')->name('petugas.tasks.')->group(function () {
+    Route::get('/', [ReportProgressPageController::class, 'index'])->name('index');
+    Route::get('/{id}', [ReportProgressPageController::class, 'show'])->whereNumber('id')->name('show');
+});
 
 // ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
