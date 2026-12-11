@@ -103,6 +103,22 @@
                 Parameter di luar rentang layak: {{ implode(', ', $hasilEvaluasi['parameter_bermasalah']) }}.
             </div>
         @endif
+        @if (!empty($hasilEvaluasi))
+    {{-- Blok ringkasan & tabel rincian evaluasi kelayakan yang sudah dibuat --}}
+@else
+    <div class="bg-white rounded-xl border border-dashed border-slate-300 p-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <div class="text-sm font-semibold text-slate-800">Belum Ada Hasil Evaluasi Kelayakan</div>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Lakukan input pengukuran pertama untuk melihat status kelayakan dan rincian ambang batas parameter.
+            </p>
+        </div>
+        <a href="{{ route('monitoring.create', ['titik_air_id' => $titik->titik_air_id]) }}"
+           class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 whitespace-nowrap">
+            + Input Pengukuran Pertama
+        </a>
+    </div>
+@endif
 
         @if (!empty($detailParameter))
     <div class="mt-4 pt-3 border-t border-slate-100">
