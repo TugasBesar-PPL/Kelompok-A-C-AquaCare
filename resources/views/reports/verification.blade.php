@@ -59,12 +59,31 @@
             </a>
         </div>
 
-        <!-- Search Bar -->
-        <form method="GET" action="{{ route('reports.verification') }}" class="w-full md:w-72 relative">
+        <!-- Search & Filter Bar (PBI-16) -->
+        <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-wrap items-center gap-2 w-full md:w-auto">
             <input type="hidden" name="status" value="{{ $status }}">
-            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari ID, pelapor, lokasi..."
-                   class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-slate-50 focus:bg-white transition-colors">
+            <select name="kategori" onchange="this.form.submit()" class="px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="all">Semua Kategori</option>
+                @foreach(['Air keruh', 'Air berbau', 'Aliran mati', 'Pipa bocor', 'Lainnya'] as $kat)
+                    <option value="{{ $kat }}" {{ request('kategori') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
+                @endforeach
+            </select>
+            <select name="prioritas" onchange="this.form.submit()" class="px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="all">Semua Prioritas</option>
+                @foreach(['Tinggi', 'Sedang', 'Rendah'] as $prio)
+                    <option value="{{ $prio }}" {{ strtolower((string) request('prioritas')) === strtolower($prio) ? 'selected' : '' }}>Prioritas: {{ $prio }}</option>
+                @endforeach
+            </select>
+            <input type="date" name="from" value="{{ request('from') }}" title="Dari Tanggal" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <input type="date" name="to" value="{{ request('to') }}" title="Sampai Tanggal" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <div class="relative w-full sm:w-56">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari ID, pelapor, lokasi..."
+                       class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-slate-50 focus:bg-white transition-colors">
+            </div>
+            <button type="submit" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold rounded-lg transition-colors">
+                Filter
+            </button>
         </form>
     </div>
 
@@ -170,7 +189,19 @@
                                     <i class="fa-solid fa-user-check text-cyan-600 text-xs"></i>
                                     <span class="font-bold text-slate-800">{{ $lap->petugas->name }}</span>
                                 </div>
-                                @if($lap->prioritas)
+                                @if(in_array($lap->status_laporan, ['Ditugaskan', 'Diproses'], true))
+                                    <form method="POST" action="{{ route('reports.priority.update', $lap->laporan_id) }}" class="mt-1">
+                                        @csrf
+                                        @method('PATCH')
+                                        <select name="prioritas" onchange="this.form.submit()"
+                                                class="px-2 py-0.5 rounded text-[10px] font-semibold border cursor-pointer focus:outline-none focus:ring-1 focus:ring-cyan-500
+                                                    {{ $lap->prioritas === 'Tinggi' ? 'bg-red-100 text-red-700 border-red-200' : ($lap->prioritas === 'Sedang' ? 'bg-orange-100 text-orange-700 border-orange-200' : 'bg-emerald-100 text-emerald-700 border-emerald-200') }}">
+                                            <option value="Tinggi" {{ $lap->prioritas === 'Tinggi' ? 'selected' : '' }}>Prioritas: Tinggi</option>
+                                            <option value="Sedang" {{ $lap->prioritas === 'Sedang' ? 'selected' : '' }}>Prioritas: Sedang</option>
+                                            <option value="Rendah" {{ $lap->prioritas === 'Rendah' ? 'selected' : '' }}>Prioritas: Rendah</option>
+                                        </select>
+                                    </form>
+                                @elseif($lap->prioritas)
                                     <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold
                                         {{ $lap->prioritas === 'Tinggi' ? 'bg-red-100 text-red-700' : ($lap->prioritas === 'Sedang' ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700') }}">
                                         Prioritas: {{ $lap->prioritas }}
