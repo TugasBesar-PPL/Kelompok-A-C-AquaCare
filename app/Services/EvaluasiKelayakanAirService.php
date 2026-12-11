@@ -226,6 +226,35 @@ class EvaluasiKelayakanAirService
             'tidak_layak' => $tidakLayak,
         ];
     }
+    /**
+     * Menghitung rekap jumlah parameter berdasarkan status evaluasinya.
+     *
+     * @param  array<string, string>  $perParameter
+     * @return array{total: int, layak: int, waspada: int, tidak_layak: int}
+     */
+    public function ringkasPerParameter(array $perParameter): array
+    {
+        $layak = 0;
+        $waspada = 0;
+        $tidakLayak = 0;
+
+        foreach ($perParameter as $status) {
+            if ($status === 'Layak') {
+                $layak++;
+            } elseif ($status === 'Waspada') {
+                $waspada++;
+            } else {
+                $tidakLayak++;
+            }
+        }
+
+        return [
+            'total' => count($perParameter),
+            'layak' => $layak,
+            'waspada' => $waspada,
+            'tidak_layak' => $tidakLayak,
+        ];
+    }
 
     /**
      * Menandakan apakah status kelayakan memerlukan tindakan lanjutan.
