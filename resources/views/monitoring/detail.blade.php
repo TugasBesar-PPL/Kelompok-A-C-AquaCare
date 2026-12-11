@@ -82,6 +82,18 @@
         <p class="text-sm text-slate-700 mt-2 mb-1">{{ $hasilEvaluasi['catatan'] }}</p>
         <p class="text-xs text-slate-500">Rekomendasi: {{ $hasilEvaluasi['rekomendasi_tindakan'] }}</p>
 
+        @if (!empty($rekapEvaluasi))
+    <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-600">
+        <span>Total: <strong class="text-slate-900">{{ $rekapEvaluasi['total'] }}</strong></span>
+        <span>·</span>
+        <span>Layak: <strong class="text-emerald-700">{{ $rekapEvaluasi['layak'] }}</strong></span>
+        <span>·</span>
+        <span>Waspada: <strong class="text-amber-700">{{ $rekapEvaluasi['waspada'] }}</strong></span>
+        <span>·</span>
+        <span>Tidak Layak: <strong class="text-rose-700">{{ $rekapEvaluasi['tidak_layak'] }}</strong></span>
+    </div>
+@endif
+
         @if (!empty($hasilEvaluasi['parameter_kosong']))
             <div class="mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
                 Parameter belum terisi / tidak valid: {{ implode(', ', $hasilEvaluasi['parameter_kosong']) }}.

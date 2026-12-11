@@ -118,6 +118,9 @@ class MonitoringKualitasAirController extends Controller
         // Standar baku mutu untuk garis batas & status per parameter
         $standards = $this->evaluasiService->getStandarAktif();
         $paramStatuses = $latest ? $this->evaluasiService->evaluasiPerParameter($latest, $standards) : [];
+        $hasilEvaluasi = $latest ? $this->evaluasiService->evaluasiModel($latest, $standards) : null;
+        $rekapEvaluasi = $hasilEvaluasi ? $this->evaluasiService->ringkasPerParameter($hasilEvaluasi['per_parameter'] ?? []) : null;
+        $detailParameter = $latest ? $this->evaluasiService->detailParameter($latest, $standards) : [];
 
         // Ringkasan Min, Max, Rata-rata (PBI-05)
         $ringkasan = [];
@@ -143,6 +146,8 @@ class MonitoringKualitasAirController extends Controller
             'riwayatDesc',
             'standards',
             'paramStatuses',
+            'hasilEvaluasi',
+            'detailParameter',
             'ringkasan',
             'selectedParam',
             'from',
