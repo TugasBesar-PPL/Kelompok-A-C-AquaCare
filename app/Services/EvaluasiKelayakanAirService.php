@@ -3,9 +3,29 @@
 namespace App\Services;
 
 use App\Models\BakuMutuParameter;
+use App\Models\PengukuranKualitasAir;
 
 class EvaluasiKelayakanAirService
 {
+    /**
+     * Mengevaluasi kelayakan berdasarkan instance model PengukuranKualitasAir.
+     *
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, mixed>
+     */
+    public function evaluasiModel(PengukuranKualitasAir $pengukuran, ?array $standar = null): array
+    {
+        $parameter = [
+            'ph'        => $pengukuran->ph,
+            'kekeruhan' => $pengukuran->kekeruhan,
+            'tds'       => $pengukuran->tds,
+            'suhu'      => $pengukuran->suhu,
+            'sisa_klor' => $pengukuran->sisa_klor,
+        ];
+
+        return $this->evaluasi($parameter, $standar);
+    }
+
     /**
      * Mengambil standar baku mutu aktif berdasarkan tanggal berlaku terbaru,
      * dengan fallback nilai default Permenkes No. 2 Tahun 2023.
