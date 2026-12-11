@@ -68,6 +68,24 @@ class EvaluasiKelayakanAirService
     }
 
     /**
+     * Menentukan status akhir keseluruhan dari status tiap parameter.
+     *
+     * @param  array<string, string>  $perParameter
+     */
+    public function tentukanStatusKeseluruhan(array $perParameter): string
+    {
+        if (in_array('Tidak Layak', $perParameter, true)) {
+            return 'Tidak Layak';
+        }
+
+        if (in_array('Waspada', $perParameter, true)) {
+            return 'Waspada';
+        }
+
+        return 'Layak';
+    }
+
+    /**
      * Mengevaluasi kelayakan kualitas air berdasarkan nilai parameter
      * dan ambang batas baku mutu.
      *
@@ -79,13 +97,23 @@ class EvaluasiKelayakanAirService
     {
         $standar = is_array($bakuMutu) ? $bakuMutu : $this->getStandarAktif();
         $perParameter = $this->evaluasiPerParameter($parameter, $standar);
+        $status = $this->tentukanStatusKeseluruhan($perParameter);
+
+        $parameterBermasalah = array_keys(
+            array_filter($perParameter, fn (string $s): bool => $s !== 'Layak')
+        );
+
+        $catatan = empty($parameterBermasalah)
+            ? 'Seluruh parameter berada dalam rentang baku mutu layak.'
+            : 'Parameter di luar rentang layak: ' . implode(', ', $parameterBermasalah) . '.';
 
         return [
-            'status' => 'Layak',
+            'status' => $status,
             'parameter' => $parameter,
             'per_parameter' => $perParameter,
+            'parameter_bermasalah' => $parameterBermasalah,
             'standar' => $standar,
-            'catatan' => null,
+            'catatan' => $catatan,
         ];
     }
 }
