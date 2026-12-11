@@ -201,6 +201,31 @@ class EvaluasiKelayakanAirService
 
         return $hasil;
     }
+    /**
+     * Mengelompokkan parameter yang tidak berstatus 'Layak' ke dalam kategori
+     * 'waspada' dan 'tidak_layak'.
+     *
+     * @param  array<string, string>  $perParameter
+     * @return array{waspada: array<int, string>, tidak_layak: array<int, string>}
+     */
+    public function klasifikasiParameterBermasalah(array $perParameter): array
+    {
+        $waspada = [];
+        $tidakLayak = [];
+
+        foreach ($perParameter as $kode => $status) {
+            if ($status === 'Waspada') {
+                $waspada[] = (string) $kode;
+            } elseif ($status === 'Tidak Layak') {
+                $tidakLayak[] = (string) $kode;
+            }
+        }
+
+        return [
+            'waspada' => $waspada,
+            'tidak_layak' => $tidakLayak,
+        ];
+    }
 
     /**
      * Menandakan apakah status kelayakan memerlukan tindakan lanjutan.
