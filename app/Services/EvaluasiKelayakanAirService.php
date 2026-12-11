@@ -57,6 +57,44 @@ class EvaluasiKelayakanAirService
 
         return $defaults;
     }
+    /**
+     * Menghasilkan rincian evaluasi lengkap untuk tiap parameter
+     * (nilai, satuan, status, serta batas layak dan waspada).
+     *
+     * @param  object|array<string, mixed>  $data
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, array<string, mixed>>
+     */
+    public function detailParameter($data, ?array $standar = null): array
+    {
+        $standarAktif = $standar ?? $this->getStandarAktif();
+        $payload = is_array($data) ? (object) $data : $data;
+        $statusPerParam = $this->evaluasiPerParameter($payload, $standarAktif);
+
+        $detail = [];
+        foreach ($standarAktif as $kode => $std) {
+            $raw = $payload->{$kode} ?? null;
+            $nilaiValid = ($raw !== null && $raw !== '' && is_numeric($raw)) ? (float) $raw : null;
+
+            $detail[$kode] = [
+                'kode' => $kode,
+                'label' => $std['label'],
+                'unit' => $std['unit'],
+                'nilai' => $nilaiValid,
+                'status' => $statusPerParam[$kode] ?? 'Tidak Layak',
+                'batas_layak' => [
+                    'min' => $std['min'],
+                    'max' => $std['max'],
+                ],
+                'batas_waspada' => [
+                    'min' => $std['waspada_min'],
+                    'max' => $std['waspada_max'],
+                ],
+            ];
+        }
+
+        return $detail;
+    }
 
     /**
      * Mengambil daftar kode parameter yang bernilai null atau bukan angka valid.
