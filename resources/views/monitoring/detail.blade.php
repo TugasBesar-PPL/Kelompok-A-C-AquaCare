@@ -68,6 +68,78 @@
     @endforeach
 </div>
 
+@if (!empty($hasilEvaluasi))
+    <div class="bg-white rounded-xl border border-slate-200 p-4 mb-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-slate-900">
+                Status Evaluasi Kelayakan: {{ $hasilEvaluasi['status'] }}
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full {{ $hasilEvaluasi['perlu_tindakan_lanjut'] ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
+                {{ $hasilEvaluasi['perlu_tindakan_lanjut'] ? 'Perlu Tindak Lanjut' : 'Dalam Batas Aman' }}
+            </span>
+        </div>
+
+        <p class="text-sm text-slate-700 mt-2 mb-1">{{ $hasilEvaluasi['catatan'] }}</p>
+        <p class="text-xs text-slate-500">Rekomendasi: {{ $hasilEvaluasi['rekomendasi_tindakan'] }}</p>
+
+        @if (!empty($hasilEvaluasi['parameter_kosong']))
+            <div class="mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
+                Parameter belum terisi / tidak valid: {{ implode(', ', $hasilEvaluasi['parameter_kosong']) }}.
+            </div>
+        @elseif (!empty($hasilEvaluasi['parameter_bermasalah']))
+            <div class="mt-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700">
+                Parameter di luar rentang layak: {{ implode(', ', $hasilEvaluasi['parameter_bermasalah']) }}.
+            </div>
+        @endif
+
+        @if (!empty($detailParameter))
+            <div class="overflow-x-auto mt-4">
+                <table class="w-full text-xs text-left border-collapse">
+                    <thead class="text-slate-500 border-b border-slate-200">
+                        <tr>
+                            <th class="py-2 pr-3">Parameter</th>
+                            <th class="py-2 px-3">Nilai</th>
+                            <th class="py-2 px-3">Batas Layak</th>
+                            <th class="py-2 px-3">Batas Waspada</th>
+                            <th class="py-2 pl-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($detailParameter as $item)
+    @php
+        $unitSuffix = !empty($item['unit']) ? ' ' . $item['unit'] : '';
+        $itemBadge = match($item['status']) {
+            'Layak' => 'bg-emerald-100 text-emerald-800',
+            'Waspada' => 'bg-amber-100 text-amber-800',
+            default => 'bg-rose-100 text-rose-800',
+        };
+    @endphp
+    <tr>
+        <td class="py-2 pr-3 font-medium text-slate-800">{{ $item['label'] }}</td>
+        <td class="py-2 px-3">
+            {{ $item['nilai'] !== null ? $item['nilai'] . $unitSuffix : '-' }}
+        </td>
+        <td class="py-2 px-3">
+            {{ $item['batas_layak']['min'] }} - {{ $item['batas_layak']['max'] }}{{ $unitSuffix }}
+        </td>
+        <td class="py-2 px-3">
+            {{ $item['batas_waspada']['min'] }} - {{ $item['batas_waspada']['max'] }}{{ $unitSuffix }}
+        </td>
+        <td class="py-2 pl-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $itemBadge }}">
+                {{ $item['status'] }}
+            </span>
+        </td>
+    </tr>
+@endforeach
+                       
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+@endif
+
 <!-- Filter Rentang Tanggal (PBI-05 UC-08) -->
 <form method="GET" action="{{ route('monitoring.show', $titik->titik_air_id) }}"
       class="bg-white rounded-xl border border-slate-200 p-4 mb-6 flex flex-wrap items-end gap-4 shadow-sm">
@@ -186,10 +258,10 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1"></script>
 <script>
-const labels = {{ \Illuminate\Support\Js::from($chartLabels) }};
-const seriesData = {{ \Illuminate\Support\Js::from($chartSeries) }};
-const standardsMeta = {{ \Illuminate\Support\Js::from($standards) }};
-const summaryData = {{ \Illuminate\Support\Js::from($ringkasan) }};
+const labels = @json($chartLabels);
+const seriesData = @json($chartSeries);
+const standardsMeta = @json($standards);
+const summaryData = @json($ringkasan);
 
     const ctx = document.getElementById('trendChart').getContext('2d');
 
