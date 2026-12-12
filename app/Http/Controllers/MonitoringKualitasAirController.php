@@ -87,6 +87,12 @@ $pengukuran = null;
                 }
             }
 
+            // Kondisi evaluasi PBI-04 saat status kelayakan 'Tidak Layak'
+            if ($statusKelayakan === 'Tidak Layak') {
+                $titikAirId = (int) $validated['titik_air_id'];
+                $catatanEvaluasi = (string) ($evaluasiById['catatan'] ?? '');
+            }
+
             // Pastikan status_terkini & pengukuran_terakhir titik sinkron
             $titik = TitikSumberAir::where('titik_air_id', $validated['titik_air_id'])->first();
             if ($titik) {
