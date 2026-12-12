@@ -57,9 +57,10 @@ public function store(Request $request)
         $hasilEvaluasi = $this->evaluasiService->evaluasi($validated);
         $statusKelayakan = $hasilEvaluasi['status'];
 
-        $pengukuran = null;
+$pengukuran = null;
+        $evaluasiById = null;
 
-        DB::transaction(function () use ($validated, $statusKelayakan, &$pengukuran) {
+        DB::transaction(function () use ($validated, &$statusKelayakan, &$pengukuran, &$evaluasiById) {
             $pengukuran = PengukuranKualitasAir::create([
                 'titik_air_id'       => $validated['titik_air_id'],
                 'petugas_id'         => Auth::id() ?? 1,
@@ -73,13 +74,17 @@ public function store(Request $request)
                 'status_kelayakan'   => $statusKelayakan,
             ]);
 
-            // Sinkronisasi evaluasi berbasis measurement_id + status_terkini titik
-            $evaluasiById = $this->evaluasiService->evaluasiDanSinkronkanTitik((int) $pengukuran->id);
-            $statusFinal = $evaluasiById['status'] ?? $statusKelayakan;
+            $measurementId = (int) ($pengukuran?->id ?? 0);
 
-            if ($statusFinal !== $statusKelayakan) {
-                $pengukuran->update(['status_kelayakan' => $statusFinal]);
-                $statusKelayakan = $statusFinal;
+            if ($measurementId > 0) {
+                // Sinkronisasi evaluasi berbasis measurement_id + status_terkini titik
+                $evaluasiById = $this->evaluasiService->evaluasiDanSinkronkanTitik($measurementId);
+                $statusFinal = $evaluasiById['status'] ?? $statusKelayakan;
+
+                if ($statusFinal !== $statusKelayakan) {
+                    $pengukuran->update(['status_kelayakan' => $statusFinal]);
+                    $statusKelayakan = $statusFinal;
+                }
             }
 
             // Pastikan status_terkini & pengukuran_terakhir titik sinkron
@@ -101,13 +106,12 @@ public function store(Request $request)
                 // Panggil fungsi createNotification milik PBI-11 di sini, contoh:
                 // app(NotificationService::class)->createNotification([
                 //     'titik_air_id'  => $pengukuran->titik_air_id,
-                //     'pengukuran_id' => $pengukuran->id,
+                //     'pengukuran_id' => $measurementId,
                 //     'status'        => $statusKelayakan,
                 //     'catatan'       => $evaluasiById['catatan'] ?? '',
                 // ]);
             }
         });
-
         return redirect()
             ->route('monitoring.show', $validated['titik_air_id'])
             ->with('success', "Hasil pengukuran berhasil disimpan. Status kelayakan: {$statusKelayakan}.");
