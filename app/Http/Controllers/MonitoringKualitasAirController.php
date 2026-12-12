@@ -2,15 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\BakuMutuParameter;
 use App\Models\PengukuranKualitasAir;
 use App\Models\TitikSumberAir;
+use App\Services\EvaluasiKelayakanAirService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class MonitoringKualitasAirController extends Controller
 {
+    public function __construct(private readonly EvaluasiKelayakanAirService $evaluasiService)
+    {
+    }
+
     /**
      * Halaman daftar titik sumber air untuk memilih monitoring / input pengukuran
      */
@@ -31,7 +35,7 @@ class MonitoringKualitasAirController extends Controller
     }
 
     /**
-     * PBI-03: Simpan Hasil Pengukuran + Stub Evaluasi Kelayakan PBI-04
+     * PBI-03: Simpan Hasil Pengukuran + Evaluasi Kelayakan PBI-04
      */
     public function store(Request $request)
     {
@@ -49,8 +53,9 @@ class MonitoringKualitasAirController extends Controller
             'ph.max' => 'Nilai pH harus berada di antara 0 sampai 14.',
         ]);
 
-        // Hitung status kelayakan menggunakan fungsi evaluasi (PBI-04)
-        $statusKelayakan = $this->evaluateMeasurementStub($validated);
+        // Hitung status kelayakan menggunakan EvaluasiKelayakanAirService (PBI-04)
+        $hasilEvaluasi = $this->evaluasiService->evaluasi($validated);
+        $statusKelayakan = $hasilEvaluasi['status'];
 
         DB::transaction(function () use ($validated, $statusKelayakan) {
             PengukuranKualitasAir::create([
@@ -111,8 +116,11 @@ class MonitoringKualitasAirController extends Controller
             ->first();
 
         // Standar baku mutu untuk garis batas & status per parameter
-        $standards = $this->getActiveStandards();
-        $paramStatuses = $latest ? $this->evaluatePerParameter($latest, $standards) : [];
+        $standards = $this->evaluasiService->getStandarAktif();
+        $paramStatuses = $latest ? $this->evaluasiService->evaluasiPerParameter($latest, $standards) : [];
+        $hasilEvaluasi = $latest ? $this->evaluasiService->evaluasiModel($latest, $standards) : null;
+        $rekapEvaluasi = $hasilEvaluasi ? $this->evaluasiService->ringkasPerParameter($hasilEvaluasi['per_parameter'] ?? []) : null;
+        $detailParameter = $latest ? $this->evaluasiService->detailParameter($latest, $standards) : [];
 
         // Ringkasan Min, Max, Rata-rata (PBI-05)
         $ringkasan = [];
@@ -138,6 +146,8 @@ class MonitoringKualitasAirController extends Controller
             'riwayatDesc',
             'standards',
             'paramStatuses',
+            'hasilEvaluasi',
+            'detailParameter',
             'ringkasan',
             'selectedParam',
             'from',
@@ -179,62 +189,5 @@ class MonitoringKualitasAirController extends Controller
             'data'      => $records,
             'ringkasan' => $ringkasan,
         ]);
-    }
-
-    /**
-     * Stub sementara untuk PBI-04 (evaluateMeasurement) sesuai rencana Sprint 1 di Proposal
-     */
-    private function evaluateMeasurementStub(array $data): string
-    {
-        $standards = $this->getActiveStandards();
-        $statuses = $this->evaluatePerParameter((object) $data, $standards);
-
-        if (in_array('Tidak Layak', $statuses, true)) {
-            return 'Tidak Layak';
-        }
-        if (in_array('Waspada', $statuses, true)) {
-            return 'Waspada';
-        }
-        return 'Layak';
-    }
-
-    private function evaluatePerParameter(object $data, array $standards): array
-    {
-        $result = [];
-        foreach ($standards as $kode => $std) {
-            $val = (float) ($data->{$kode} ?? 0);
-            if ($val >= $std['min'] && $val <= $std['max']) {
-                $result[$kode] = 'Layak';
-            } elseif ($val >= $std['waspada_min'] && $val <= $std['waspada_max']) {
-                $result[$kode] = 'Waspada';
-            } else {
-                $result[$kode] = 'Tidak Layak';
-            }
-        }
-        return $result;
-    }
-
-    private function getActiveStandards(): array
-    {
-        // Default mengacu baku mutu air minum (Permenkes No. 2 Tahun 2023 / Mockup Gambar 7)
-        $defaults = [
-            'ph'        => ['label' => 'pH',        'unit' => '',     'min' => 6.5, 'max' => 8.5, 'waspada_min' => 6.0, 'waspada_max' => 9.0],
-            'kekeruhan' => ['label' => 'Kekeruhan', 'unit' => 'NTU',  'min' => 0.0, 'max' => 3.0, 'waspada_min' => 0.0, 'waspada_max' => 5.0],
-            'tds'       => ['label' => 'TDS',       'unit' => 'mg/L', 'min' => 0.0, 'max' => 300, 'waspada_min' => 0.0, 'waspada_max' => 500],
-            'suhu'      => ['label' => 'Suhu',      'unit' => '°C',   'min' => 20,  'max' => 30,  'waspada_min' => 18,  'waspada_max' => 33],
-            'sisa_klor' => ['label' => 'Sisa klor', 'unit' => 'mg/L', 'min' => 0.2, 'max' => 0.5, 'waspada_min' => 0.1, 'waspada_max' => 1.0],
-        ];
-
-        $dbStandards = BakuMutuParameter::orderByDesc('tanggal_berlaku')->get()->unique('kode_parameter');
-        foreach ($dbStandards as $row) {
-            if (isset($defaults[$row->kode_parameter])) {
-                $defaults[$row->kode_parameter]['min'] = (float) ($row->nilai_minimum ?? $defaults[$row->kode_parameter]['min']);
-                $defaults[$row->kode_parameter]['max'] = (float) ($row->nilai_maksimum ?? $defaults[$row->kode_parameter]['max']);
-                $defaults[$row->kode_parameter]['waspada_min'] = (float) ($row->batas_waspada_min ?? $defaults[$row->kode_parameter]['waspada_min']);
-                $defaults[$row->kode_parameter]['waspada_max'] = (float) ($row->batas_waspada_maks ?? $defaults[$row->kode_parameter]['waspada_max']);
-            }
-        }
-
-        return $defaults;
     }
 }
