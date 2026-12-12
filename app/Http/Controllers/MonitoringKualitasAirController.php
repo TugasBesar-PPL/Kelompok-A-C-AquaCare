@@ -37,7 +37,7 @@ class MonitoringKualitasAirController extends Controller
     /**
      * PBI-03: Simpan Hasil Pengukuran + Evaluasi Kelayakan PBI-04
      */
-    public function store(Request $request)
+public function store(Request $request)
     {
         $validated = $request->validate([
             'titik_air_id'       => 'required|exists:titik_sumber_air,titik_air_id',
@@ -53,12 +53,15 @@ class MonitoringKualitasAirController extends Controller
             'ph.max' => 'Nilai pH harus berada di antara 0 sampai 14.',
         ]);
 
-        // Hitung status kelayakan menggunakan EvaluasiKelayakanAirService (PBI-04)
+        // Hitung awal untuk status_kelayakan pada record pengukuran
         $hasilEvaluasi = $this->evaluasiService->evaluasi($validated);
         $statusKelayakan = $hasilEvaluasi['status'];
 
-        DB::transaction(function () use ($validated, $statusKelayakan) {
-            PengukuranKualitasAir::create([
+$pengukuran = null;
+        $evaluasiById = null;
+
+        DB::transaction(function () use ($validated, &$statusKelayakan, &$pengukuran, &$evaluasiById) {
+            $pengukuran = PengukuranKualitasAir::create([
                 'titik_air_id'       => $validated['titik_air_id'],
                 'petugas_id'         => Auth::id() ?? 1,
                 'jadwal_id'          => $validated['jadwal_id'] ?? null,
@@ -71,18 +74,68 @@ class MonitoringKualitasAirController extends Controller
                 'status_kelayakan'   => $statusKelayakan,
             ]);
 
-            TitikSumberAir::where('titik_air_id', $validated['titik_air_id'])
-                ->update([
-                    'status_terkini'      => $statusKelayakan,
-                    'pengukuran_terakhir' => $validated['tanggal_pengukuran'],
-                ]);
-        });
+            $measurementId = (int) ($pengukuran?->id ?? 0);
 
+            if ($measurementId > 0) {
+                // Sinkronisasi evaluasi berbasis measurement_id + status_terkini titik
+                $evaluasiById = $this->evaluasiService->evaluasiDanSinkronkanTitik($measurementId);
+                $statusFinal = $evaluasiById['status'] ?? $statusKelayakan;
+
+                if ($statusFinal !== $statusKelayakan) {
+                    $pengukuran->update(['status_kelayakan' => $statusFinal]);
+                    $statusKelayakan = $statusFinal;
+                }
+            }
+
+            // Kondisi evaluasi PBI-04 saat status kelayakan 'Tidak Layak'
+            if ($statusKelayakan === 'Tidak Layak') {
+                $titikAirId = (int) $validated['titik_air_id'];
+                $catatanEvaluasi = (string) ($evaluasiById['catatan'] ?? '');
+            }
+
+            // Penanganan tindak lanjut internal PBI-04 saat status kelayakan 'Tidak Layak'
+            if ($statusKelayakan === 'Tidak Layak') {
+                $titikAirId = (int) $validated['titik_air_id'];
+                $catatanEvaluasi = (string) ($evaluasiById['catatan'] ?? '');
+                $rekomendasiTindakan = (string) (
+                    $evaluasiById['rekomendasi_tindakan']
+                    ?? $this->evaluasiService->rekomendasiTindakan($statusKelayakan)
+                );
+                $perluTindakanLanjut = (bool) (
+                    $evaluasiById['perlu_tindakan_lanjut']
+                    ?? $this->evaluasiService->perluTindakanLanjut($statusKelayakan)
+                );
+            }
+
+            // Pastikan status_terkini & pengukuran_terakhir titik sinkron
+            $titik = TitikSumberAir::where('titik_air_id', $validated['titik_air_id'])->first();
+            if ($titik) {
+                $isLebihBaru = empty($titik->pengukuran_terakhir)
+                    || strtotime((string) $validated['tanggal_pengukuran']) >= strtotime((string) $titik->pengukuran_terakhir);
+
+                if ($isLebihBaru) {
+                    $titik->update([
+                        'status_terkini'      => $statusKelayakan,
+                        'pengukuran_terakhir' => $validated['tanggal_pengukuran'],
+                    ]);
+                }
+            }
+
+            // Pemicu notifikasi PBI-11 hanya saat status 'Tidak Layak'
+            if ($statusKelayakan === 'Tidak Layak') {
+                // Panggil fungsi createNotification milik PBI-11 di sini, contoh:
+                // app(NotificationService::class)->createNotification([
+                //     'titik_air_id'  => $pengukuran->titik_air_id,
+                //     'pengukuran_id' => $measurementId,
+                //     'status'        => $statusKelayakan,
+                //     'catatan'       => $evaluasiById['catatan'] ?? '',
+                // ]);
+            }
+        });
         return redirect()
             ->route('monitoring.show', $validated['titik_air_id'])
             ->with('success', "Hasil pengukuran berhasil disimpan. Status kelayakan: {$statusKelayakan}.");
     }
-
     /**
      * PBI-05: Halaman Detail Monitoring, Grafik Tren & Riwayat Pengukuran (UC-08 / Gambar 7)
      */
@@ -147,6 +200,7 @@ class MonitoringKualitasAirController extends Controller
             'standards',
             'paramStatuses',
             'hasilEvaluasi',
+            'rekapEvaluasi',
             'detailParameter',
             'ringkasan',
             'selectedParam',

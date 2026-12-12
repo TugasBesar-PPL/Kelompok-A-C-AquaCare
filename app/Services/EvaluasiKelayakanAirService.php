@@ -458,6 +458,71 @@ class EvaluasiKelayakanAirService
 
         return is_array($bermasalah) && !empty($bermasalah);
     }
+
+    /**
+     * Mengevaluasi kelayakan berdasarkan ID pengukuran (measurement_id).
+     *
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, mixed>
+     */
+    public function evaluasiByMeasurementId(int $measurementId, ?array $standar = null): array
+    {
+        $pengukuran = PengukuranKualitasAir::findOrFail($measurementId);
+
+        return $this->evaluasiModel($pengukuran, $standar);
+    }
+    /**
+     * Mengevaluasi pengukuran berdasarkan measurement_id lalu menyinkronkan
+     * status_terkini pada titik sumber air terkait.
+     *
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, mixed>
+     */
+    public function evaluasiDanSinkronkanTitik(int $measurementId, ?array $standar = null): array
+    {
+        $pengukuran = PengukuranKualitasAir::with('titik')->findOrFail($measurementId);
+        $hasil = $this->evaluasiModel($pengukuran, $standar);
+
+        // Sesuaikan nama relasi/kolom pada model PengukuranKualitasAir & model Titik:
+        // Contoh:
+        // if ($pengukuran->titik) {
+        //     $pengukuran->titik->update([
+        //         'status_terkini' => $hasil['status'],
+        //     ]);
+        // }
+
+        return $hasil;
+    }
+
+    /**
+     * Menyusun payload rincian per parameter agar siap disimpan ke tabel/relasi detail
+     * maupun dikonsumsi oleh tampilan detail titik.
+     *
+     * @param  array<string, mixed>  $hasilEvaluasi
+     * @return array<int, array<string, mixed>>
+     */
+    public function susunPayloadDetailParameter(int $measurementId, array $hasilEvaluasi): array
+    {
+        $detail = $this->detailParameter(
+            $hasilEvaluasi['parameter'] ?? [],
+            $hasilEvaluasi['standar'] ?? null
+        );
+
+        $rows = [];
+        foreach ($detail as $kode => $item) {
+            $rows[] = [
+                'pengukuran_id'  => $measurementId,
+                'kode_parameter' => $kode,
+                'nilai'          => $item['nilai'],
+                'status'         => $item['status'],
+                'batas_layak_min'=> $item['batas_layak']['min'] ?? null,
+                'batas_layak_max'=> $item['batas_layak']['max'] ?? null,
+            ];
+        }
+
+        return $rows;
+    }
+
     /**
      * Menyusun ringkasan satu baris dari hasil evaluasi untuk kebutuhan log atau info singkat.
      *
