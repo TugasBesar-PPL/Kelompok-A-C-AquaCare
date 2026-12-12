@@ -93,6 +93,20 @@ $pengukuran = null;
                 $catatanEvaluasi = (string) ($evaluasiById['catatan'] ?? '');
             }
 
+            // Penanganan tindak lanjut internal PBI-04 saat status kelayakan 'Tidak Layak'
+            if ($statusKelayakan === 'Tidak Layak') {
+                $titikAirId = (int) $validated['titik_air_id'];
+                $catatanEvaluasi = (string) ($evaluasiById['catatan'] ?? '');
+                $rekomendasiTindakan = (string) (
+                    $evaluasiById['rekomendasi_tindakan']
+                    ?? $this->evaluasiService->rekomendasiTindakan($statusKelayakan)
+                );
+                $perluTindakanLanjut = (bool) (
+                    $evaluasiById['perlu_tindakan_lanjut']
+                    ?? $this->evaluasiService->perluTindakanLanjut($statusKelayakan)
+                );
+            }
+
             // Pastikan status_terkini & pengukuran_terakhir titik sinkron
             $titik = TitikSumberAir::where('titik_air_id', $validated['titik_air_id'])->first();
             if ($titik) {
