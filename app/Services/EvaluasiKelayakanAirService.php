@@ -458,6 +458,20 @@ class EvaluasiKelayakanAirService
 
         return is_array($bermasalah) && !empty($bermasalah);
     }
+
+    /**
+     * Mengevaluasi kelayakan berdasarkan ID pengukuran (measurement_id).
+     *
+     * @param  array<string, array<string, mixed>>|null  $standar
+     * @return array<string, mixed>
+     */
+    public function evaluasiByMeasurementId(int $measurementId, ?array $standar = null): array
+    {
+        $pengukuran = PengukuranKualitasAir::findOrFail($measurementId);
+
+        return $this->evaluasiModel($pengukuran, $standar);
+    }
+    
     /**
      * Menyusun ringkasan satu baris dari hasil evaluasi untuk kebutuhan log atau info singkat.
      *
