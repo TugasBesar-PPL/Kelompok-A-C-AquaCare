@@ -9,6 +9,7 @@ use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\WaterQualityExportController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -202,3 +203,15 @@ Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 's
 
 Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])
     ->name('water-points.history');
+
+// ── 8. Ekspor Laporan Kualitas Air (PBI-13) ──────────────────────────────
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('exports/water-quality')
+    ->name('exports.water-quality.')
+    ->group(function () {
+        Route::get('/preview', [WaterQualityExportController::class, 'preview'])
+            ->name('preview');
+
+        Route::get('/', [WaterQualityExportController::class, 'export'])
+            ->name('export');
+    });

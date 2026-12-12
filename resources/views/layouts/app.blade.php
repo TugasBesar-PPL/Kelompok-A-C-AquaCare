@@ -130,6 +130,12 @@
                             <span>Pengukuran Air</span>
                         </a>
 
+                        <a href="{{ route('exports.water-quality.preview') }}"
+                           class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg transition-colors {{ request()->routeIs('exports.water-quality.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                            <i class="fa-solid fa-file-export w-5 text-center text-base"></i>
+                            <span>Ekspor Laporan</span>
+                        </a>
+
                         <div class="pt-3 pb-1">
                             <div class="px-3.5 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
                                 Pelaporan & Jadwal
