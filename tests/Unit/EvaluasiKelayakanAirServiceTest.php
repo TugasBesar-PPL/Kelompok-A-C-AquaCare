@@ -71,4 +71,74 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
         $this->assertIsArray($hasil);
         $this->assertArrayHasKey('status', $hasil);
     }
+    /**
+     * @dataProvider providerSkenarioBatasParameter
+     */
+    public function test_evaluasi_skenario_batas_parameter_kelayakan(
+        array $input,
+        string $expectedStatus,
+        bool $expectedPerluTindakan
+    ): void {
+        $hasil = $this->service->evaluasi($input);
+
+        $this->assertSame($expectedStatus, $hasil['status'] ?? null);
+        $this->assertSame(
+            $expectedPerluTindakan,
+            (bool) $this->service->perluTindakanLanjut($expectedStatus)
+        );
+
+        if ($expectedPerluTindakan) {
+            $this->assertNotEmpty($this->service->rekomendasiTindakan($expectedStatus));
+        }
+    }
+
+    public static function providerSkenarioBatasParameter(): array
+    {
+        return [
+            'ph sangat asam tidak layak' => [
+                [
+                    'ph'        => 2.5,
+                    'kekeruhan' => 1.5,
+                    'tds'       => 200,
+                    'suhu'      => 26.0,
+                    'sisa_klor' => 0.3,
+                ],
+                'Tidak Layak',
+                true,
+            ],
+            'ph sangat basa tidak layak' => [
+                [
+                    'ph'        => 13.0,
+                    'kekeruhan' => 1.5,
+                    'tds'       => 200,
+                    'suhu'      => 26.0,
+                    'sisa_klor' => 0.3,
+                ],
+                'Tidak Layak',
+                true,
+            ],
+            'kekeruhan tinggi tidak layak' => [
+                [
+                    'ph'        => 7.0,
+                    'kekeruhan' => 150.0,
+                    'tds'       => 220,
+                    'suhu'      => 27.0,
+                    'sisa_klor' => 0.4,
+                ],
+                'Tidak Layak',
+                true,
+            ],
+            'parameter ideal layak' => [
+                [
+                    'ph'        => 7.1,
+                    'kekeruhan' => 1.2,
+                    'tds'       => 180,
+                    'suhu'      => 25.5,
+                    'sisa_klor' => 0.35,
+                ],
+                'Layak',
+                false,
+            ],
+        ];
+    }
 }
