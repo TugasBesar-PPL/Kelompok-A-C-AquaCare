@@ -307,4 +307,33 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
         $this->assertTrue((bool) $this->service->perluTindakanLanjut('Tidak Layak'));
         $this->assertNotEmpty($this->service->rekomendasiTindakan('Tidak Layak'));
     }
+    public function test_evaluasi_nilai_negatif_diproses_dengan_aman(): void
+    {
+        $hasil = $this->service->evaluasi([
+            'ph'        => -1.0,
+            'kekeruhan' => -2.5,
+            'tds'       => -50,
+            'suhu'      => -5.0,
+            'sisa_klor' => -0.2,
+        ]);
+
+        $this->assertIsArray($hasil);
+        $this->assertArrayHasKey('status', $hasil);
+        $this->assertContains($hasil['status'], ['Layak', 'Waspada', 'Tidak Layak']);
+    }
+
+    public function test_evaluasi_presisi_desimal_panjang_tetap_konsisten(): void
+    {
+        $hasil = $this->service->evaluasi([
+            'ph'        => 7.123456,
+            'kekeruhan' => 1.987654,
+            'tds'       => 215.75,
+            'suhu'      => 26.345678,
+            'sisa_klor' => 0.345678,
+        ]);
+
+        $this->assertIsArray($hasil);
+        $this->assertArrayHasKey('status', $hasil);
+        $this->assertContains($hasil['status'], ['Layak', 'Waspada', 'Tidak Layak']);
+    }
 }
