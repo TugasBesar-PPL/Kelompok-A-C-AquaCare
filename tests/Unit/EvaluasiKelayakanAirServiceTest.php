@@ -247,4 +247,28 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
             $this->assertIsString($rekomendasi);
         }
     }
+
+    public function test_evaluasi_array_kosong_tidak_menimbulkan_error(): void
+    {
+        $hasil = $this->service->evaluasi([]);
+
+        $this->assertIsArray($hasil);
+        $this->assertArrayHasKey('status', $hasil);
+        $this->assertContains($hasil['status'], ['Layak', 'Waspada', 'Tidak Layak']);
+    }
+
+    public function test_evaluasi_satu_parameter_tds_sangat_tinggi_di_tengah_nilai_normal(): void
+    {
+        $hasil = $this->service->evaluasi([
+            'ph'        => 7.1,
+            'kekeruhan' => 1.5,
+            'tds'       => 9500,
+            'suhu'      => 26.0,
+            'sisa_klor' => 0.3,
+        ]);
+
+        $this->assertSame('Tidak Layak', $hasil['status'] ?? null);
+        $this->assertTrue((bool) $this->service->perluTindakanLanjut('Tidak Layak'));
+        $this->assertNotEmpty($this->service->rekomendasiTindakan('Tidak Layak'));
+    }
 }
