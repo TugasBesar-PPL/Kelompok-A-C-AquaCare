@@ -3,10 +3,14 @@
 namespace Tests\Unit;
 
 use App\Services\EvaluasiKelayakanAirService;
-use PHPUnit\Framework\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
 
 class EvaluasiKelayakanAirServiceTest extends TestCase
 {
+    use RefreshDatabase;
+
     private EvaluasiKelayakanAirService $service;
 
     protected function setUp(): void
@@ -71,9 +75,8 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
         $this->assertIsArray($hasil);
         $this->assertArrayHasKey('status', $hasil);
     }
-    /**
-     * @dataProvider providerSkenarioBatasParameter
-     */
+
+    #[DataProvider('providerSkenarioBatasParameter')]
     public function test_evaluasi_skenario_batas_parameter_kelayakan(
         array $input,
         string $expectedStatus,
@@ -141,6 +144,7 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
             ],
         ];
     }
+
     public function test_evaluasi_menghasilkan_status_valid_dan_rekomendasi_sesuai(): void
     {
         $statusValid = ['Layak', 'Waspada', 'Tidak Layak'];
@@ -175,6 +179,7 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
         $this->assertSame('Tidak Layak', $hasil['status'] ?? null);
         $this->assertTrue((bool) $this->service->perluTindakanLanjut('Tidak Layak'));
     }
+
     public function test_evaluasi_nilai_desimal_presisi_pada_kondisi_normal(): void
     {
         $hasil = $this->service->evaluasi([
@@ -199,6 +204,7 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
         $this->assertIsArray($hasil);
         $this->assertContains($hasil['status'] ?? null, ['Layak', 'Waspada', 'Tidak Layak']);
     }
+
     public function test_evaluasi_sisa_klor_ekstrem_ditandai_tidak_layak(): void
     {
         $hasil = $this->service->evaluasi([
@@ -222,6 +228,7 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
         $this->assertTrue($tidakLayak);
         $this->assertFalse($layak);
     }
+
     public function test_evaluasi_nilai_rendah_atau_nol_pada_parameter_numerik(): void
     {
         $hasil = $this->service->evaluasi([
@@ -265,6 +272,35 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
             'tds'       => 9500,
             'suhu'      => 26.0,
             'sisa_klor' => 0.3,
+        ]);
+
+        $this->assertSame('Tidak Layak', $hasil['status'] ?? null);
+        $this->assertTrue((bool) $this->service->perluTindakanLanjut('Tidak Layak'));
+        $this->assertNotEmpty($this->service->rekomendasiTindakan('Tidak Layak'));
+    }
+    public function test_evaluasi_input_string_numerik_diproses_dengan_aman(): void
+    {
+        $hasil = $this->service->evaluasi([
+            'ph'        => '7.2',
+            'kekeruhan' => '2.0',
+            'tds'       => '250',
+            'suhu'      => '27.0',
+            'sisa_klor' => '0.4',
+        ]);
+
+        $this->assertIsArray($hasil);
+        $this->assertArrayHasKey('status', $hasil);
+        $this->assertContains($hasil['status'], ['Layak', 'Waspada', 'Tidak Layak']);
+    }
+
+    public function test_evaluasi_beberapa_parameter_sangat_tinggi_ditandai_tidak_layak(): void
+    {
+        $hasil = $this->service->evaluasi([
+            'ph'        => 14.0,
+            'kekeruhan' => 500.0,
+            'tds'       => 10000,
+            'suhu'      => 60.0,
+            'sisa_klor' => 20.0,
         ]);
 
         $this->assertSame('Tidak Layak', $hasil['status'] ?? null);
