@@ -40,7 +40,7 @@
         <a href="{{ route('announcements.warga', ['kategori' => 'pengumuman']) }}"
            class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition
                   {{ $kategori == 'pengumuman' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
-            <i class="fa-solid fa-megaphone fa-xs"></i> Pengumuman Operasional
+            <i class="fa-solid fa-bullhorn fa-xs"></i> Pengumuman Operasional
         </a>
     </div>
 
@@ -57,7 +57,7 @@
                             @if($item->kategori == 'edukasi')
                                 <i class="fa-solid fa-book-open"></i>
                             @else
-                                <i class="fa-solid fa-megaphone"></i>
+                                <i class="fa-solid fa-bullhorn"></i>
                             @endif
                         </div>
                     @endif
@@ -69,7 +69,7 @@
                             </span>
                         @else
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-600 text-white shadow-sm">
-                                <i class="fa-solid fa-megaphone fa-xs"></i> Pengumuman
+                                <i class="fa-solid fa-bullhorn fa-xs"></i> Pengumuman
                             </span>
                         @endif
                     </div>
@@ -156,7 +156,7 @@
             badge.innerHTML = '<i class="fa-solid fa-book-open fa-xs mr-1"></i> Edukasi Air Bersih';
             badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-100 text-cyan-800';
         } else {
-            badge.innerHTML = '<i class="fa-solid fa-megaphone fa-xs mr-1"></i> Pengumuman';
+            badge.innerHTML = '<i class="fa-solid fa-bullhorn fa-xs mr-1"></i> Pengumuman';
             badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800';
         }
 
