@@ -336,4 +336,27 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
         $this->assertArrayHasKey('status', $hasil);
         $this->assertContains($hasil['status'], ['Layak', 'Waspada', 'Tidak Layak']);
     }
+    public function test_evaluasi_menghasilkan_status_yang_konsisten_pada_pemanggilan_berulang(): void
+    {
+        $payload = [
+            'ph'        => 7.1,
+            'kekeruhan' => 1.8,
+            'tds'       => 220,
+            'suhu'      => 26.5,
+            'sisa_klor' => 0.35,
+        ];
+
+        $hasilPertama = $this->service->evaluasi($payload);
+        $hasilKedua = $this->service->evaluasi($payload);
+
+        $this->assertSame($hasilPertama['status'] ?? null, $hasilKedua['status'] ?? null);
+        $this->assertContains($hasilPertama['status'] ?? null, ['Layak', 'Waspada', 'Tidak Layak']);
+    }
+
+    public function test_evaluasi_status_tidak_valid_mengembalikan_string_rekomendasi_aman(): void
+    {
+        $rekomendasi = $this->service->rekomendasiTindakan('Status Tidak Dikenal');
+
+        $this->assertIsString($rekomendasi);
+    }
 }
