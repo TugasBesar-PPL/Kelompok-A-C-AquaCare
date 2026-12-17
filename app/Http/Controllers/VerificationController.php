@@ -22,7 +22,7 @@ class VerificationController extends Controller
         $status = $filters['status'];
         $query = $this->buildFilteredQuery($filters);
 
-        $reports = $query->orderBy('tanggal_laporan', 'desc')->get();
+        $reports = $query->orderBy('tanggal_laporan', 'desc')->paginate(15)->withQueryString();
 
         // Data petugas aktif untuk dropdown penugasan (UC-11)
         $petugasAktif = User::where('role', 'petugas')
