@@ -232,6 +232,97 @@ class VerificationController extends Controller
     }
 
     /**
+     * Ekstrak dan validasi parameter filter laporan secara aman.
+     */
+    private function extractFilters(Request $request, string $defaultStatus): array
+    {
+        $allowedStatuses = ['all', 'Menunggu', 'Ditugaskan', 'Diproses', 'Selesai', 'Ditolak'];
+        $status = (string) $request->query('status', $defaultStatus);
+        if (! in_array($status, $allowedStatuses, true)) {
+            $status = $defaultStatus;
+        }
+
+        $allowedPriorities = ['all', 'Tinggi', 'Sedang', 'Rendah'];
+        $rawPriority = (string) $request->query('prioritas', 'all');
+        $normalizedPriority = $rawPriority === 'all' ? 'all' : ucfirst(strtolower($rawPriority));
+        if (! in_array($normalizedPriority, $allowedPriorities, true)) {
+            $normalizedPriority = 'all';
+        }
+
+        return [
+            'status' => $status,
+            'kategori' => (string) $request->query('kategori', 'all'),
+            'prioritas' => $normalizedPriority,
+            'from' => $request->query('from'),
+            'to' => $request->query('to'),
+            'q' => trim((string) $request->query('q', '')),
+        ];
+    }
+
+    /**
+     * Bangun query laporan terfilter dengan eager loading untuk mencegah N+1.
+     */
+    private function buildFilteredQuery(array $filters)
+    {
+        $query = LaporanMasalahAir::with(['pelapor', 'titikAir', 'petugas', 'adminVerifikator']);
+
+        if ($filters['status'] !== 'all') {
+            $query->where('status_laporan', $filters['status']);
+        }
+
+        if ($filters['kategori'] !== '' && $filters['kategori'] !== 'all') {
+            $query->where('kategori_masalah', $filters['kategori']);
+        }
+
+        if ($filters['prioritas'] !== 'all') {
+            $query->where('prioritas', $filters['prioritas']);
+        }
+
+        if (! empty($filters['from'])) {
+            $query->whereDate('tanggal_laporan', '>=', $filters['from']);
+        }
+
+        if (! empty($filters['to'])) {
+            $query->whereDate('tanggal_laporan', '<=', $filters['to']);
+        }
+
+        if ($filters['q'] !== '') {
+            $search = $filters['q'];
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_laporan', 'like', "%{$search}%")
+                  ->orWhere('kategori_masalah', 'like', "%{$search}%")
+                  ->orWhere('wilayah', 'like', "%{$search}%")
+                  ->orWhere('lokasi', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%")
+                  ->orWhereHas('pelapor', function ($sub) use ($search) {
+                      $sub->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Hitung ringkasan jumlah laporan per status dalam satu query agregasi.
+     */
+    private function getStatusCounts(): array
+    {
+        $grouped = LaporanMasalahAir::selectRaw('status_laporan, COUNT(*) as total')
+            ->groupBy('status_laporan')
+            ->pluck('total', 'status_laporan');
+
+        return [
+            'Menunggu' => (int) ($grouped['Menunggu'] ?? 0),
+            'Ditugaskan' => (int) ($grouped['Ditugaskan'] ?? 0),
+            'Diproses' => (int) ($grouped['Diproses'] ?? 0),
+            'Selesai' => (int) ($grouped['Selesai'] ?? 0),
+            'Ditolak' => (int) ($grouped['Ditolak'] ?? 0),
+            'all' => (int) $grouped->sum(),
+        ];
+    }
+
+    /**
      * PBI-16: Menentukan prioritas laporan (PATCH /reports/:id/priority)
      */
     public function updatePriority(Request $request, $id)
