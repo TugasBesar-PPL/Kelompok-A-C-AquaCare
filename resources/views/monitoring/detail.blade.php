@@ -68,6 +68,126 @@
     @endforeach
 </div>
 
+@if (!empty($hasilEvaluasi))
+@php
+        $evalStatus = $hasilEvaluasi['status'] ?? 'Tidak Layak';
+        $evalBorderClass = match($evalStatus) {
+            'Layak' => 'border-emerald-300',
+            'Waspada' => 'border-amber-300',
+            default => 'border-rose-300',
+        };
+    @endphp
+    <div class="bg-white rounded-xl border border-slate-200 p-4 mb-6 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-slate-900">
+                Status Evaluasi Kelayakan: {{ $hasilEvaluasi['status'] }}
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full {{ $hasilEvaluasi['perlu_tindakan_lanjut'] ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
+                {{ $hasilEvaluasi['perlu_tindakan_lanjut'] ? 'Perlu Tindak Lanjut' : 'Dalam Batas Aman' }}
+            </span>
+        </div>
+
+        <p class="text-sm text-slate-700 mt-2 mb-1">{{ $hasilEvaluasi['catatan'] }}</p>
+        <p class="text-xs text-slate-500">Rekomendasi: {{ $hasilEvaluasi['rekomendasi_tindakan'] }}</p>
+
+        @if (!empty($rekapEvaluasi))
+    <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-600">
+        <span>Total: <strong class="text-slate-900">{{ $rekapEvaluasi['total'] }}</strong></span>
+        <span>·</span>
+        <span>Layak: <strong class="text-emerald-700">{{ $rekapEvaluasi['layak'] }}</strong></span>
+        <span>·</span>
+        <span>Waspada: <strong class="text-amber-700">{{ $rekapEvaluasi['waspada'] }}</strong></span>
+        <span>·</span>
+        <span>Tidak Layak: <strong class="text-rose-700">{{ $rekapEvaluasi['tidak_layak'] }}</strong></span>
+    </div>
+@endif
+
+        @if (!empty($hasilEvaluasi['parameter_kosong']))
+            <div class="mt-3 rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">
+                Parameter belum terisi / tidak valid: {{ implode(', ', $hasilEvaluasi['parameter_kosong']) }}.
+            </div>
+        @elseif (!empty($hasilEvaluasi['parameter_bermasalah']))
+            <div class="mt-3 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 text-xs text-slate-700">
+                Parameter di luar rentang layak: {{ implode(', ', $hasilEvaluasi['parameter_bermasalah']) }}.
+            </div>
+        @endif
+        @if (!empty($hasilEvaluasi))
+    {{-- Blok ringkasan & tabel rincian evaluasi kelayakan yang sudah dibuat --}}
+@else
+    <div class="bg-white rounded-xl border border-dashed border-slate-300 p-4 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <div class="text-sm font-semibold text-slate-800">Belum Ada Hasil Evaluasi Kelayakan</div>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Lakukan input pengukuran pertama untuk melihat status kelayakan dan rincian ambang batas parameter.
+            </p>
+        </div>
+        <a href="{{ route('monitoring.create', ['titik_air_id' => $titik->titik_air_id]) }}"
+           class="inline-flex items-center justify-center px-3.5 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800 whitespace-nowrap">
+            + Input Pengukuran Pertama
+        </a>
+    </div>
+@endif
+
+        @if (!empty($detailParameter))
+    <div class="mt-4 pt-3 border-t border-slate-100">
+        <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold text-slate-700">Rincian Ambang Batas Parameter</span>
+            <button type="button"
+                    id="toggleDetailParamBtn"
+                    onclick="const tbl = document.getElementById('detailParamTable'); tbl.classList.toggle('hidden'); this.textContent = tbl.classList.contains('hidden') ? 'Tampilkan Rincian' : 'Sembunyikan Rincian';"
+                    class="text-xs font-medium text-teal-700 hover:underline">
+                Sembunyikan Rincian
+            </button>
+        </div>
+
+        <div id="detailParamTable" class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+                <thead class="text-slate-500 border-b border-slate-200">
+                    <tr>
+                        <th class="py-2 pr-3">Parameter</th>
+                        <th class="py-2 px-3">Nilai</th>
+                        <th class="py-2 px-3">Batas Layak</th>
+                        <th class="py-2 px-3">Batas Waspada</th>
+                        <th class="py-2 pl-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach ($detailParameter as $item)
+                        @php
+                            $unitSuffix = !empty($item['unit']) ? ' ' . $item['unit'] : '';
+                            $itemBadge = match($item['status']) {
+                                'Layak' => 'bg-emerald-100 text-emerald-800',
+                                'Waspada' => 'bg-amber-100 text-amber-800',
+                                default => 'bg-rose-100 text-rose-800',
+                            };
+                        @endphp
+                        <tr>
+                            <td class="py-2 pr-3">
+                                <div class="font-medium text-slate-800">{{ $item['label'] }}</div>
+                                <div class="text-[11px] text-slate-400">{{ $item['kode'] }}</div>
+                            </td>
+                            <td class="py-2 px-3">
+                                {{ $item['nilai'] !== null ? $item['nilai'] . $unitSuffix : '-' }}
+                            </td>
+                            <td class="py-2 px-3">
+                                {{ $item['batas_layak']['min'] }} - {{ $item['batas_layak']['max'] }}{{ $unitSuffix }}
+                            </td>
+                            <td class="py-2 px-3">
+                                {{ $item['batas_waspada']['min'] }} - {{ $item['batas_waspada']['max'] }}{{ $unitSuffix }}
+                            </td>
+                            <td class="py-2 pl-3">
+                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $itemBadge }}">
+                                    {{ $item['status'] }}
+                                </span>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </div>
+@endif
+
 <!-- Filter Rentang Tanggal (PBI-05 UC-08) -->
 <form method="GET" action="{{ route('monitoring.show', $titik->titik_air_id) }}"
       class="bg-white rounded-xl border border-slate-200 p-4 mb-6 flex flex-wrap items-end gap-4 shadow-sm">
@@ -186,10 +306,10 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1"></script>
 <script>
-const labels = {{ \Illuminate\Support\Js::from($chartLabels) }};
-const seriesData = {{ \Illuminate\Support\Js::from($chartSeries) }};
-const standardsMeta = {{ \Illuminate\Support\Js::from($standards) }};
-const summaryData = {{ \Illuminate\Support\Js::from($ringkasan) }};
+const labels = @json($chartLabels);
+const seriesData = @json($chartSeries);
+const standardsMeta = @json($standards);
+const summaryData = @json($ringkasan);
 
     const ctx = document.getElementById('trendChart').getContext('2d');
 

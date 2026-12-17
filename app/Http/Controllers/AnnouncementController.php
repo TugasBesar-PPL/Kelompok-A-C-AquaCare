@@ -55,14 +55,22 @@ class AnnouncementController extends Controller
     public function portalWarga(Request $request)
     {
         $kategori = $request->input('kategori');
+        $q = $request->input('q');
         $query = Pengumuman::published()->latest('tanggal_publikasi');
 
         if ($kategori) {
             $query->where('kategori', $kategori);
         }
 
+        if ($q) {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('judul', 'like', "%{$q}%")
+                    ->orWhere('isi', 'like', "%{$q}%");
+            });
+        }
+
         $items = $query->paginate(9);
-        return view('announcements.warga', compact('items', 'kategori'));
+        return view('announcements.warga', compact('items', 'kategori', 'q'));
     }
 
     /**

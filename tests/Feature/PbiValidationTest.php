@@ -203,4 +203,30 @@ class PbiValidationTest extends TestCase
             ->assertOk()
             ->assertDontSee('Draft Rahasia API');
     }
+
+    public function test_pbi12_portal_warga_can_search_published_content(): void
+    {
+        Pengumuman::create([
+            'admin_id' => 1,
+            'judul' => 'Panduan Filtrasi Air Sumur',
+            'isi' => 'Gunakan karbon aktif untuk menyaring bau.',
+            'kategori' => 'edukasi',
+            'status_publikasi' => 'published',
+            'tanggal_publikasi' => now(),
+        ]);
+
+        Pengumuman::create([
+            'admin_id' => 1,
+            'judul' => 'Perbaikan Pipa Utama RW 04',
+            'isi' => 'Aliran dihentikan sementara.',
+            'kategori' => 'pengumuman',
+            'status_publikasi' => 'published',
+            'tanggal_publikasi' => now(),
+        ]);
+
+        $this->get('/edukasi?q=Filtrasi')
+            ->assertOk()
+            ->assertSee('Panduan Filtrasi Air Sumur')
+            ->assertDontSee('Perbaikan Pipa Utama RW 04');
+    }
 }

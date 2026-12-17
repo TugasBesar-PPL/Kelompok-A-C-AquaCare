@@ -21,6 +21,9 @@ Route::prefix('api')->group(function () {
     Route::get('/water-points', [WaterPointController::class, 'index']);
     Route::get('/water-points/{id}', [WaterPointController::class, 'show']);
 
+    // PBI-10: Peta Sebaran Titik Air (API)
+    Route::middleware(['auth'])->get('/map/water-points', [WaterPointController::class, 'map']);
+
     // PBI-12: Pengumuman & Edukasi Air Bersih
     Route::get('/announcements', [AnnouncementController::class, 'index']);
     Route::get('/announcements/{id}', [AnnouncementController::class, 'show']);
@@ -40,6 +43,12 @@ Route::prefix('api')->group(function () {
 // 2. WEB UI ROUTES (Blade Views Interaktif)
 // ==========================================
 Route::middleware(['web'])->group(function () {
+
+    // PBI-10: Peta Sebaran Titik Air (Warga, Petugas, Admin yang sudah login)
+    Route::middleware(['auth'])->group(function () {
+        Route::get('/peta-titik-air', [WaterPointController::class, 'map'])->name('water-points.map');
+        Route::get('/map/water-points', [WaterPointController::class, 'map'])->name('api.water-points.map');
+    });
 
     // PBI-12: Portal Edukasi Air Bersih untuk Warga
     Route::get('/edukasi', [AnnouncementController::class, 'portalWarga'])->name('announcements.warga');

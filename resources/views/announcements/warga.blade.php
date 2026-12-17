@@ -25,23 +25,39 @@
         </div>
     </div>
 
-    {{-- Category Tabs Filter --}}
-    <div class="flex items-center gap-2 border-b border-slate-200 pb-3">
-        <a href="{{ route('announcements.warga') }}"
-           class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition
-                  {{ empty($kategori) ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
-            <i class="fa-solid fa-layer-group fa-xs"></i> Semua Konten
-        </a>
-        <a href="{{ route('announcements.warga', ['kategori' => 'edukasi']) }}"
-           class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition
-                  {{ $kategori == 'edukasi' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
-            <i class="fa-solid fa-book-open fa-xs"></i> Edukasi Air Bersih
-        </a>
-        <a href="{{ route('announcements.warga', ['kategori' => 'pengumuman']) }}"
-           class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition
-                  {{ $kategori == 'pengumuman' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
-            <i class="fa-solid fa-megaphone fa-xs"></i> Pengumuman Operasional
-        </a>
+    {{-- Category Tabs & Search Filter --}}
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ route('announcements.warga', array_filter(['q' => $q ?? null])) }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition
+                      {{ empty($kategori) ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
+                <i class="fa-solid fa-layer-group fa-xs"></i> Semua Konten
+            </a>
+            <a href="{{ route('announcements.warga', array_filter(['kategori' => 'edukasi', 'q' => $q ?? null])) }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition
+                      {{ $kategori == 'edukasi' ? 'bg-cyan-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
+                <i class="fa-solid fa-book-open fa-xs"></i> Edukasi Air Bersih
+            </a>
+            <a href="{{ route('announcements.warga', array_filter(['kategori' => 'pengumuman', 'q' => $q ?? null])) }}"
+               class="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition
+                      {{ $kategori == 'pengumuman' ? 'bg-purple-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100' }}">
+                <i class="fa-solid fa-bullhorn fa-xs"></i> Pengumuman Operasional
+            </a>
+        </div>
+
+        <form method="GET" action="{{ route('announcements.warga') }}" class="flex items-center gap-2">
+            @if(!empty($kategori))
+                <input type="hidden" name="kategori" value="{{ $kategori }}">
+            @endif
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" name="q" value="{{ $q ?? '' }}" placeholder="Cari artikel atau info..."
+                       class="pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition">
+                Cari
+            </button>
+        </form>
     </div>
 
     {{-- Cards Grid --}}
@@ -57,7 +73,7 @@
                             @if($item->kategori == 'edukasi')
                                 <i class="fa-solid fa-book-open"></i>
                             @else
-                                <i class="fa-solid fa-megaphone"></i>
+                                <i class="fa-solid fa-bullhorn"></i>
                             @endif
                         </div>
                     @endif
@@ -69,7 +85,7 @@
                             </span>
                         @else
                             <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-purple-600 text-white shadow-sm">
-                                <i class="fa-solid fa-megaphone fa-xs"></i> Pengumuman
+                                <i class="fa-solid fa-bullhorn fa-xs"></i> Pengumuman
                             </span>
                         @endif
                     </div>
@@ -156,7 +172,7 @@
             badge.innerHTML = '<i class="fa-solid fa-book-open fa-xs mr-1"></i> Edukasi Air Bersih';
             badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-100 text-cyan-800';
         } else {
-            badge.innerHTML = '<i class="fa-solid fa-megaphone fa-xs mr-1"></i> Pengumuman';
+            badge.innerHTML = '<i class="fa-solid fa-bullhorn fa-xs mr-1"></i> Pengumuman';
             badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800';
         }
 

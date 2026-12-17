@@ -3,12 +3,15 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BakuMutuController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReportProgressPageController;
+use App\Http\Controllers\ReportProgressController;
 use App\Http\Controllers\MonitoringKualitasAirController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\WaterQualityExportController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -95,6 +98,22 @@ Route::patch('/inspections/{id}/status', [InspectionController::class, 'updateSt
     ->middleware(['auth', 'role:admin,petugas'])
     ->name('inspections.status');
 
+// PBI-08: Tugas laporan dan pembaruan progres khusus petugas yang ditugaskan.
+Route::middleware(['auth', 'role:petugas'])->prefix('petugas/laporan')->name('petugas.reports.')->group(function () {
+    Route::get('/', [ReportProgressController::class, 'index'])->name('index');
+    Route::get('/{id}', [ReportProgressController::class, 'show'])->whereNumber('id')->name('show');
+    Route::patch('/{id}/progres', [ReportProgressController::class, 'update'])->whereNumber('id')->name('progress.update');
+    Route::get('/{id}/foto', [ReportProgressController::class, 'photo'])->whereNumber('id')->name('photo');
+    Route::get('/{id}/riwayat/{penangananId}/foto', [ReportProgressController::class, 'historyPhoto'])
+        ->whereNumber('id')->whereNumber('penangananId')->name('history-photo');
+});
+
+// PBI-08: Blade page routes; report data remains served by the JSON API above.
+Route::middleware(['auth', 'role:petugas'])->prefix('petugas/tugas-saya')->name('petugas.tasks.')->group(function () {
+    Route::get('/', [ReportProgressPageController::class, 'index'])->name('index');
+    Route::get('/{id}', [ReportProgressPageController::class, 'show'])->whereNumber('id')->name('show');
+});
+
 // ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
@@ -134,8 +153,11 @@ Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
     Route::get('/{kode}/history', [BakuMutuController::class, 'history'])->name('history');
 });
 
-// ── 4. Verifikasi Laporan (PBI-07) ───────────────────────────────────────
+// ── 4. Verifikasi & Prioritas Laporan (PBI-07 & PBI-16) ──────────────────
 Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    Route::get('/reports', [VerificationController::class, 'listReports'])
+        ->name('admin.reports.index');
 
     Route::get('/reports/verification', [VerificationController::class, 'index'])
         ->name('reports.verification');
@@ -147,6 +169,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])
         ->whereNumber('id')
         ->name('reports.verification.update');
+
+    Route::patch('/reports/{id}/priority', [VerificationController::class, 'updatePriority'])
+        ->whereNumber('id')
+        ->name('reports.priority.update');
 });
 
 // ── 5. Laporan Warga (PBI-06) ────────────────────────────────────────────
@@ -195,3 +221,15 @@ Route::get('/monitoring/titik/{id}', [MonitoringKualitasAirController::class, 's
 
 Route::get('/water-points/{id}/history', [MonitoringKualitasAirController::class, 'historyApi'])
     ->name('water-points.history');
+
+// ── 8. Ekspor Laporan Kualitas Air (PBI-13) ──────────────────────────────
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('exports/water-quality')
+    ->name('exports.water-quality.')
+    ->group(function () {
+        Route::get('/preview', [WaterQualityExportController::class, 'preview'])
+            ->name('preview');
+
+        Route::get('/', [WaterQualityExportController::class, 'export'])
+            ->name('export');
+    });
