@@ -18,25 +18,9 @@ class VerificationController extends Controller
      */
     public function index(Request $request)
     {
-        $status = $request->query('status', 'Menunggu');
-        $query = LaporanMasalahAir::with(['pelapor', 'titikAir', 'petugas', 'adminVerifikator']);
-
-        if ($status && $status !== 'all') {
-            $query->where('status_laporan', $status);
-        }
-
-        if ($request->filled('q')) {
-            $search = $request->query('q');
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_laporan', 'like', "%{$search}%")
-                  ->orWhere('kategori_masalah', 'like', "%{$search}%")
-                  ->orWhere('wilayah', 'like', "%{$search}%")
-                  ->orWhere('lokasi', 'like', "%{$search}%")
-                  ->orWhereHas('pelapor', function ($sub) use ($search) {
-                      $sub->where('name', 'like', "%{$search}%");
-                  });
-            });
-        }
+        $filters = $this->extractFilters($request, 'Menunggu');
+        $status = $filters['status'];
+        $query = $this->buildFilteredQuery($filters);
 
         $reports = $query->orderBy('tanggal_laporan', 'desc')->get();
 
