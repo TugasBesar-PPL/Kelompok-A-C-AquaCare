@@ -194,8 +194,6 @@ class VerificationController extends Controller
             ->withQueryString();
 
         if ($request->wantsJson()) {
-            $paginated = $query->orderBy('tanggal_laporan', 'desc')->paginate(15)->withQueryString();
-
             return response()->json([
                 'success' => true,
                 'data' => collect($paginated->items())->map(function (LaporanMasalahAir $item) {
