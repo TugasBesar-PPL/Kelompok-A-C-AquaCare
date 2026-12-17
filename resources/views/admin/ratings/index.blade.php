@@ -8,6 +8,20 @@
     $rows = $summary['data'] ?? [];
     $paginator = $summary['paginator'];
     $jumlah = (int) ($summary['jumlah'] ?? 0);
+    $filters = $summary['filters'] ?? ['from' => null, 'to' => null];
+    $hasActiveFilter = (bool) ($summary['has_active_filter'] ?? false);
+    $emptyMessage = $summary['empty_message'] ?? null;
+
+    $activeRangeLabel = null;
+    if ($filters['from'] && $filters['to']) {
+        $activeRangeLabel = \Carbon\Carbon::parse($filters['from'])->translatedFormat('d M Y')
+            . ' – '
+            . \Carbon\Carbon::parse($filters['to'])->translatedFormat('d M Y');
+    } elseif ($filters['from']) {
+        $activeRangeLabel = 'Mulai ' . \Carbon\Carbon::parse($filters['from'])->translatedFormat('d M Y');
+    } elseif ($filters['to']) {
+        $activeRangeLabel = 'Sampai ' . \Carbon\Carbon::parse($filters['to'])->translatedFormat('d M Y');
+    }
 @endphp
 
 <div class="max-w-7xl mx-auto space-y-6">
@@ -34,6 +48,81 @@
         </div>
     </div>
 
+    {{-- Banner Error Validasi --}}
+    @if ($errors->any())
+        <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-rose-800 shadow-xs" role="alert">
+            <div class="flex items-start gap-3">
+                <i class="fa-solid fa-circle-exclamation text-rose-500 text-base mt-0.5 shrink-0"></i>
+                <div class="text-xs space-y-1">
+                    <p class="font-bold text-rose-900">Parameter filter tidak valid</p>
+                    <ul class="list-disc list-inside space-y-0.5 text-rose-700">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    {{-- Kartu Filter Periode --}}
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-sm">
+        <form method="GET" action="{{ route('reports.ratings.index') }}" id="ratings-filter-form">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="filter-from" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Tanggal Awal
+                    </label>
+                    <input type="date"
+                           id="filter-from"
+                           name="from"
+                           value="{{ old('from', $filters['from'] ?? '') }}"
+                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('from') ? 'border-rose-300 focus:ring-rose-500' : 'border-slate-200 focus:ring-cyan-500' }} focus:outline-none focus:ring-2 text-xs text-slate-800 bg-white">
+                    @error('from')
+                        <p class="mt-1 text-[11px] font-medium text-rose-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="filter-to" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Tanggal Akhir
+                    </label>
+                    <input type="date"
+                           id="filter-to"
+                           name="to"
+                           value="{{ old('to', $filters['to'] ?? '') }}"
+                           class="w-full px-3.5 py-2.5 rounded-xl border {{ $errors->has('to') ? 'border-rose-300 focus:ring-rose-500' : 'border-slate-200 focus:ring-cyan-500' }} focus:outline-none focus:ring-2 text-xs text-slate-800 bg-white">
+                    @error('to')
+                        <p class="mt-1 text-[11px] font-medium text-rose-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="submit"
+                            class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-filter"></i>
+                        <span>Terapkan Filter</span>
+                    </button>
+
+                    <a href="{{ route('reports.ratings.index') }}"
+                       class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition-colors inline-flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset Filter</span>
+                    </a>
+                </div>
+
+                @if ($hasActiveFilter)
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-50 border border-cyan-200 text-[11px] font-semibold text-cyan-700" data-active-filter-badge>
+                        <i class="fa-solid fa-circle-dot text-[10px]"></i>
+                        <span>Filter aktif{{ $activeRangeLabel ? ': ' . $activeRangeLabel : '' }}</span>
+                    </span>
+                @endif
+            </div>
+        </form>
+    </div>
+
     {{-- Kartu Ringkasan & Distribusi Bintang --}}
     @include('admin.ratings.partials.summary-cards', ['summary' => $summary])
 
@@ -48,13 +137,40 @@
 
         @if (count($rows) === 0)
             <div class="flex flex-col items-center justify-center py-16 px-4 text-center">
-                <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-4 text-slate-400 text-2xl">
-                    <i class="fa-regular fa-star"></i>
-                </div>
-                <h3 class="text-sm font-bold text-slate-800 mb-1">Belum ada penilaian</h3>
-                <p class="text-xs text-slate-500 max-w-sm">
-                    Penilaian kepuasan warga akan tampil di sini setelah warga menilai laporan yang telah selesai ditangani.
-                </p>
+                @if ($jumlah > 0)
+                    <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-4 text-slate-400 text-2xl">
+                        <i class="fa-regular fa-file-lines"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800 mb-1">Halaman tidak berisi penilaian</h3>
+                    <p class="text-xs text-slate-500 max-w-sm">
+                        Tidak ada data pada nomor halaman yang diminta. Kembali ke halaman pertama untuk melihat hasil.
+                    </p>
+                    <a href="{{ route('reports.ratings.index', array_filter(['from' => $filters['from'], 'to' => $filters['to'], 'page' => 1])) }}"
+                       class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold transition-colors">
+                        Kembali ke Halaman Pertama
+                    </a>
+                @elseif ($hasActiveFilter)
+                    <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center mb-4 text-amber-500 text-2xl">
+                        <i class="fa-solid fa-filter-circle-xmark"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800 mb-1">Tidak ada hasil pada periode ini</h3>
+                    <p class="text-xs text-slate-500 max-w-sm">
+                        {{ $emptyMessage ?? 'Tidak ada penilaian kepuasan warga pada periode yang dipilih.' }}
+                    </p>
+                    <a href="{{ route('reports.ratings.index') }}"
+                       class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>Reset Filter</span>
+                    </a>
+                @else
+                    <div class="w-16 h-16 rounded-2xl bg-slate-100 flex items-center justify-center mb-4 text-slate-400 text-2xl">
+                        <i class="fa-regular fa-star"></i>
+                    </div>
+                    <h3 class="text-sm font-bold text-slate-800 mb-1">Belum ada penilaian</h3>
+                    <p class="text-xs text-slate-500 max-w-sm">
+                        {{ $emptyMessage ?? 'Belum ada penilaian kepuasan warga yang tercatat.' }}
+                    </p>
+                @endif
             </div>
         @else
             <div class="overflow-x-auto">
