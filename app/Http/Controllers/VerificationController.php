@@ -40,7 +40,7 @@ class VerificationController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'data' => $reports,
+                'data' => $reports->items(),
                 'counts' => $counts,
             ]);
         }
