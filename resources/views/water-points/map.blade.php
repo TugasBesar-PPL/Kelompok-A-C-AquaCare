@@ -156,6 +156,12 @@
                     <div class="mt-1.5 text-[10px] text-slate-400">
                         Uji Terakhir: ${formatDate(point.pengukuran_terakhir)}
                     </div>
+                    <div class="mt-2.5 pt-2 border-t border-slate-100">
+                        <a href="/monitoring/titik/${point.titik_air_id}"
+                           class="inline-flex items-center gap-1 text-[11px] font-semibold text-cyan-600 hover:text-cyan-700">
+                            Lihat Detail Monitoring <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                        </a>
+                    </div>
                 </div>
             `;
 
