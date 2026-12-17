@@ -226,14 +226,7 @@ class VerificationController extends Controller
             ->orderBy('name')
             ->get();
 
-        $counts = [
-            'Menunggu' => LaporanMasalahAir::where('status_laporan', 'Menunggu')->count(),
-            'Ditugaskan' => LaporanMasalahAir::where('status_laporan', 'Ditugaskan')->count(),
-            'Diproses' => LaporanMasalahAir::where('status_laporan', 'Diproses')->count(),
-            'Selesai' => LaporanMasalahAir::where('status_laporan', 'Selesai')->count(),
-            'Ditolak' => LaporanMasalahAir::where('status_laporan', 'Ditolak')->count(),
-            'all' => LaporanMasalahAir::count(),
-        ];
+        $counts = $this->getStatusCounts();
 
         return view('reports.verification', compact('reports', 'petugasAktif', 'semuaPetugas', 'counts', 'status'));
     }
