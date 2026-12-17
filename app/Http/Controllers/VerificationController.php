@@ -18,27 +18,11 @@ class VerificationController extends Controller
      */
     public function index(Request $request)
     {
-        $status = $request->query('status', 'Menunggu');
-        $query = LaporanMasalahAir::with(['pelapor', 'titikAir', 'petugas', 'adminVerifikator']);
+        $filters = $this->extractFilters($request, 'Menunggu');
+        $status = $filters['status'];
+        $query = $this->buildFilteredQuery($filters);
 
-        if ($status && $status !== 'all') {
-            $query->where('status_laporan', $status);
-        }
-
-        if ($request->filled('q')) {
-            $search = $request->query('q');
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_laporan', 'like', "%{$search}%")
-                  ->orWhere('kategori_masalah', 'like', "%{$search}%")
-                  ->orWhere('wilayah', 'like', "%{$search}%")
-                  ->orWhere('lokasi', 'like', "%{$search}%")
-                  ->orWhereHas('pelapor', function ($sub) use ($search) {
-                      $sub->where('name', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        $reports = $query->orderBy('tanggal_laporan', 'desc')->get();
+        $reports = $query->orderBy('tanggal_laporan', 'desc')->paginate(15)->withQueryString();
 
         // Data petugas aktif untuk dropdown penugasan (UC-11)
         $petugasAktif = User::where('role', 'petugas')
@@ -51,20 +35,12 @@ class VerificationController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Hitung statistik untuk tab filter
-        $counts = [
-            'Menunggu' => LaporanMasalahAir::where('status_laporan', 'Menunggu')->count(),
-            'Ditugaskan' => LaporanMasalahAir::where('status_laporan', 'Ditugaskan')->count(),
-            'Diproses' => LaporanMasalahAir::where('status_laporan', 'Diproses')->count(),
-            'Selesai' => LaporanMasalahAir::where('status_laporan', 'Selesai')->count(),
-            'Ditolak' => LaporanMasalahAir::where('status_laporan', 'Ditolak')->count(),
-            'all' => LaporanMasalahAir::count(),
-        ];
+        $counts = $this->getStatusCounts();
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'data' => $reports,
+                'data' => $reports->items(),
                 'counts' => $counts,
             ]);
         }
@@ -210,49 +186,14 @@ class VerificationController extends Controller
      */
     public function listReports(Request $request)
     {
-        $status = $request->query('status', 'all');
-        $kategori = $request->query('kategori', 'all');
-        $prioritas = $request->query('prioritas', 'all');
-
-        $query = LaporanMasalahAir::with(['pelapor', 'titikAir', 'petugas', 'adminVerifikator']);
-
-        if ($status && $status !== 'all') {
-            $query->where('status_laporan', $status);
-        }
-
-        if ($kategori && $kategori !== 'all') {
-            $query->where('kategori_masalah', $kategori);
-        }
-
-        if ($prioritas && $prioritas !== 'all') {
-            $query->where('prioritas', ucfirst(strtolower($prioritas)));
-        }
-
-        if ($request->filled('from')) {
-            $query->whereDate('tanggal_laporan', '>=', $request->query('from'));
-        }
-
-        if ($request->filled('to')) {
-            $query->whereDate('tanggal_laporan', '<=', $request->query('to'));
-        }
-
-        if ($request->filled('q')) {
-            $search = $request->query('q');
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_laporan', 'like', "%{$search}%")
-                  ->orWhere('kategori_masalah', 'like', "%{$search}%")
-                  ->orWhere('wilayah', 'like', "%{$search}%")
-                  ->orWhere('lokasi', 'like', "%{$search}%")
-                  ->orWhere('deskripsi', 'like', "%{$search}%")
-                  ->orWhereHas('pelapor', function ($sub) use ($search) {
-                      $sub->where('name', 'like', "%{$search}%");
-                  });
-            });
-        }
+        $filters = $this->extractFilters($request, 'all');
+        $status = $filters['status'];
+        $paginated = $this->buildFilteredQuery($filters)
+            ->orderBy('tanggal_laporan', 'desc')
+            ->paginate(15)
+            ->withQueryString();
 
         if ($request->wantsJson()) {
-            $paginated = $query->orderBy('tanggal_laporan', 'desc')->paginate(15)->withQueryString();
-
             return response()->json([
                 'success' => true,
                 'data' => collect($paginated->items())->map(function (LaporanMasalahAir $item) {
@@ -274,7 +215,7 @@ class VerificationController extends Controller
             ]);
         }
 
-        $reports = $query->orderBy('tanggal_laporan', 'desc')->get();
+        $reports = $paginated;
 
         $petugasAktif = User::where('role', 'petugas')
             ->where('is_active', true)
@@ -285,16 +226,100 @@ class VerificationController extends Controller
             ->orderBy('name')
             ->get();
 
-        $counts = [
-            'Menunggu' => LaporanMasalahAir::where('status_laporan', 'Menunggu')->count(),
-            'Ditugaskan' => LaporanMasalahAir::where('status_laporan', 'Ditugaskan')->count(),
-            'Diproses' => LaporanMasalahAir::where('status_laporan', 'Diproses')->count(),
-            'Selesai' => LaporanMasalahAir::where('status_laporan', 'Selesai')->count(),
-            'Ditolak' => LaporanMasalahAir::where('status_laporan', 'Ditolak')->count(),
-            'all' => LaporanMasalahAir::count(),
-        ];
+        $counts = $this->getStatusCounts();
 
         return view('reports.verification', compact('reports', 'petugasAktif', 'semuaPetugas', 'counts', 'status'));
+    }
+
+    /**
+     * Ekstrak dan validasi parameter filter laporan secara aman.
+     */
+    private function extractFilters(Request $request, string $defaultStatus): array
+    {
+        $allowedStatuses = ['all', 'Menunggu', 'Ditugaskan', 'Diproses', 'Selesai', 'Ditolak'];
+        $status = (string) $request->query('status', $defaultStatus);
+        if (! in_array($status, $allowedStatuses, true)) {
+            $status = $defaultStatus;
+        }
+
+        $allowedPriorities = ['all', 'Tinggi', 'Sedang', 'Rendah'];
+        $rawPriority = (string) $request->query('prioritas', 'all');
+        $normalizedPriority = $rawPriority === 'all' ? 'all' : ucfirst(strtolower($rawPriority));
+        if (! in_array($normalizedPriority, $allowedPriorities, true)) {
+            $normalizedPriority = 'all';
+        }
+
+        return [
+            'status' => $status,
+            'kategori' => (string) $request->query('kategori', 'all'),
+            'prioritas' => $normalizedPriority,
+            'from' => $request->query('from'),
+            'to' => $request->query('to'),
+            'q' => trim((string) $request->query('q', '')),
+        ];
+    }
+
+    /**
+     * Bangun query laporan terfilter dengan eager loading untuk mencegah N+1.
+     */
+    private function buildFilteredQuery(array $filters)
+    {
+        $query = LaporanMasalahAir::with(['pelapor', 'titikAir', 'petugas', 'adminVerifikator']);
+
+        if ($filters['status'] !== 'all') {
+            $query->where('status_laporan', $filters['status']);
+        }
+
+        if ($filters['kategori'] !== '' && $filters['kategori'] !== 'all') {
+            $query->where('kategori_masalah', $filters['kategori']);
+        }
+
+        if ($filters['prioritas'] !== 'all') {
+            $query->where('prioritas', $filters['prioritas']);
+        }
+
+        if (! empty($filters['from'])) {
+            $query->whereDate('tanggal_laporan', '>=', $filters['from']);
+        }
+
+        if (! empty($filters['to'])) {
+            $query->whereDate('tanggal_laporan', '<=', $filters['to']);
+        }
+
+        if ($filters['q'] !== '') {
+            $search = $filters['q'];
+            $query->where(function ($q) use ($search) {
+                $q->where('kode_laporan', 'like', "%{$search}%")
+                  ->orWhere('kategori_masalah', 'like', "%{$search}%")
+                  ->orWhere('wilayah', 'like', "%{$search}%")
+                  ->orWhere('lokasi', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%")
+                  ->orWhereHas('pelapor', function ($sub) use ($search) {
+                      $sub->where('name', 'like', "%{$search}%");
+                  });
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Hitung ringkasan jumlah laporan per status dalam satu query agregasi.
+     */
+    private function getStatusCounts(): array
+    {
+        $grouped = LaporanMasalahAir::selectRaw('status_laporan, COUNT(*) as total')
+            ->groupBy('status_laporan')
+            ->pluck('total', 'status_laporan');
+
+        return [
+            'Menunggu' => (int) ($grouped['Menunggu'] ?? 0),
+            'Ditugaskan' => (int) ($grouped['Ditugaskan'] ?? 0),
+            'Diproses' => (int) ($grouped['Diproses'] ?? 0),
+            'Selesai' => (int) ($grouped['Selesai'] ?? 0),
+            'Ditolak' => (int) ($grouped['Ditolak'] ?? 0),
+            'all' => (int) $grouped->sum(),
+        ];
     }
 
     /**
