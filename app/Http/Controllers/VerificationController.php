@@ -186,45 +186,12 @@ class VerificationController extends Controller
      */
     public function listReports(Request $request)
     {
-        $status = $request->query('status', 'all');
-        $kategori = $request->query('kategori', 'all');
-        $prioritas = $request->query('prioritas', 'all');
-
-        $query = LaporanMasalahAir::with(['pelapor', 'titikAir', 'petugas', 'adminVerifikator']);
-
-        if ($status && $status !== 'all') {
-            $query->where('status_laporan', $status);
-        }
-
-        if ($kategori && $kategori !== 'all') {
-            $query->where('kategori_masalah', $kategori);
-        }
-
-        if ($prioritas && $prioritas !== 'all') {
-            $query->where('prioritas', ucfirst(strtolower($prioritas)));
-        }
-
-        if ($request->filled('from')) {
-            $query->whereDate('tanggal_laporan', '>=', $request->query('from'));
-        }
-
-        if ($request->filled('to')) {
-            $query->whereDate('tanggal_laporan', '<=', $request->query('to'));
-        }
-
-        if ($request->filled('q')) {
-            $search = $request->query('q');
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_laporan', 'like', "%{$search}%")
-                  ->orWhere('kategori_masalah', 'like', "%{$search}%")
-                  ->orWhere('wilayah', 'like', "%{$search}%")
-                  ->orWhere('lokasi', 'like', "%{$search}%")
-                  ->orWhere('deskripsi', 'like', "%{$search}%")
-                  ->orWhereHas('pelapor', function ($sub) use ($search) {
-                      $sub->where('name', 'like', "%{$search}%");
-                  });
-            });
-        }
+        $filters = $this->extractFilters($request, 'all');
+        $status = $filters['status'];
+        $paginated = $this->buildFilteredQuery($filters)
+            ->orderBy('tanggal_laporan', 'desc')
+            ->paginate(15)
+            ->withQueryString();
 
         if ($request->wantsJson()) {
             $paginated = $query->orderBy('tanggal_laporan', 'desc')->paginate(15)->withQueryString();
