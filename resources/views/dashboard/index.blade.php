@@ -662,7 +662,7 @@
             leftCol.title = item.nama_titik || '-';
 
             const link = document.createElement('a');
-            link.href = `/monitoring/titik/${item.water_point_id}`;
+            link.href = item.water_point_id ? `/monitoring/titik/${item.water_point_id}` : '#';
             link.className = 'hover:text-cyan-700 transition-colors block truncate';
 
             const codeSpan = document.createElement('span');
@@ -736,8 +736,8 @@
         try {
             const headers = { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' };
             const [summaryRes, latestRes] = await Promise.all([
-                fetch(@json(route('dashboard.summary')), { headers }),
-                fetch(@json(route('dashboard.latest-measurements', ['limit' => 5])), { headers }),
+                fetch(@json(route('dashboard.summary', [], false)), { headers }),
+                fetch(@json(route('dashboard.latest-measurements', ['limit' => 5], false)), { headers }),
             ]);
 
             if (!summaryRes.ok || !latestRes.ok) {
