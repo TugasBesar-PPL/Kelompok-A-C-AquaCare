@@ -19,7 +19,7 @@ function makeDashboardUser(string $role, string $email): User
     ]);
 }
 
-function makeWaterPoint(string $kode, string $nama, string $status = 'Layak'): TitikSumberAir
+function makeDashboardWaterPoint(string $kode, string $nama, string $status = 'Layak'): TitikSumberAir
 {
     return TitikSumberAir::create([
         'kode_titik' => $kode,
@@ -56,10 +56,10 @@ test('dashboard computes accurate water point summary from latest measurements a
 
     // 4 titik: ST-01 awalnya Layak tapi pengukuran terakhirnya Tidak Layak;
     // ST-02 & ST-03 Layak; ST-04 Waspada (fallback dari status_terkini tanpa pengukuran).
-    $st1 = makeWaterPoint('ST-01', 'Sumur Bor RW 01', 'Layak');
-    $st2 = makeWaterPoint('ST-02', 'PDAM Blok A', 'Layak');
-    $st3 = makeWaterPoint('ST-03', 'Mata Air Hulu', 'Layak');
-    makeWaterPoint('ST-04', 'Sumur Gali RW 04', 'Waspada');
+    $st1 = makeDashboardWaterPoint('ST-01', 'Sumur Bor RW 01', 'Layak');
+    $st2 = makeDashboardWaterPoint('ST-02', 'PDAM Blok A', 'Layak');
+    $st3 = makeDashboardWaterPoint('ST-03', 'Mata Air Hulu', 'Layak');
+    makeDashboardWaterPoint('ST-04', 'Sumur Gali RW 04', 'Waspada');
 
     // Pengukuran lama ST-01 = Layak, pengukuran terbaru ST-01 = Tidak Layak
     PengukuranKualitasAir::create([
@@ -167,8 +167,8 @@ test('dashboard handles empty database safely without division by zero', functio
 test('dashboard latest measurements api returns ordered entries with clamped limit', function () {
     $admin = makeDashboardUser('admin', 'admin_latest@aquacare.id');
     $petugas = makeDashboardUser('petugas', 'petugas_latest@aquacare.id');
-    $st1 = makeWaterPoint('ST-10', 'Sumur Timur', 'Layak');
-    $st2 = makeWaterPoint('ST-11', 'Sumur Barat', 'Waspada');
+    $st1 = makeDashboardWaterPoint('ST-10', 'Sumur Timur', 'Layak');
+    $st2 = makeDashboardWaterPoint('ST-11', 'Sumur Barat', 'Waspada');
 
     PengukuranKualitasAir::create([
         'titik_air_id' => $st1->titik_air_id,
