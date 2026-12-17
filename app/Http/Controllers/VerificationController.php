@@ -35,15 +35,7 @@ class VerificationController extends Controller
             ->orderBy('name')
             ->get();
 
-        // Hitung statistik untuk tab filter
-        $counts = [
-            'Menunggu' => LaporanMasalahAir::where('status_laporan', 'Menunggu')->count(),
-            'Ditugaskan' => LaporanMasalahAir::where('status_laporan', 'Ditugaskan')->count(),
-            'Diproses' => LaporanMasalahAir::where('status_laporan', 'Diproses')->count(),
-            'Selesai' => LaporanMasalahAir::where('status_laporan', 'Selesai')->count(),
-            'Ditolak' => LaporanMasalahAir::where('status_laporan', 'Ditolak')->count(),
-            'all' => LaporanMasalahAir::count(),
-        ];
+        $counts = $this->getStatusCounts();
 
         if ($request->wantsJson()) {
             return response()->json([
