@@ -215,7 +215,7 @@ class VerificationController extends Controller
             ]);
         }
 
-        $reports = $query->orderBy('tanggal_laporan', 'desc')->get();
+        $reports = $paginated;
 
         $petugasAktif = User::where('role', 'petugas')
             ->where('is_active', true)
