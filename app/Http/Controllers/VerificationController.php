@@ -10,9 +10,8 @@ use Illuminate\Support\Facades\Auth;
 
 class VerificationController extends Controller
 {
-    /**
-     * PBI-07: Menampilkan daftar laporan yang menunggu verifikasi (GET /reports/verification)
-     */
+    public function __construct(private readonly VerificationService $verificationService) {}
+
     public function index(Request $request)
     {
         $filters = $this->extractFilters($request, 'Menunggu');
