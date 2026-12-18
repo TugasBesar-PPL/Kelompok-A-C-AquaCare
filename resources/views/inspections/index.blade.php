@@ -27,17 +27,17 @@
 
     <!-- Bentrok Alert Banner if Session has collision error -->
     @if($errors->has('bentrok'))
-    <div class="p-4 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 shadow-sm flex items-start gap-3 animate-pulse">
-        <i class="fa-solid fa-triangle-exclamation text-rose-600 text-xl mt-0.5"></i>
+    <div class="p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3">
+        <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base mt-0.5"></i>
         <div>
-            <p class="font-bold text-sm">Peringatan Bentrok Jadwal (UC-13 Alur Alternatif A1):</p>
-            <p class="text-xs mt-1 text-rose-800">{{ $errors->first('bentrok') }}</p>
+            <p class="font-semibold text-sm">Peringatan Bentrok Jadwal</p>
+            <p class="text-xs mt-0.5 text-rose-800">{{ $errors->first('bentrok') }}</p>
         </div>
     </div>
     @endif
 
-    <!-- Information Card: Collision Rule (UC-13) -->
-    <div class="bg-gradient-to-r from-cyan-50 to-blue-50 border border-cyan-200 p-4 rounded-xl flex items-center justify-between gap-4 text-xs text-slate-700">
+    <!-- Information Card: Collision Rule -->
+    <div class="bg-cyan-50/60 border border-cyan-200/80 p-3.5 rounded-lg flex items-center justify-between gap-4 text-xs text-slate-700">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-cyan-600 text-white flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-shield-halved"></i>
@@ -89,12 +89,18 @@
             </select>
 
             @if(!$isPetugasOnly)
-            <select name="officer_id" onchange="this.form.submit()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-cyan-500">
+            <select name="officer_id" onchange="this.form.submit()" class="text-xs px-2.5 py-1.5 rounded-md border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-cyan-500">
                 <option value="">Semua Petugas</option>
                 @foreach($semuaPetugas as $p)
                     <option value="{{ $p->id }}" {{ request('officer_id') == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
                 @endforeach
             </select>
+            @endif
+
+            @if(request()->filled('water_point_id') || request()->filled('officer_id') || (request()->filled('status') && request('status') !== 'dijadwalkan'))
+                <a href="{{ route('inspections.index') }}" class="text-xs px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors whitespace-nowrap">
+                    Reset
+                </a>
             @endif
         </form>
     </div>
