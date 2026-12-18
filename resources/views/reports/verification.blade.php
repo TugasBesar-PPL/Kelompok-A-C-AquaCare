@@ -99,7 +99,8 @@
                     <option value="{{ $kat }}" {{ request('kategori') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
                 @endforeach
             </select>
-            <select name="prioritas" onchange="this.form.submit()" class="px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+
+            <select name="prioritas" onchange="this.form.submit()" class="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500">
                 <option value="all">Semua Prioritas</option>
                 @foreach(['Tinggi', 'Sedang', 'Rendah'] as $prio)
                     <option value="{{ $prio }}" {{ strtolower((string) request('prioritas')) === strtolower($prio) ? 'selected' : '' }}>Prioritas: {{ $prio }}</option>
