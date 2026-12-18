@@ -705,5 +705,29 @@
     function closeImageModal() {
         document.getElementById('imageModal').classList.add('hidden');
     }
+
+    // Debounce pencarian (400ms) & auto-dismiss flash toast
+    (function () {
+        const searchInput = document.getElementById('reportSearchInput');
+        const filterForm = document.getElementById('reportFilterForm');
+        let debounceTimer;
+
+        if (searchInput && filterForm) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function () {
+                    filterForm.submit();
+                }, 400);
+            });
+        }
+
+        const toast = document.getElementById('flash-toast');
+        if (toast) {
+            setTimeout(function () {
+                toast.style.opacity = '0';
+                setTimeout(function () { toast.remove(); }, 300);
+            }, 4000);
+        }
+    })();
 </script>
 @endsection
