@@ -237,9 +237,10 @@
                                         </select>
                                     </form>
                                 @elseif($lap->prioritas)
-                                    <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold
-                                        {{ $lap->prioritas === 'Tinggi' ? 'bg-red-100 text-red-700' : ($lap->prioritas === 'Sedang' ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700') }}">
-                                        Prioritas: {{ $lap->prioritas }}
+                                    <span class="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded text-[11px] font-medium border
+                                        {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-50 text-rose-700 border-rose-200' : ($lap->prioritas === 'Sedang' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200') }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-500' : ($lap->prioritas === 'Sedang' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
+                                        {{ $lap->prioritas }}
                                     </span>
                                 @endif
                             @elseif($lap->status_laporan === 'Ditolak')
