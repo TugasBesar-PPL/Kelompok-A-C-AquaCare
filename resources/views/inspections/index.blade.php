@@ -96,6 +96,12 @@
                 @endforeach
             </select>
             @endif
+
+            @if(request()->filled('water_point_id') || request()->filled('officer_id') || (request()->filled('status') && request('status') !== 'dijadwalkan'))
+                <a href="{{ route('inspections.index') }}" class="text-xs px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors whitespace-nowrap">
+                    Reset
+                </a>
+            @endif
         </form>
     </div>
 
