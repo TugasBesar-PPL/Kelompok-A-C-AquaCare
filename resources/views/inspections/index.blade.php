@@ -27,8 +27,8 @@
 
     <!-- Bentrok Alert Banner if Session has collision error -->
     @if($errors->has('bentrok'))
-    <div class="p-4 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 shadow-sm flex items-start gap-3 animate-pulse">
-        <i class="fa-solid fa-triangle-exclamation text-rose-600 text-xl mt-0.5"></i>
+    <div class="p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3">
+        <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base mt-0.5"></i>
         <div>
             <p class="font-bold text-sm">Peringatan Bentrok Jadwal (UC-13 Alur Alternatif A1):</p>
             <p class="text-xs mt-1 text-rose-800">{{ $errors->first('bentrok') }}</p>
