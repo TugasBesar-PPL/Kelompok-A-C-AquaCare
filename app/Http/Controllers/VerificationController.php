@@ -46,10 +46,7 @@ class VerificationController extends Controller
             ->firstOrFail();
 
         if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'data' => $report,
-            ]);
+            return response()->json(['success' => true, 'data' => $report]);
         }
 
         return view('reports.show', [
