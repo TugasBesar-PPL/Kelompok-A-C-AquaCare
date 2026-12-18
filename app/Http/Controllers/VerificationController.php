@@ -16,22 +16,8 @@ class VerificationController extends Controller
     {
         $filters = $this->verificationService->extractFilters($request, 'Menunggu');
         $status = $filters['status'];
-        $query = $this->buildFilteredQuery($filters);
-
-        $reports = $query->orderBy('tanggal_laporan', 'desc')->paginate(15)->withQueryString();
-
-        // Data petugas aktif untuk dropdown penugasan (UC-11)
-        $petugasAktif = User::where('role', 'petugas')
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
-
-        // Semua petugas termasuk nonaktif untuk testing validasi Alur Alternatif A2
-        $semuaPetugas = User::where('role', 'petugas')
-            ->orderBy('name')
-            ->get();
-
-        $counts = $this->getStatusCounts();
+        $reports = $this->verificationService->getFilteredReports($filters);
+        $counts = $this->verificationService->getStatusCounts();
 
         if ($request->wantsJson()) {
             return response()->json([
