@@ -126,7 +126,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-semibold text-[11px]">
+                    <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase font-semibold text-[11px] tracking-wide">
                         <th class="px-5 py-3.5">ID Laporan</th>
                         <th class="px-5 py-3.5">Waktu Lapor</th>
                         <th class="px-5 py-3.5">Pelapor</th>
