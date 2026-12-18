@@ -176,3 +176,114 @@ test('validasi web mengarahkan kembali dengan error session untuk input rating t
 
     $this->assertDatabaseCount('ratings', 0);
 });
+
+// ── Aturan Bisnis: Kepemilikan, Status Selesai, Duplikasi, & 404 (Commit #18) ──
+
+test('warga ditolak memberi rating pada laporan milik warga lain', function () {
+    $owner = makeWarga();
+    $otherWarga = makeWarga();
+    $report = makeReportForRating($owner);
+
+    $this->actingAs($otherWarga)
+        ->postJson(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 5,
+            'komentar' => 'Mencoba menilai laporan orang lain.',
+        ])
+        ->assertForbidden()
+        ->assertJsonPath('success', false);
+
+    $this->actingAs($otherWarga)
+        ->post(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 5,
+        ])
+        ->assertForbidden();
+
+    $this->assertDatabaseCount('ratings', 0);
+});
+
+test('warga ditolak memberi rating pada laporan yang belum berstatus selesai', function (string $status) {
+    $warga = makeWarga();
+    $report = makeReportForRating($warga, [
+        'status_laporan' => $status,
+        'tanggal_selesai' => null,
+    ]);
+
+    $this->actingAs($warga)
+        ->postJson(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 4,
+            'komentar' => 'Belum selesai.',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonPath('success', false)
+        ->assertJsonValidationErrors(['rating']);
+
+    $detailUrl = route('reports.show', $report->laporan_id);
+    $this->actingAs($warga)
+        ->from($detailUrl)
+        ->post(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 4,
+        ])
+        ->assertRedirect($detailUrl)
+        ->assertSessionHasErrors(['rating']);
+
+    $this->assertDatabaseCount('ratings', 0);
+})->with([
+    'Menunggu',
+    'Ditugaskan',
+    'Diproses',
+    'Ditolak',
+]);
+
+test('warga ditolak memberi rating ganda pada laporan yang sama', function () {
+    $warga = makeWarga();
+    $report = makeReportForRating($warga);
+
+    $this->actingAs($warga)
+        ->postJson(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 5,
+            'komentar' => 'Penilaian pertama.',
+        ])
+        ->assertCreated();
+
+    $this->actingAs($warga)
+        ->postJson(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 2,
+            'komentar' => 'Penilaian kedua.',
+        ])
+        ->assertStatus(409)
+        ->assertJsonPath('success', false)
+        ->assertJsonPath('message', 'Laporan ini sudah pernah dinilai.');
+
+    $this->actingAs($warga)
+        ->post(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 1,
+        ])
+        ->assertRedirect(route('reports.show', $report->laporan_id))
+        ->assertSessionHas('error', 'Laporan ini sudah pernah dinilai.');
+
+    $this->assertDatabaseCount('ratings', 1);
+    $this->assertDatabaseHas('ratings', [
+        'laporan_id' => $report->laporan_id,
+        'rating' => 5,
+        'komentar' => 'Penilaian pertama.',
+    ]);
+});
+
+test('pengiriman rating untuk laporan yang tidak ditemukan mengembalikan 404', function () {
+    $warga = makeWarga();
+
+    $this->actingAs($warga)
+        ->postJson(route('reports.rating.store', 999999), [
+            'rating' => 5,
+        ])
+        ->assertNotFound()
+        ->assertJsonPath('success', false);
+
+    $this->actingAs($warga)
+        ->post(route('reports.rating.store', 999999), [
+            'rating' => 5,
+        ])
+        ->assertNotFound();
+
+    $this->assertDatabaseCount('ratings', 0);
+});
