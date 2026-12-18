@@ -142,8 +142,8 @@
                     @forelse($reports as $lap)
                     <tr class="hover:bg-slate-50/70 transition-colors {{ $lap->status_laporan === 'Menunggu' ? 'bg-amber-50/30' : '' }}">
                         <!-- ID Laporan -->
-                        <td class="px-5 py-3.5 font-bold text-slate-900 whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
+                        <td class="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap tabular-nums">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80 font-mono text-[11px]">
                                 {{ $lap->kode_laporan }}
                             </span>
                         </td>
