@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Notifikasi;
 use App\Models\TitikSumberAir;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class NotificationService
 {
@@ -51,6 +52,21 @@ class NotificationService
         }
 
         return Notifikasi::create($attributes);
+    }
+
+    /**
+     * Ambil daftar notifikasi dengan filter status baca (is_read).
+     */
+    public function listNotifications(mixed $isRead = null, int $perPage = 15): LengthAwarePaginator
+    {
+        $safePerPage = max(1, min($perPage, 50));
+
+        return Notifikasi::with(['titikAir', 'pengukuran'])
+            ->filterReadStatus($isRead)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->paginate($safePerPage)
+            ->withQueryString();
     }
 
     private function buildWarningMessage(int $titikAirId, string $catatan): string
