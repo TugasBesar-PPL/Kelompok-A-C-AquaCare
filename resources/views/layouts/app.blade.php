@@ -340,10 +340,12 @@
                 <!-- Right Action Bar -->
                 <div class="flex shrink-0 items-center gap-2 md:gap-4">
                     @if(Auth::check() && Auth::user()->isAdmin())
-                    <div class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:bg-slate-200 cursor-pointer sm:flex">
-                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                        <span class="font-semibold">4 notifikasi</span>
-                    </div>
+                    @php($navUnreadNotif = app(\App\Services\NotificationService::class)->unreadCount())
+                    <a href="{{ route('notifications.index') }}"
+                       class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:bg-slate-200 sm:flex">
+                        <span class="w-2 h-2 rounded-full {{ $navUnreadNotif > 0 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500' }}"></span>
+                        <span class="font-semibold">{{ $navUnreadNotif }} notifikasi</span>
+                    </a>
                     @endif
 
                     @auth
