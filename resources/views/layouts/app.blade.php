@@ -168,6 +168,20 @@
                                     {{ \App\Models\JadwalPemeriksaan::where('status_pemeriksaan', 'dijadwalkan')->count() }}
                                 </span>
                             </a>
+
+                            <a href="{{ route('notifications.index') }}"
+                               class="flex items-center justify-between px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('notifications.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-solid fa-bell w-5 text-center text-base"></i>
+                                    <span>Notifikasi</span>
+                                </div>
+                                @php($sidebarUnreadNotif = app(\App\Services\NotificationService::class)->unreadCount())
+                                @if($sidebarUnreadNotif > 0)
+                                    <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ request()->routeIs('notifications.*') ? 'bg-white text-cyan-700' : 'bg-rose-500 text-white' }}">
+                                        {{ $sidebarUnreadNotif }}
+                                    </span>
+                                @endif
+                            </a>
                         </div>
 
                         <div class="pt-3 pb-1">
