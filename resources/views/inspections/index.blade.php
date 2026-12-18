@@ -36,8 +36,8 @@
     </div>
     @endif
 
-    <!-- Information Card: Collision Rule (UC-13) -->
-    <div class="bg-gradient-to-r from-cyan-50 to-blue-50 border border-cyan-200 p-4 rounded-xl flex items-center justify-between gap-4 text-xs text-slate-700">
+    <!-- Information Card: Collision Rule -->
+    <div class="bg-cyan-50/60 border border-cyan-200/80 p-3.5 rounded-lg flex items-center justify-between gap-4 text-xs text-slate-700">
         <div class="flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-cyan-600 text-white flex items-center justify-center shrink-0">
                 <i class="fa-solid fa-shield-halved"></i>
