@@ -24,6 +24,14 @@ function makeAdmin(bool $isActive = true): User
     ]);
 }
 
+function makePetugas(bool $isActive = true): User
+{
+    return User::factory()->create([
+        'role' => 'petugas',
+        'is_active' => $isActive,
+    ]);
+}
+
 function makeRatingRecord(User $warga, int $rating, ?string $komentar, string $createdAt, array $reportOverrides = []): Rating
 {
     $report = makeReportForRating($warga, $reportOverrides);
@@ -520,4 +528,152 @@ test('halaman dan api rating admin menangani empty state tanpa data maupun hasil
         ]))
         ->assertOk()
         ->assertSee('Tidak ada hasil pada periode ini');
+});
+
+// ── Otorisasi Lintas Peran & Integrasi Tampilan Warga (Commit #20) ───────
+
+test('guest ditolak mengakses pengiriman rating maupun ringkasan rating admin', function () {
+    $warga = makeWarga();
+    $report = makeReportForRating($warga);
+
+    $this->postJson(route('reports.rating.store', $report->laporan_id), ['rating' => 5])
+        ->assertUnauthorized();
+
+    $this->post(route('reports.rating.store', $report->laporan_id), ['rating' => 5])
+        ->assertRedirect(route('login'));
+
+    $this->getJson(route('reports.ratings.index'))
+        ->assertUnauthorized();
+
+    $this->get(route('reports.ratings.index'))
+        ->assertRedirect(route('login'));
+});
+
+test('admin dan petugas ditolak mengirim rating laporan warga', function (string $role) {
+    $warga = makeWarga();
+    $report = makeReportForRating($warga);
+    $actor = $role === 'admin' ? makeAdmin() : makePetugas();
+
+    $this->actingAs($actor)
+        ->postJson(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 5,
+            'komentar' => 'Bukan warga.',
+        ])
+        ->assertForbidden();
+
+    $this->actingAs($actor)
+        ->post(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 5,
+        ])
+        ->assertForbidden();
+
+    $this->assertDatabaseCount('ratings', 0);
+})->with(['admin', 'petugas']);
+
+test('warga dan petugas ditolak mengakses halaman dan api ringkasan rating admin', function (string $role) {
+    $actor = $role === 'warga' ? makeWarga() : makePetugas();
+
+    $this->actingAs($actor)
+        ->getJson(route('reports.ratings.index'))
+        ->assertForbidden();
+
+    $this->actingAs($actor)
+        ->get(route('reports.ratings.index'))
+        ->assertForbidden();
+})->with(['warga', 'petugas']);
+
+test('akun warga nonaktif dan admin nonaktif ditolak mengakses endpoint pbi-15', function () {
+    $inactiveWarga = makeWarga(isActive: false);
+    $report = makeReportForRating($inactiveWarga);
+
+    $this->actingAs($inactiveWarga)
+        ->postJson(route('reports.rating.store', $report->laporan_id), [
+            'rating' => 5,
+        ])
+        ->assertForbidden();
+
+    $inactiveAdmin = makeAdmin(isActive: false);
+
+    $this->actingAs($inactiveAdmin)
+        ->getJson(route('reports.ratings.index'))
+        ->assertForbidden();
+
+    $this->actingAs(makeAdmin(isActive: false))
+        ->get(route('reports.ratings.index'))
+        ->assertRedirect(route('login'));
+
+    $this->assertDatabaseCount('ratings', 0);
+});
+
+test('halaman detail laporan warga menampilkan form saat selesai, menyembunyikan saat belum selesai, dan menampilkan read-only setelah dinilai', function () {
+    $warga = makeWarga();
+    $inProgressReport = makeReportForRating($warga, [
+        'status_laporan' => 'Diproses',
+        'tanggal_selesai' => null,
+    ]);
+    $completedReport = makeReportForRating($warga);
+
+    // Belum selesai: form dan ringkasan tidak muncul
+    $this->actingAs($warga)
+        ->get(route('reports.show', $inProgressReport->laporan_id))
+        ->assertOk()
+        ->assertDontSee('Beri Penilaian Penanganan Laporan')
+        ->assertDontSee('Penilaian Anda');
+
+    // Sudah selesai & belum dinilai: form muncul
+    $this->actingAs($warga)
+        ->get(route('reports.show', $completedReport->laporan_id))
+        ->assertOk()
+        ->assertSee('Beri Penilaian Penanganan Laporan')
+        ->assertSee('Kirim Penilaian')
+        ->assertDontSee('Sudah Dinilai');
+
+    // Kirim rating lalu periksa tampilan read-only
+    $this->actingAs($warga)
+        ->post(route('reports.rating.store', $completedReport->laporan_id), [
+            'rating' => 5,
+            'komentar' => 'Sangat responsif!',
+        ])
+        ->assertRedirect(route('reports.show', $completedReport->laporan_id));
+
+    $this->actingAs($warga)
+        ->get(route('reports.show', $completedReport->laporan_id))
+        ->assertOk()
+        ->assertSee('Penilaian Anda')
+        ->assertSee('Sudah Dinilai')
+        ->assertSee('5/5')
+        ->assertSee('Sangat responsif!')
+        ->assertDontSee('Kirim Penilaian');
+});
+
+test('halaman daftar laporan warga menampilkan badge beri penilaian dan sudah dinilai sesuai status rating', function () {
+    $warga = makeWarga();
+
+    makeReportForRating($warga, [
+        'status_laporan' => 'Menunggu',
+        'tanggal_selesai' => null,
+        'kategori_masalah' => 'Laporan Menunggu',
+    ]);
+    $unratedCompleted = makeReportForRating($warga, [
+        'kategori_masalah' => 'Laporan Selesai Belum Dinilai',
+    ]);
+    $ratedCompleted = makeReportForRating($warga, [
+        'kategori_masalah' => 'Laporan Selesai Sudah Dinilai',
+    ]);
+
+    Rating::query()->create([
+        'laporan_id' => $ratedCompleted->laporan_id,
+        'user_id' => $warga->id,
+        'rating' => 4,
+        'komentar' => 'Sudah oke.',
+    ]);
+
+    $this->actingAs($warga)
+        ->get(route('reports.index'))
+        ->assertOk()
+        ->assertSee('Penilaian')
+        ->assertSee('Beri Penilaian')
+        ->assertSee('Sudah Dinilai 4/5')
+        ->assertSee(route('reports.show', $unratedCompleted->laporan_id) . '#rating-section', false)
+        ->assertSee(route('reports.show', $ratedCompleted->laporan_id) . '#rating-section', false);
 });
