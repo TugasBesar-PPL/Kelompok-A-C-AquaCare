@@ -118,9 +118,6 @@
             <div class="text-[11px] text-slate-500 whitespace-nowrap ml-auto tabular-nums">
                 Menampilkan <strong class="text-slate-800">{{ $reports->total() }}</strong> laporan
             </div>
-            <button type="submit" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold rounded-lg transition-colors">
-                Filter
-            </button>
         </form>
     </div>
 
