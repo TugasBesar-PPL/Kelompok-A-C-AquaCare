@@ -159,3 +159,103 @@ test('notification service ignores non-tidak-layak status and avoids duplicate p
         ->and($second->id)->toBe($first->id)
         ->and(Notifikasi::count())->toBe(1);
 });
+
+test('admin can list, filter by is_read, and mark notifications as read via web and api', function () {
+    $admin = makeNotificationUser('admin', 'admin_notif@aquacare.id');
+    $pointA = makeNotificationWaterPoint('ST-61', 'Sumur Utara');
+    $pointB = makeNotificationWaterPoint('ST-62', 'Sumur Selatan');
+
+    $unread = Notifikasi::create([
+        'titik_air_id' => $pointA->titik_air_id,
+        'status' => 'Tidak Layak',
+        'pesan' => 'Peringatan ST-61 tidak layak.',
+        'is_read' => false,
+    ]);
+
+    $read = Notifikasi::create([
+        'titik_air_id' => $pointB->titik_air_id,
+        'status' => 'Tidak Layak',
+        'pesan' => 'Peringatan ST-62 sudah ditangani.',
+        'is_read' => true,
+        'read_at' => now()->subHour(),
+    ]);
+
+    // Web UI menampilkan list dan badge unread
+    $this->actingAs($admin)
+        ->get('/notifications')
+        ->assertOk()
+        ->assertViewIs('notifications.index')
+        ->assertSee('Notifikasi Air Tidak Layak')
+        ->assertSee('Peringatan ST-61 tidak layak.')
+        ->assertSee('1 notifikasi');
+
+    // JSON API tanpa filter mengembalikan seluruh data (2) dan unread_count (1)
+    $this->actingAs($admin)
+        ->getJson('/notifications')
+        ->assertOk()
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('unread_count', 1)
+        ->assertJsonStructure([
+            'data' => [
+                '*' => ['id', 'water_point_id', 'pesan', 'is_read', 'created_at'],
+            ],
+            'unread_count',
+        ]);
+
+    // Filter is_read=0 hanya mengembalikan unread
+    $this->actingAs($admin)
+        ->getJson('/notifications?is_read=0')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $unread->id)
+        ->assertJsonPath('data.0.is_read', false);
+
+    // Filter is_read=1 hanya mengembalikan read
+    $this->actingAs($admin)
+        ->getJson('/notifications?is_read=1')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.id', $read->id)
+        ->assertJsonPath('data.0.is_read', true);
+
+    // PATCH /notifications/{id}/read menandai notifikasi telah dibaca
+    $this->actingAs($admin)
+        ->patchJson("/notifications/{$unread->id}/read")
+        ->assertOk()
+        ->assertJsonPath('success', true)
+        ->assertJsonPath('data.is_read', true)
+        ->assertJsonPath('unread_count', 0);
+
+    $unread->refresh();
+    expect($unread->is_read)->toBeTrue()
+        ->and($unread->read_at)->not->toBeNull();
+
+    // Dashboard summary ikut mencerminkan unread_count = 0
+    $this->actingAs($admin)
+        ->getJson('/dashboard/summary')
+        ->assertOk()
+        ->assertJsonPath('notifikasi_belum_dibaca', 0);
+});
+
+test('admin can mark all unread notifications as read and view empty state safely', function () {
+    $admin = makeNotificationUser('admin', 'admin_empty_notif@aquacare.id');
+
+    $this->actingAs($admin)
+        ->get('/notifications')
+        ->assertOk()
+        ->assertSee('Belum ada notifikasi peringatan');
+
+    $point = makeNotificationWaterPoint('ST-70', 'Sumur Timur');
+    Notifikasi::create([
+        'titik_air_id' => $point->titik_air_id,
+        'status' => 'Tidak Layak',
+        'pesan' => 'Peringatan batch 1',
+        'is_read' => false,
+    ]);
+
+    $this->actingAs($admin)
+        ->patch('/notifications/read-all')
+        ->assertRedirect();
+
+    expect(Notifikasi::unread()->count())->toBe(0);
+});
