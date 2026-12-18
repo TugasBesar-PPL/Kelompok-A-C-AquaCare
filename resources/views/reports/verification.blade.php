@@ -227,6 +227,7 @@
                                     <form method="POST" action="{{ route('reports.priority.update', $lap->laporan_id) }}" class="mt-1 inline-flex items-center gap-1.5">
                                         @csrf
                                         @method('PATCH')
+                                        <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-500' : ($lap->prioritas === 'Sedang' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
                                         <select name="prioritas" onchange="this.form.submit()"
                                                 class="px-2 py-0.5 rounded text-[10px] font-semibold border cursor-pointer focus:outline-none focus:ring-1 focus:ring-cyan-500
                                                     {{ $lap->prioritas === 'Tinggi' ? 'bg-red-100 text-red-700 border-red-200' : ($lap->prioritas === 'Sedang' ? 'bg-orange-100 text-orange-700 border-orange-200' : 'bg-emerald-100 text-emerald-700 border-emerald-200') }}">
