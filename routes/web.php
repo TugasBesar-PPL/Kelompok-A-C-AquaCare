@@ -10,6 +10,7 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InspectionController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\WaterQualityExportController;
 use App\Models\User;
@@ -81,6 +82,13 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
     Route::get('/dashboard/latest-measurements', [DashboardController::class, 'latestMeasurements'])->name('dashboard.latest-measurements');
+});
+
+// Notifikasi Peringatan Air Tidak Layak (PBI-11).
+Route::middleware(['auth', 'role:admin'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::patch('/read-all', [NotificationController::class, 'markAllAsRead'])->name('read-all');
+    Route::patch('/{id}/read', [NotificationController::class, 'markAsRead'])->whereNumber('id')->name('read');
 });
 
 // Jadwal Pemeriksaan (PBI-09)

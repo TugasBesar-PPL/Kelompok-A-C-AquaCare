@@ -168,6 +168,20 @@
                                     {{ \App\Models\JadwalPemeriksaan::where('status_pemeriksaan', 'dijadwalkan')->count() }}
                                 </span>
                             </a>
+
+                            <a href="{{ route('notifications.index') }}"
+                               class="flex items-center justify-between px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('notifications.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-solid fa-bell w-5 text-center text-base"></i>
+                                    <span>Notifikasi</span>
+                                </div>
+                                @php($sidebarUnreadNotif = app(\App\Services\NotificationService::class)->unreadCount())
+                                @if($sidebarUnreadNotif > 0)
+                                    <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ request()->routeIs('notifications.*') ? 'bg-white text-cyan-700' : 'bg-rose-500 text-white' }}">
+                                        {{ $sidebarUnreadNotif }}
+                                    </span>
+                                @endif
+                            </a>
                         </div>
 
                         <div class="pt-3 pb-1">
@@ -326,10 +340,12 @@
                 <!-- Right Action Bar -->
                 <div class="flex shrink-0 items-center gap-2 md:gap-4">
                     @if(Auth::check() && Auth::user()->isAdmin())
-                    <div class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:bg-slate-200 cursor-pointer sm:flex">
-                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                        <span class="font-semibold">4 notifikasi</span>
-                    </div>
+                    @php($navUnreadNotif = app(\App\Services\NotificationService::class)->unreadCount())
+                    <a href="{{ route('notifications.index') }}"
+                       class="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-3 py-1.5 text-xs text-slate-700 transition-colors hover:bg-slate-200 sm:flex">
+                        <span class="w-2 h-2 rounded-full {{ $navUnreadNotif > 0 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500' }}"></span>
+                        <span class="font-semibold">{{ $navUnreadNotif }} notifikasi</span>
+                    </a>
                     @endif
 
                     @auth

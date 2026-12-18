@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\LaporanMasalahAir;
+use App\Models\Notifikasi;
 use App\Models\PengukuranKualitasAir;
 use App\Models\TitikSumberAir;
 use App\Models\User;
@@ -74,7 +75,7 @@ test('dashboard computes accurate water point summary from latest measurements a
         'status_kelayakan' => 'Layak',
     ]);
 
-    PengukuranKualitasAir::create([
+    $pengukuranSt1TidakLayak = PengukuranKualitasAir::create([
         'titik_air_id' => $st1->titik_air_id,
         'petugas_id' => $petugas->id,
         'tanggal_pengukuran' => now()->subHour(),
@@ -84,6 +85,23 @@ test('dashboard computes accurate water point summary from latest measurements a
         'suhu' => 27.0,
         'sisa_klor' => 0.05,
         'status_kelayakan' => 'Tidak Layak',
+    ]);
+
+    // 1 notifikasi belum dibaca + 1 notifikasi sudah dibaca (hanya unread yang dihitung)
+    Notifikasi::create([
+        'titik_air_id' => $st1->titik_air_id,
+        'pengukuran_id' => $pengukuranSt1TidakLayak->pengukuran_id,
+        'status' => 'Tidak Layak',
+        'pesan' => 'Peringatan uji dashboard ST-01 tidak layak.',
+        'is_read' => false,
+    ]);
+
+    Notifikasi::create([
+        'titik_air_id' => $st2->titik_air_id,
+        'status' => 'Tidak Layak',
+        'pesan' => 'Peringatan lama sudah dibaca.',
+        'is_read' => true,
+        'read_at' => now()->subHour(),
     ]);
 
     PengukuranKualitasAir::create([
@@ -149,7 +167,7 @@ test('dashboard computes accurate water point summary from latest measurements a
             'laporan_diproses' => 2,
             'laporan_aktif' => 3,
             'laporan_selesai' => 1,
-            'notifikasi_belum_dibaca' => 2,
+            'notifikasi_belum_dibaca' => 1,
         ]);
 });
 
