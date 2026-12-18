@@ -271,10 +271,25 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="9" class="px-5 py-12 text-center text-slate-400">
-                            <i class="fa-solid fa-folder-open text-3xl mb-2 text-slate-300"></i>
-                            <p class="font-semibold">Tidak ada laporan dengan status ini.</p>
-                            <p class="text-[11px] text-slate-400">Pilih tab status lain atau ubah kata kunci pencarian.</p>
+                        <td colspan="9" class="px-5 py-12 text-center">
+                            <div class="max-w-sm mx-auto space-y-2">
+                                <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                                    <i class="fa-solid fa-inbox text-base"></i>
+                                </div>
+                                <p class="font-semibold text-slate-700 text-sm">Tidak ada laporan yang cocok</p>
+                                <p class="text-xs text-slate-500">
+                                    Coba ubah kata kunci pencarian atau pilih status laporan lainnya.
+                                </p>
+                                @if($hasActiveFilter)
+                                    <div class="pt-1">
+                                        <a href="{{ route(request()->routeIs('admin.reports.index') ? 'admin.reports.index' : 'reports.verification') }}"
+                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors">
+                                            <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                                            <span>Hapus Filter</span>
+                                        </a>
+                                    </div>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @endforelse
