@@ -203,4 +203,60 @@ class PbiValidationTest extends TestCase
             ->assertOk()
             ->assertDontSee('Draft Rahasia API');
     }
+
+    public function test_pbi12_portal_warga_can_search_published_content(): void
+    {
+        Pengumuman::create([
+            'admin_id' => 1,
+            'judul' => 'Panduan Filtrasi Air Sumur',
+            'isi' => 'Gunakan karbon aktif untuk menyaring bau.',
+            'kategori' => 'edukasi',
+            'status_publikasi' => 'published',
+            'tanggal_publikasi' => now(),
+        ]);
+
+        Pengumuman::create([
+            'admin_id' => 1,
+            'judul' => 'Perbaikan Pipa Utama RW 04',
+            'isi' => 'Aliran dihentikan sementara.',
+            'kategori' => 'pengumuman',
+            'status_publikasi' => 'published',
+            'tanggal_publikasi' => now(),
+        ]);
+
+        $this->get('/edukasi?q=Filtrasi')
+            ->assertOk()
+            ->assertSee('Panduan Filtrasi Air Sumur')
+            ->assertDontSee('Perbaikan Pipa Utama RW 04');
+    }
+
+    public function test_pbi01_admin_can_filter_water_points_by_wilayah_and_status(): void
+    {
+        TitikSumberAir::create([
+            'kode_titik' => 'ST-91',
+            'nama' => 'Sumur Filter Layak',
+            'jenis' => 'Sumur Bor',
+            'alamat' => 'Jl. Mawar No. 1',
+            'wilayah' => 'RW 08',
+            'latitude' => -6.974500,
+            'longitude' => 107.630100,
+            'status_terkini' => 'Layak',
+        ]);
+
+        TitikSumberAir::create([
+            'kode_titik' => 'ST-92',
+            'nama' => 'Sumur Filter Waspada',
+            'jenis' => 'Sumur Gali',
+            'alamat' => 'Jl. Mawar No. 2',
+            'wilayah' => 'RW 09',
+            'latitude' => -6.975500,
+            'longitude' => 107.631100,
+            'status_terkini' => 'Waspada',
+        ]);
+
+        $this->get('/admin/water-points?wilayah=RW+08&status=Layak')
+            ->assertOk()
+            ->assertSee('Sumur Filter Layak')
+            ->assertDontSee('Sumur Filter Waspada');
+    }
 }

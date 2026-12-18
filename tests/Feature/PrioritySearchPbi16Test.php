@@ -122,3 +122,14 @@ test('admin cannot set priority on menunggu, ditolak, or selesai reports', funct
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['prioritas']);
 })->with(['Menunggu', 'Ditolak', 'Selesai']);
+
+test('admin web reports view shows reset filter and empty state when no results match', function () {
+    $admin = User::factory()->create(['role' => 'admin', 'is_active' => true]);
+
+    $response = $this->actingAs($admin)->get('/reports?q=TidakAdaDataSepertiIni');
+
+    $response->assertOk()
+        ->assertSee('Reset Filter')
+        ->assertSee('Tidak ada laporan yang cocok')
+        ->assertSee('Hapus Filter');
+});
