@@ -73,3 +73,10 @@ php artisan db:seed
 - **Admin Kelola Pengumuman (PBI-12)**: `http://localhost:8000/admin/announcements`
 - **REST API Titik Air**: `http://localhost:8000/api/water-points`
 - **REST API Pengumuman**: `http://localhost:8000/api/announcements`
+- **Peta Sebaran Titik Air (PBI-10)**: `http://localhost:8000/peta-titik-air`
+
+### 4. Pengujian Otomatis (Automated Tests):
+```bash
+php artisan test --filter=PbiValidationTest
+php artisan test --filter=WaterPointMapTest
+```
