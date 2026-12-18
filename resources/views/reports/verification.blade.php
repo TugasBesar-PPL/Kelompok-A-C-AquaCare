@@ -40,7 +40,7 @@
     @endif
 
     <!-- Page Header -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-white px-5 py-4 rounded-lg border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Verifikasi & Penugasan Laporan Warga</h1>
             <p class="text-xs text-slate-500 mt-1 max-w-2xl">
