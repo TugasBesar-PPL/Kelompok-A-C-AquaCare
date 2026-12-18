@@ -75,79 +75,8 @@ class VerificationController extends Controller
             'alasan_penolakan.min' => 'Alasan penolakan minimal 5 karakter.',
         ]);
 
-        $adminUser = Auth::user() ?? User::where('role', 'admin')->first();
-        $adminId = $adminUser ? $adminUser->id : 1;
-
-        if ($validated['keputusan'] === 'diterima') {
-            // Validasi UC-11 Alur Alternatif A2: Terima tanpa memilih petugas atau petugas nonaktif ditolak
-            $officer = User::find($validated['officer_id']);
-
-            if (!$officer || $officer->role !== 'petugas') {
-                throw ValidationException::withMessages([
-                    'officer_id' => ['Pengguna yang dipilih bukan petugas lapangan yang sah.'],
-                ]);
-            }
-
-            if (!$officer->is_active) {
-                throw ValidationException::withMessages([
-                    'officer_id' => ['Petugas yang dipilih sedang nonaktif. Silakan pilih petugas yang aktif.'],
-                ]);
-            }
-
-            // Update status dan simpan penugasan
-            $report->status_laporan = 'Ditugaskan';
-            $report->admin_verifikator_id = $adminId;
-            $report->petugas_id = $officer->id;
-            $report->tanggal_ditugaskan = now();
-
-            if (!empty($validated['prioritas'])) {
-                $report->prioritas = $validated['prioritas'];
-            } elseif (empty($report->prioritas)) {
-                $report->prioritas = 'Sedang'; // Default prioritas
-            }
-
-            if (!empty($validated['catatan'])) {
-                $report->catatan_verifikasi = $validated['catatan'];
-            }
-
-            $report->save();
-
-            // PBI-17: Catat ke Audit Log
-            AuditLog::createAuditLog(
-                $adminId,
-                'Verifikasi Laporan Diterima',
-                'laporan_masalah_air',
-                $report->kode_laporan,
-                "Laporan {$report->kode_laporan} diterima dan ditugaskan kepada petugas {$officer->name} dengan prioritas {$report->prioritas}."
-            );
-
-            $message = "Laporan {$report->kode_laporan} berhasil diverifikasi dan ditugaskan kepada petugas {$officer->name}.";
-
-        } else {
-            // Keputusan: Ditolak (UC-11 Alur Alternatif A1: Wajib mengisi alasan penolakan)
-            if (empty(trim($validated['alasan_penolakan'] ?? ''))) {
-                throw ValidationException::withMessages([
-                    'alasan_penolakan' => ['Alasan penolakan wajib diisi.'],
-                ]);
-            }
-
-            $report->status_laporan = 'Ditolak';
-            $report->admin_verifikator_id = $adminId;
-            $report->petugas_id = null;
-            $report->catatan_verifikasi = $validated['alasan_penolakan'];
-            $report->save();
-
-            // PBI-17: Catat ke Audit Log
-            AuditLog::createAuditLog(
-                $adminId,
-                'Verifikasi Laporan Ditolak',
-                'laporan_masalah_air',
-                $report->kode_laporan,
-                "Laporan {$report->kode_laporan} ditolak. Alasan: {$validated['alasan_penolakan']}"
-            );
-
-            $message = "Laporan {$report->kode_laporan} telah ditolak. Alasan penolakan telah tercatat.";
-        }
+        $adminId = Auth::id() ?? User::where('role', 'admin')->value('id');
+        $message = $this->verificationService->verifyReport($report, $validated, $adminId);
 
         if ($request->wantsJson()) {
             return response()->json([
