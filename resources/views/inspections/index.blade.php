@@ -89,7 +89,7 @@
             </select>
 
             @if(!$isPetugasOnly)
-            <select name="officer_id" onchange="this.form.submit()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-cyan-500">
+            <select name="officer_id" onchange="this.form.submit()" class="text-xs px-2.5 py-1.5 rounded-md border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-cyan-500">
                 <option value="">Semua Petugas</option>
                 @foreach($semuaPetugas as $p)
                     <option value="{{ $p->id }}" {{ request('officer_id') == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
