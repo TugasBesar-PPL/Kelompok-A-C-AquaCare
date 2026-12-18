@@ -64,7 +64,8 @@ class VerificationController extends Controller
         $validated = $request->validate([
             'keputusan' => 'required|in:diterima,ditolak',
             'officer_id' => 'required_if:keputusan,diterima|nullable|exists:users,id',
-            'prioritas' => 'nullable|in:Tinggi,Sedang,Rendah',
+            'prioritas' => 'nullable|in:Rendah,Sedang,Tinggi',
+            'catatan_verifikasi' => 'nullable|string|max:1000',
             'catatan' => 'nullable|string|max:1000',
             'alasan_penolakan' => 'required_if:keputusan,ditolak|nullable|string|min:5|max:1000',
         ], [
