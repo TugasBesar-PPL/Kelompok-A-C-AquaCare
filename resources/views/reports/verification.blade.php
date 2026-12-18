@@ -4,7 +4,40 @@
 @section('breadcrumb', 'Verifikasi Laporan')
 
 @section('content')
-<div class="space-y-6">
+@php
+    $hasActiveFilter = request()->filled('q')
+        || (request()->filled('kategori') && request('kategori') !== 'all')
+        || (request()->filled('prioritas') && request('prioritas') !== 'all')
+        || request()->filled('from')
+        || request()->filled('to')
+        || (request()->routeIs('admin.reports.index') && $status !== 'all');
+    $currentAction = request()->routeIs('admin.reports.index') ? route('admin.reports.index') : route('reports.verification');
+@endphp
+<div class="space-y-4">
+
+    @if(session('success'))
+    <div id="flash-toast" class="flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs transition-opacity duration-300">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="font-medium">{{ session('success') }}</span>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 p-0.5">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    @endif
+
+    @if($errors->any())
+    <div id="flash-error" class="flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="font-medium">{{ $errors->first() }}</span>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 p-0.5">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    @endif
 
     <!-- Page Header -->
     <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
