@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Notifikasi;
 use App\Services\NotificationService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -43,6 +44,45 @@ class NotificationController extends Controller
             'totalCount' => Notifikasi::count(),
             'selectedIsRead' => $isRead,
         ]);
+    }
+
+    /**
+     * Tandai satu notifikasi telah dibaca (PATCH /notifications/{id}/read).
+     */
+    public function markAsRead(Request $request, int $id): JsonResponse|RedirectResponse
+    {
+        $notifikasi = $this->notificationService->markAsRead($id);
+        $notifikasi->loadMissing('titikAir');
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'data' => $this->formatNotification($notifikasi),
+                'unread_count' => $this->notificationService->unreadCount(),
+            ]);
+        }
+
+        return back()->with('success', 'Notifikasi berhasil ditandai telah dibaca.');
+    }
+
+    /**
+     * Tandai semua notifikasi yang belum dibaca sebagai telah dibaca.
+     */
+    public function markAllAsRead(Request $request): JsonResponse|RedirectResponse
+    {
+        $updated = $this->notificationService->markAllAsRead();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'updated' => $updated,
+                'unread_count' => 0,
+            ]);
+        }
+
+        return back()->with('success', $updated > 0
+            ? "{$updated} notifikasi ditandai telah dibaca."
+            : 'Semua notifikasi sudah berstatus dibaca.');
     }
 
     /**
