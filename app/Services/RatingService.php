@@ -217,7 +217,7 @@ class RatingService
             'rating'           => (int) $rating->rating,
             'komentar'         => $rating->komentar,
             'created_at'       => $rating->created_at?->toIso8601String(),
-            'created_at_date'  => $rating->created_at?->translatedFormat('d M Y'),
+            'created_at_date'  => $rating->created_at?->copy()->locale('id')->translatedFormat('d M Y'),
             'created_at_time'  => $rating->created_at?->format('H:i'),
         ];
     }

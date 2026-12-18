@@ -5,13 +5,13 @@
     $filters = $summary['filters'] ?? ['from' => null, 'to' => null];
 
     if ($filters['from'] && $filters['to']) {
-        $periodeLabel = \Carbon\Carbon::parse($filters['from'])->translatedFormat('d M Y')
+        $periodeLabel = \Carbon\Carbon::parse($filters['from'])->locale('id')->translatedFormat('d M Y')
             . ' – '
-            . \Carbon\Carbon::parse($filters['to'])->translatedFormat('d M Y');
+            . \Carbon\Carbon::parse($filters['to'])->locale('id')->translatedFormat('d M Y');
     } elseif ($filters['from']) {
-        $periodeLabel = 'Mulai ' . \Carbon\Carbon::parse($filters['from'])->translatedFormat('d M Y');
+        $periodeLabel = 'Mulai ' . \Carbon\Carbon::parse($filters['from'])->locale('id')->translatedFormat('d M Y');
     } elseif ($filters['to']) {
-        $periodeLabel = 'Sampai ' . \Carbon\Carbon::parse($filters['to'])->translatedFormat('d M Y');
+        $periodeLabel = 'Sampai ' . \Carbon\Carbon::parse($filters['to'])->locale('id')->translatedFormat('d M Y');
     } else {
         $periodeLabel = 'Semua Periode';
     }

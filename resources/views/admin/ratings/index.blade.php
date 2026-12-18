@@ -14,13 +14,13 @@
 
     $activeRangeLabel = null;
     if ($filters['from'] && $filters['to']) {
-        $activeRangeLabel = \Carbon\Carbon::parse($filters['from'])->translatedFormat('d M Y')
+        $activeRangeLabel = \Carbon\Carbon::parse($filters['from'])->locale('id')->translatedFormat('d M Y')
             . ' – '
-            . \Carbon\Carbon::parse($filters['to'])->translatedFormat('d M Y');
+            . \Carbon\Carbon::parse($filters['to'])->locale('id')->translatedFormat('d M Y');
     } elseif ($filters['from']) {
-        $activeRangeLabel = 'Mulai ' . \Carbon\Carbon::parse($filters['from'])->translatedFormat('d M Y');
+        $activeRangeLabel = 'Mulai ' . \Carbon\Carbon::parse($filters['from'])->locale('id')->translatedFormat('d M Y');
     } elseif ($filters['to']) {
-        $activeRangeLabel = 'Sampai ' . \Carbon\Carbon::parse($filters['to'])->translatedFormat('d M Y');
+        $activeRangeLabel = 'Sampai ' . \Carbon\Carbon::parse($filters['to'])->locale('id')->translatedFormat('d M Y');
     }
 @endphp
 
@@ -173,7 +173,53 @@
                 @endif
             </div>
         @else
-            <div class="overflow-x-auto">
+            {{-- Tampilan Kartu Responsif (Mobile) --}}
+            <div class="md:hidden divide-y divide-slate-100">
+                @foreach ($rows as $row)
+                    @php
+                        $wargaName = $row['warga']['name'] ?? 'Warga';
+                        $score = (int) ($row['rating'] ?? 0);
+                        $scoreBadge = match (true) {
+                            $score >= 4 => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                            $score === 3 => 'bg-amber-50 text-amber-800 border-amber-200',
+                            default => 'bg-rose-50 text-rose-700 border-rose-200',
+                        };
+                    @endphp
+                    <article class="p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <a href="{{ route('reports.verification.show', $row['laporan_id']) }}"
+                                   class="text-xs font-bold text-cyan-700 hover:underline">
+                                    {{ $row['kode_laporan'] ?? '#' . $row['laporan_id'] }}
+                                </a>
+                                <p class="text-[11px] text-slate-500">
+                                    {{ $wargaName }} · {{ $row['kategori_masalah'] ?? '—' }}
+                                </p>
+                            </div>
+                            <span class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-bold shrink-0 {{ $scoreBadge }}">
+                                <i class="fa-solid fa-star text-[10px] text-amber-500"></i>
+                                {{ $score }}/5
+                            </span>
+                        </div>
+
+                        @if (filled($row['komentar'] ?? null))
+                            <p class="text-xs leading-5 text-slate-700 whitespace-pre-line break-words">{{ $row['komentar'] }}</p>
+                        @else
+                            <p class="text-xs italic text-slate-400">Tanpa komentar</p>
+                        @endif
+
+                        <p class="text-[11px] text-slate-400">
+                            {{ $row['created_at_date'] ?? '—' }}
+                            @if (! empty($row['created_at_time']))
+                                · {{ $row['created_at_time'] }} WIB
+                            @endif
+                        </p>
+                    </article>
+                @endforeach
+            </div>
+
+            {{-- Tampilan Tabel (Desktop & Tablet) --}}
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full min-w-[780px] text-left border-collapse">
                     <thead>
                         <tr class="border-b border-slate-200/80 bg-slate-50/60 text-slate-600">
@@ -204,7 +250,7 @@
                                     </div>
                                     @if (! empty($row['created_at_time']))
                                         <div class="text-[11px] text-slate-400">
-                                            {{ $row['created_at_time'] }}
+                                            {{ $row['created_at_time'] }} WIB
                                         </div>
                                     @endif
                                 </td>

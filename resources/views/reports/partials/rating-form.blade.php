@@ -106,9 +106,10 @@
             </p>
 
             <button type="submit"
-                    class="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/40">
-                <i class="fa-solid fa-paper-plane text-xs"></i>
-                Kirim Penilaian
+                    data-rating-submit
+                    class="inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 disabled:cursor-not-allowed disabled:opacity-60">
+                <i class="fa-solid fa-paper-plane text-xs" data-rating-submit-icon></i>
+                <span data-rating-submit-text>Kirim Penilaian</span>
             </button>
         </div>
     </form>
@@ -172,5 +173,21 @@
             commentInput.addEventListener('input', updateCount);
             updateCount();
         }
+
+        form.addEventListener('submit', () => {
+            const submitBtn = form.querySelector('[data-rating-submit]');
+            const submitIcon = form.querySelector('[data-rating-submit-icon]');
+            const submitText = form.querySelector('[data-rating-submit-text]');
+
+            if (submitBtn && !submitBtn.disabled) {
+                submitBtn.disabled = true;
+                if (submitIcon) {
+                    submitIcon.className = 'fa-solid fa-spinner fa-spin text-xs';
+                }
+                if (submitText) {
+                    submitText.textContent = 'Mengirim...';
+                }
+            }
+        });
     })();
 </script>

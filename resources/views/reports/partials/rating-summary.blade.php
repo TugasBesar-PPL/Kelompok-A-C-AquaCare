@@ -57,7 +57,7 @@
                 Komentar Anda
             </p>
             @if (filled($rating->komentar))
-                <p class="whitespace-pre-line text-sm leading-6 text-slate-700">{{ $rating->komentar }}</p>
+                <p class="whitespace-pre-line break-words text-sm leading-6 text-slate-700">{{ $rating->komentar }}</p>
             @else
                 <p class="text-sm italic text-slate-400">Tidak ada komentar tambahan yang disertakan.</p>
             @endif
