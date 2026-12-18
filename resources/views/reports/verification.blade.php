@@ -64,35 +64,23 @@
         </div>
     </div>
 
-    <!-- Filter Tabs & Search Bar -->
-    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-
-        <!-- Filter Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-            <a href="{{ route('reports.verification', ['status' => 'Menunggu']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap {{ $status === 'Menunggu' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Menunggu ({{ $counts['Menunggu'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'all']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Semua Laporan ({{ $counts['all'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'Ditugaskan']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Ditugaskan' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Ditugaskan ({{ $counts['Ditugaskan'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'Diproses']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Diproses' ? 'bg-cyan-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Diproses ({{ $counts['Diproses'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'Selesai']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Selesai' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Selesai ({{ $counts['Selesai'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'Ditolak']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Ditolak' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Ditolak ({{ $counts['Ditolak'] }})
-            </a>
+    <!-- Compact Single-Row Filter & Search Toolbar (PBI-16) -->
+    <div class="bg-white p-3.5 rounded-lg border border-slate-200 space-y-3">
+        <!-- Status Tabs -->
+        <div class="flex items-center gap-1 overflow-x-auto pb-2 border-b border-slate-100">
+            @foreach([
+                'Menunggu' => 'Menunggu',
+                'all' => 'Semua Laporan',
+                'Ditugaskan' => 'Ditugaskan',
+                'Diproses' => 'Diproses',
+                'Selesai' => 'Selesai',
+                'Ditolak' => 'Ditolak',
+            ] as $tabKey => $tabLabel)
+                <a href="{{ route(request()->routeIs('admin.reports.index') ? 'admin.reports.index' : 'reports.verification', array_merge(request()->except('page'), ['status' => $tabKey])) }}"
+                   class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap tabular-nums {{ $status === $tabKey ? 'bg-cyan-50 text-cyan-700 border border-cyan-200 font-semibold' : 'text-slate-600 hover:bg-slate-50 border border-transparent' }}">
+                    {{ $tabLabel }} <span class="text-[11px] opacity-75">({{ $counts[$tabKey] }})</span>
+                </a>
+            @endforeach
         </div>
 
         <!-- Search & Filter Bar (PBI-16) -->
