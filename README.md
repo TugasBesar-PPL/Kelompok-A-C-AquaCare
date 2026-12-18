@@ -109,11 +109,11 @@ Buka browser pada alamat: **`http://127.0.0.1:8000`**
 | **PBI-10** | Peta Sebaran Titik Air (Leaflet) | Fadhlan | Sprint 2 | ⏳ Menyusul Sprint 2 |
 | **PBI-11** | Notifikasi Peringatan Air Tidak Layak | Arrival | Sprint 2 | ⏳ Menyusul Sprint 2 |
 | **PBI-12** | Pengumuman dan Edukasi Air Bersih | Fadhlan | Sprint 1 | ✅ Terintegrasi (Portal Warga & Admin) |
-| **PBI-13** | Ekspor Laporan Kualitas Air (PDF/Excel) | Raqie | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-13** | Ekspor Laporan Kualitas Air (PDF/Excel) | Raqie | Sprint 2 | ✅ Terintegrasi (Pratinjau, PDF & XLSX) |
 | **PBI-14** | Statistik Laporan Warga | Fauzan | Sprint 2 | ⏳ Menyusul Sprint 2 |
-| **PBI-15** | Penilaian Kepuasan Layanan Warga | Raqie | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-15** | Penilaian Kepuasan Layanan Warga | Raqie | Sprint 2 | ✅ Terintegrasi (Rating Warga & Ringkasan Admin) |
 | **PBI-16** | Prioritas dan Pencarian Laporan | Fathir | Sprint 2 | ⏳ Menyusul Sprint 2 |
-| **PBI-17** | Log Aktivitas Sistem (*Audit Trail*) | Raqie | Sprint 1 | ⏳ Proses Integrasi |
+| **PBI-17** | Log Aktivitas Sistem (*Audit Trail*) | Raqie | Sprint 1 | ✅ Terintegrasi (Web View & JSON API) |
 | **PBI-18** | Pengaturan Standar Baku Mutu Parameter Air | Arrival | Sprint 1 | ✅ Terintegrasi (Versioned Limits) |
 
 ---
@@ -133,6 +133,10 @@ Buka browser pada alamat: **`http://127.0.0.1:8000`**
 | **Pengguna** | Kelola Akun & Hak Akses | `/admin/users` | Admin |
 | **Konten** | Kelola Pengumuman & Edukasi | `/admin/announcements` | Admin |
 | **Warga** | Portal Informasi & Edukasi | `/edukasi` | Publik / Warga |
+| | Kirim Penilaian Kepuasan (PBI-15) | `POST /reports/{id}/rating` | Warga |
+| **Evaluasi & Audit** | Ringkasan Kepuasan Warga (PBI-15) | `GET /reports/ratings` | Admin |
+| | Pratinjau & Ekspor Kualitas Air (PBI-13) | `/exports/water-quality/preview`, `/exports/water-quality` | Admin |
+| | Log Aktivitas Sistem (PBI-17) | `/admin/audit-logs`, `/api/audit-logs` | Admin |
 | **REST API** | API Titik Sumber Air | `/api/water-points` | Authorized |
 | | API Pengumuman | `/api/announcements` | Authorized |
 | | API Baku Mutu Air | `/water-standards` | Authorized |

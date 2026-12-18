@@ -99,6 +99,14 @@
             </dl>
         </section>
 
+        @if ($ratingsAvailable ?? false)
+            @if ($report->rating)
+                @include('reports.partials.rating-summary', ['rating' => $report->rating])
+            @elseif ($canRate ?? false)
+                @include('reports.partials.rating-form', ['report' => $report])
+            @endif
+        @endif
+
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-8">
             <h2 class="mb-6 text-lg font-bold text-slate-900">Riwayat Penanganan</h2>
 

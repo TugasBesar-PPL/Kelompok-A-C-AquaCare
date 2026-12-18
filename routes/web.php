@@ -11,6 +11,7 @@ use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\RatingController;
 use App\Http\Controllers\WaterQualityExportController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -233,3 +234,13 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/', [WaterQualityExportController::class, 'export'])
             ->name('export');
     });
+
+// ── 9. Penilaian Kepuasan Warga (PBI-15) ─────────────────────────────────
+Route::post('/reports/{id}/rating', [RatingController::class, 'store'])
+    ->whereNumber('id')
+    ->middleware(['auth', 'role:warga'])
+    ->name('reports.rating.store');
+
+Route::get('/reports/ratings', [RatingController::class, 'index'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('reports.ratings.index');

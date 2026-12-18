@@ -168,6 +168,12 @@
                                     {{ \App\Models\JadwalPemeriksaan::where('status_pemeriksaan', 'dijadwalkan')->count() }}
                                 </span>
                             </a>
+
+                            <a href="{{ route('reports.ratings.index') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('reports.ratings.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <i class="fa-solid fa-star w-5 text-center text-base"></i>
+                                <span>Kepuasan Warga</span>
+                            </a>
                         </div>
 
                         <div class="pt-3 pb-1">
