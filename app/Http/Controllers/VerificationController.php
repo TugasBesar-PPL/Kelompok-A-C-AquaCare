@@ -71,7 +71,8 @@ class VerificationController extends Controller
         ], [
             'keputusan.required' => 'Keputusan verifikasi (terima atau tolak) wajib dipilih.',
             'officer_id.required_if' => 'Petugas lapangan wajib dipilih jika laporan diterima.',
-            'officer_id.exists' => 'Petugas yang dipilih tidak ditemukan.',
+            'alasan_penolakan.required_if' => 'Alasan penolakan wajib diisi jika laporan ditolak.',
+            'alasan_penolakan.min' => 'Alasan penolakan minimal 5 karakter.',
         ]);
 
         $adminUser = Auth::user() ?? User::where('role', 'admin')->first();
