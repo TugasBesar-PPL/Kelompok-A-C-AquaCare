@@ -83,8 +83,8 @@
             @endforeach
         </div>
 
-        <!-- Search & Filter Bar (PBI-16) -->
-        <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <!-- Single-Row Filter Form -->
+        <form id="reportFilterForm" method="GET" action="{{ $currentAction }}" class="flex flex-wrap lg:flex-nowrap items-center gap-2">
             <input type="hidden" name="status" value="{{ $status }}">
             <select name="kategori" onchange="this.form.submit()" class="px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="all">Semua Kategori</option>
