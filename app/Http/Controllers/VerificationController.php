@@ -89,32 +89,24 @@ class VerificationController extends Controller
         return redirect()->back()->with('success', $message);
     }
 
-    /**
-     * PBI-16: Daftar laporan dengan penyaringan dan pencarian (GET /reports)
-     */
     public function listReports(Request $request)
     {
-        $filters = $this->extractFilters($request, 'all');
+        $filters = $this->verificationService->extractFilters($request, 'all');
         $status = $filters['status'];
-        $paginated = $this->buildFilteredQuery($filters)
-            ->orderBy('tanggal_laporan', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+        $paginated = $this->verificationService->getFilteredReports($filters);
 
         if ($request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'data' => collect($paginated->items())->map(function (LaporanMasalahAir $item) {
-                    return [
-                        'id' => $item->laporan_id,
-                        'kode_laporan' => $item->kode_laporan,
-                        'kategori' => $item->kategori_masalah,
-                        'status' => $item->status_laporan,
-                        'prioritas' => $item->prioritas,
-                        'wilayah' => $item->wilayah,
-                        'created_at' => optional($item->created_at)->toIso8601String(),
-                    ];
-                })->values(),
+                'data' => collect($paginated->items())->map(fn (LaporanMasalahAir $item) => [
+                    'id' => $item->laporan_id,
+                    'kode_laporan' => $item->kode_laporan,
+                    'kategori' => $item->kategori_masalah,
+                    'status' => $item->status_laporan,
+                    'prioritas' => $item->prioritas,
+                    'wilayah' => $item->wilayah,
+                    'created_at' => optional($item->created_at)->toIso8601String(),
+                ])->values(),
                 'meta' => [
                     'current_page' => $paginated->currentPage(),
                     'last_page' => $paginated->lastPage(),
@@ -123,116 +115,17 @@ class VerificationController extends Controller
             ]);
         }
 
-        $reports = $paginated;
+        $officers = $this->verificationService->getOfficerSupportData();
 
-        $petugasAktif = User::where('role', 'petugas')
-            ->where('is_active', true)
-            ->orderBy('name')
-            ->get();
-
-        $semuaPetugas = User::where('role', 'petugas')
-            ->orderBy('name')
-            ->get();
-
-        $counts = $this->getStatusCounts();
-
-        return view('reports.verification', compact('reports', 'petugasAktif', 'semuaPetugas', 'counts', 'status'));
-    }
-
-    /**
-     * Ekstrak dan validasi parameter filter laporan secara aman.
-     */
-    private function extractFilters(Request $request, string $defaultStatus): array
-    {
-        $allowedStatuses = ['all', 'Menunggu', 'Ditugaskan', 'Diproses', 'Selesai', 'Ditolak'];
-        $status = (string) $request->query('status', $defaultStatus);
-        if (! in_array($status, $allowedStatuses, true)) {
-            $status = $defaultStatus;
-        }
-
-        $allowedPriorities = ['all', 'Tinggi', 'Sedang', 'Rendah'];
-        $rawPriority = (string) $request->query('prioritas', 'all');
-        $normalizedPriority = $rawPriority === 'all' ? 'all' : ucfirst(strtolower($rawPriority));
-        if (! in_array($normalizedPriority, $allowedPriorities, true)) {
-            $normalizedPriority = 'all';
-        }
-
-        return [
+        return view('reports.verification', [
+            'reports' => $paginated,
+            'petugasAktif' => $officers['petugasAktif'],
+            'semuaPetugas' => $officers['semuaPetugas'],
+            'counts' => $this->verificationService->getStatusCounts(),
             'status' => $status,
-            'kategori' => (string) $request->query('kategori', 'all'),
-            'prioritas' => $normalizedPriority,
-            'from' => $request->query('from'),
-            'to' => $request->query('to'),
-            'q' => trim((string) $request->query('q', '')),
-        ];
+        ]);
     }
 
-    /**
-     * Bangun query laporan terfilter dengan eager loading untuk mencegah N+1.
-     */
-    private function buildFilteredQuery(array $filters)
-    {
-        $query = LaporanMasalahAir::with(['pelapor', 'titikAir', 'petugas', 'adminVerifikator']);
-
-        if ($filters['status'] !== 'all') {
-            $query->where('status_laporan', $filters['status']);
-        }
-
-        if ($filters['kategori'] !== '' && $filters['kategori'] !== 'all') {
-            $query->where('kategori_masalah', $filters['kategori']);
-        }
-
-        if ($filters['prioritas'] !== 'all') {
-            $query->where('prioritas', $filters['prioritas']);
-        }
-
-        if (! empty($filters['from'])) {
-            $query->whereDate('tanggal_laporan', '>=', $filters['from']);
-        }
-
-        if (! empty($filters['to'])) {
-            $query->whereDate('tanggal_laporan', '<=', $filters['to']);
-        }
-
-        if ($filters['q'] !== '') {
-            $search = $filters['q'];
-            $query->where(function ($q) use ($search) {
-                $q->where('kode_laporan', 'like', "%{$search}%")
-                  ->orWhere('kategori_masalah', 'like', "%{$search}%")
-                  ->orWhere('wilayah', 'like', "%{$search}%")
-                  ->orWhere('lokasi', 'like', "%{$search}%")
-                  ->orWhere('deskripsi', 'like', "%{$search}%")
-                  ->orWhereHas('pelapor', function ($sub) use ($search) {
-                      $sub->where('name', 'like', "%{$search}%");
-                  });
-            });
-        }
-
-        return $query;
-    }
-
-    /**
-     * Hitung ringkasan jumlah laporan per status dalam satu query agregasi.
-     */
-    private function getStatusCounts(): array
-    {
-        $grouped = LaporanMasalahAir::selectRaw('status_laporan, COUNT(*) as total')
-            ->groupBy('status_laporan')
-            ->pluck('total', 'status_laporan');
-
-        return [
-            'Menunggu' => (int) ($grouped['Menunggu'] ?? 0),
-            'Ditugaskan' => (int) ($grouped['Ditugaskan'] ?? 0),
-            'Diproses' => (int) ($grouped['Diproses'] ?? 0),
-            'Selesai' => (int) ($grouped['Selesai'] ?? 0),
-            'Ditolak' => (int) ($grouped['Ditolak'] ?? 0),
-            'all' => (int) $grouped->sum(),
-        ];
-    }
-
-    /**
-     * PBI-16: Menentukan prioritas laporan (PATCH /reports/:id/priority)
-     */
     public function updatePriority(Request $request, $id)
     {
         $validated = $request->validate([
@@ -246,28 +139,8 @@ class VerificationController extends Controller
             ->orWhere('kode_laporan', $id)
             ->firstOrFail();
 
-        if (! in_array($report->status_laporan, ['Ditugaskan', 'Diproses'], true)) {
-            throw ValidationException::withMessages([
-                'prioritas' => ['Prioritas hanya dapat diberikan pada laporan yang sudah diterima dan belum selesai.'],
-            ]);
-        }
-
-        $normalizedPriority = ucfirst(strtolower($validated['prioritas']));
-        $oldPriority = $report->prioritas ?? 'Belum diatur';
-
-        $report->prioritas = $normalizedPriority;
-        $report->save();
-
         $adminId = Auth::id() ?? User::where('role', 'admin')->value('id');
-        AuditLog::createAuditLog(
-            $adminId,
-            'Ubah Prioritas Laporan',
-            'laporan_masalah_air',
-            $report->kode_laporan,
-            "Prioritas laporan {$report->kode_laporan} diubah dari {$oldPriority} menjadi {$normalizedPriority}."
-        );
-
-        $message = "Prioritas laporan {$report->kode_laporan} berhasil diperbarui menjadi {$normalizedPriority}.";
+        $message = $this->verificationService->updatePriority($report, $validated['prioritas'], $adminId);
 
         if ($request->wantsJson()) {
             return response()->json([
