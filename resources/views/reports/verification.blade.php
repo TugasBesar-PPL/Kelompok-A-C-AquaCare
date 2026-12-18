@@ -86,7 +86,14 @@
         <!-- Single-Row Filter Form -->
         <form id="reportFilterForm" method="GET" action="{{ $currentAction }}" class="flex flex-wrap lg:flex-nowrap items-center gap-2">
             <input type="hidden" name="status" value="{{ $status }}">
-            <select name="kategori" onchange="this.form.submit()" class="px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+
+            <div class="relative flex-1 min-w-[200px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="reportSearchInput" type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode, kategori, pelapor, atau lokasi..."
+                       class="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition-colors">
+            </div>
+
+            <select name="kategori" onchange="this.form.submit()" class="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500">
                 <option value="all">Semua Kategori</option>
                 @foreach(['Air keruh', 'Air berbau', 'Aliran mati', 'Pipa bocor', 'Lainnya'] as $kat)
                     <option value="{{ $kat }}" {{ request('kategori') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
