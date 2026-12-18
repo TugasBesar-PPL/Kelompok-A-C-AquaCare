@@ -57,3 +57,105 @@ test('guest and non-admin cannot access notifications endpoints', function () {
     $this->actingAs($petugas)->patchJson("/notifications/{$notif->id}/read")->assertForbidden();
     $this->actingAs($petugas)->patchJson('/notifications/read-all')->assertForbidden();
 });
+
+test('pbi04 triggers automatic notification only when measurement status is tidak layak', function () {
+    $this->seed(BakuMutuParameterSeeder::class);
+
+    $petugas = makeNotificationUser('petugas', 'petugas_ukur@aquacare.id');
+    $point = makeNotificationWaterPoint('ST-51', 'Sumur Bor Uji PBI-11');
+
+    // 1. Layak → tidak membuat notifikasi
+    $this->actingAs($petugas)
+        ->post('/monitoring/input', [
+            'titik_air_id' => $point->titik_air_id,
+            'tanggal_pengukuran' => now()->subHours(2)->format('Y-m-d H:i:s'),
+            'ph' => 7.2,
+            'kekeruhan' => 1.5,
+            'tds' => 180,
+            'suhu' => 25.0,
+            'sisa_klor' => 0.35,
+        ])
+        ->assertRedirect();
+
+    expect(Notifikasi::count())->toBe(0);
+
+    // 2. Waspada → tidak membuat notifikasi
+    $this->actingAs($petugas)
+        ->post('/monitoring/input', [
+            'titik_air_id' => $point->titik_air_id,
+            'tanggal_pengukuran' => now()->subHour()->format('Y-m-d H:i:s'),
+            'ph' => 6.2,
+            'kekeruhan' => 6.5,
+            'tds' => 250,
+            'suhu' => 25.5,
+            'sisa_klor' => 0.30,
+        ])
+        ->assertRedirect();
+
+    expect(Notifikasi::count())->toBe(0);
+
+    // 3. Tidak Layak → memicu notifikasi otomatis
+    $this->actingAs($petugas)
+        ->post('/monitoring/input', [
+            'titik_air_id' => $point->titik_air_id,
+            'tanggal_pengukuran' => now()->format('Y-m-d H:i:s'),
+            'ph' => 4.8,
+            'kekeruhan' => 15.0,
+            'tds' => 1200,
+            'suhu' => 27.0,
+            'sisa_klor' => 0.02,
+        ])
+        ->assertRedirect();
+
+    expect(Notifikasi::count())->toBe(1);
+
+    $notif = Notifikasi::first();
+    expect($notif)->not->toBeNull()
+        ->and($notif->titik_air_id)->toBe($point->titik_air_id)
+        ->and($notif->pengukuran_id)->not->toBeNull()
+        ->and($notif->status)->toBe('Tidak Layak')
+        ->and($notif->is_read)->toBeFalse()
+        ->and($notif->pesan)->toContain('ST-51')
+        ->and($notif->pesan)->toContain('Tidak Layak');
+});
+
+test('notification service ignores non-tidak-layak status and avoids duplicate per measurement', function () {
+    $petugas = makeNotificationUser('petugas', 'petugas_svc@aquacare.id');
+    $point = makeNotificationWaterPoint('ST-52', 'Sumur Service');
+    $pengukuran = PengukuranKualitasAir::create([
+        'titik_air_id' => $point->titik_air_id,
+        'petugas_id' => $petugas->id,
+        'tanggal_pengukuran' => now(),
+        'ph' => 5.1,
+        'kekeruhan' => 14.0,
+        'tds' => 900,
+        'suhu' => 28.0,
+        'sisa_klor' => 0.05,
+        'status_kelayakan' => 'Tidak Layak',
+    ]);
+
+    $service = app(NotificationService::class);
+
+    expect($service->createNotification([
+        'titik_air_id' => $point->titik_air_id,
+        'status' => 'Waspada',
+    ]))->toBeNull();
+
+    $first = $service->createNotification([
+        'water_point_id' => $point->titik_air_id,
+        'measurement_id' => $pengukuran->pengukuran_id,
+        'status' => 'Tidak Layak',
+        'catatan' => 'pH sangat asam.',
+    ]);
+
+    $second = $service->createNotification([
+        'water_point_id' => $point->titik_air_id,
+        'measurement_id' => $pengukuran->pengukuran_id,
+        'status' => 'Tidak Layak',
+        'catatan' => 'Duplikat harus diabaikan.',
+    ]);
+
+    expect($first)->not->toBeNull()
+        ->and($second->id)->toBe($first->id)
+        ->and(Notifikasi::count())->toBe(1);
+});
