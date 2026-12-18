@@ -224,7 +224,7 @@
                                     <span class="font-bold text-slate-800">{{ $lap->petugas->name }}</span>
                                 </div>
                                 @if(in_array($lap->status_laporan, ['Ditugaskan', 'Diproses'], true))
-                                    <form method="POST" action="{{ route('reports.priority.update', $lap->laporan_id) }}" class="mt-1">
+                                    <form method="POST" action="{{ route('reports.priority.update', $lap->laporan_id) }}" class="mt-1 inline-flex items-center gap-1.5">
                                         @csrf
                                         @method('PATCH')
                                         <select name="prioritas" onchange="this.form.submit()"
