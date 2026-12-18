@@ -149,7 +149,7 @@
                         </td>
 
                         <!-- Tanggal Laporan -->
-                        <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">
+                        <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap tabular-nums">
                             <span class="block font-medium text-slate-800">{{ $lap->tanggal_laporan ? $lap->tanggal_laporan->translatedFormat('d M Y') : '-' }}</span>
                             <span class="text-[10px] text-slate-400">{{ $lap->tanggal_laporan ? $lap->tanggal_laporan->format('H:i') . ' WIB' : '' }}</span>
                         </td>
