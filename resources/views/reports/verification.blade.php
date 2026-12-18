@@ -42,9 +42,9 @@
     <!-- Page Header -->
     <div class="bg-white px-5 py-4 rounded-lg border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Verifikasi & Penugasan Laporan Warga</h1>
-            <p class="text-xs text-slate-500 mt-1 max-w-2xl">
-                Sebagai admin, Anda dapat memeriksa validitas laporan permasalahan air dari warga, menerima lalu menugaskannya kepada petugas lapangan aktif, atau menolak laporan dengan mencantumkan alasan.
+            <h1 class="text-lg font-semibold text-slate-900 tracking-tight">Verifikasi &amp; Penugasan Laporan Warga</h1>
+            <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">
+                Periksa laporan masuk, tetapkan prioritas penanganan, dan tugaskan ke petugas lapangan aktif.
             </p>
         </div>
 
