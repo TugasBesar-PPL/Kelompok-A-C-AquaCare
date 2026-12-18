@@ -48,16 +48,19 @@
             </p>
         </div>
 
-        <!-- Testing Tools / Info Box -->
-        <div class="bg-cyan-50/70 border border-cyan-200 rounded-xl p-3.5 text-xs text-cyan-900 shrink-0 max-w-xs">
-            <span class="font-bold flex items-center gap-1.5 text-cyan-800 mb-1">
-                <i class="fa-solid fa-circle-info"></i> Ketentuan Verifikasi:
-            </span>
-            <ul class="list-disc list-inside text-[11px] space-y-0.5 text-cyan-800/90">
-                <li><strong>Terima:</strong> Wajib pilih petugas yang berstatus <em>aktif</em>.</li>
-                <li><strong>Tolak:</strong> Wajib menyertakan alasan penolakan.</li>
-                <li><strong>Audit Log:</strong> Otomatis tercatat di log aktivitas sistem.</li>
-            </ul>
+        <div class="flex items-center gap-4 text-xs text-slate-600 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>Menunggu: <strong class="text-slate-900 tabular-nums">{{ $counts['Menunggu'] }}</strong></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-600"></span>
+                <span>Aktif: <strong class="text-slate-900 tabular-nums">{{ $counts['Ditugaskan'] + $counts['Diproses'] }}</strong></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span>Selesai: <strong class="text-slate-900 tabular-nums">{{ $counts['Selesai'] }}</strong></span>
+            </div>
         </div>
     </div>
 
