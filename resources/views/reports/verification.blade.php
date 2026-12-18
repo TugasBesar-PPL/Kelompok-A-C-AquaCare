@@ -296,6 +296,11 @@
                 </tbody>
             </table>
         </div>
+        @if($reports->hasPages())
+        <div class="px-5 py-3 border-t border-slate-200 bg-slate-50/50">
+            {{ $reports->links() }}
+        </div>
+        @endif
     </div>
 
 </div>
