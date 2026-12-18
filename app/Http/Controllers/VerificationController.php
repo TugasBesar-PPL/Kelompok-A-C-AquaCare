@@ -57,22 +57,18 @@ class VerificationController extends Controller
 
     public function update(Request $request, $id)
     {
-        // Cari laporan berdasarkan primary key atau kode laporan
         $report = LaporanMasalahAir::where('laporan_id', $id)
             ->orWhere('kode_laporan', $id)
             ->firstOrFail();
 
-        // Validasi input sesuai spesifikasi PBI-07
         $validated = $request->validate([
             'keputusan' => 'required|in:diterima,ditolak',
-            'alasan_penolakan' => 'required_if:keputusan,ditolak|nullable|string|max:1000',
             'officer_id' => 'required_if:keputusan,diterima|nullable|exists:users,id',
             'prioritas' => 'nullable|in:Tinggi,Sedang,Rendah',
             'catatan' => 'nullable|string|max:1000',
+            'alasan_penolakan' => 'required_if:keputusan,ditolak|nullable|string|min:5|max:1000',
         ], [
             'keputusan.required' => 'Keputusan verifikasi (terima atau tolak) wajib dipilih.',
-            'keputusan.in' => 'Keputusan harus berupa diterima atau ditolak.',
-            'alasan_penolakan.required_if' => 'Alasan penolakan wajib diisi bila laporan ditolak.',
             'officer_id.required_if' => 'Petugas lapangan wajib dipilih jika laporan diterima.',
             'officer_id.exists' => 'Petugas yang dipilih tidak ditemukan.',
         ]);
