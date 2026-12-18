@@ -27,7 +27,15 @@ class VerificationController extends Controller
             ]);
         }
 
-        return view('reports.verification', compact('reports', 'petugasAktif', 'semuaPetugas', 'counts', 'status'));
+        $officers = $this->verificationService->getOfficerSupportData();
+
+        return view('reports.verification', [
+            'reports' => $reports,
+            'petugasAktif' => $officers['petugasAktif'],
+            'semuaPetugas' => $officers['semuaPetugas'],
+            'counts' => $counts,
+            'status' => $status,
+        ]);
     }
 
     /**
