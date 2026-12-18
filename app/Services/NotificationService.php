@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Notifikasi;
 use App\Models\TitikSumberAir;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Schema;
 
 class NotificationService
 {
@@ -67,6 +68,39 @@ class NotificationService
             ->orderByDesc('id')
             ->paginate($safePerPage)
             ->withQueryString();
+    }
+
+    /**
+     * Hitung jumlah notifikasi yang belum dibaca.
+     */
+    public function unreadCount(): int
+    {
+        if (! Schema::hasTable('notifikasi')) {
+            return 0;
+        }
+
+        return Notifikasi::unread()->count();
+    }
+
+    /**
+     * Tandai satu notifikasi sebagai sudah dibaca.
+     */
+    public function markAsRead(int $id): Notifikasi
+    {
+        $notifikasi = Notifikasi::findOrFail($id);
+
+        return $notifikasi->markAsRead();
+    }
+
+    /**
+     * Tandai seluruh notifikasi yang belum dibaca sebagai telah dibaca.
+     */
+    public function markAllAsRead(): int
+    {
+        return Notifikasi::unread()->update([
+            'is_read' => true,
+            'read_at' => now(),
+        ]);
     }
 
     private function buildWarningMessage(int $titikAirId, string $catatan): string
