@@ -106,12 +106,17 @@
                     <option value="{{ $prio }}" {{ strtolower((string) request('prioritas')) === strtolower($prio) ? 'selected' : '' }}>Prioritas: {{ $prio }}</option>
                 @endforeach
             </select>
-            <input type="date" name="from" value="{{ request('from') }}" title="Dari Tanggal" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-            <input type="date" name="to" value="{{ request('to') }}" title="Sampai Tanggal" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-            <div class="relative w-full sm:w-56">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari ID, pelapor, lokasi..."
-                       class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-slate-50 focus:bg-white transition-colors">
+
+            @if($hasActiveFilter)
+                <a href="{{ route(request()->routeIs('admin.reports.index') ? 'admin.reports.index' : 'reports.verification') }}"
+                   class="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-md transition-colors whitespace-nowrap inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                    <span>Reset Filter</span>
+                </a>
+            @endif
+
+            <div class="text-[11px] text-slate-500 whitespace-nowrap ml-auto tabular-nums">
+                Menampilkan <strong class="text-slate-800">{{ $reports->total() }}</strong> laporan
             </div>
             <button type="submit" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold rounded-lg transition-colors">
                 Filter
