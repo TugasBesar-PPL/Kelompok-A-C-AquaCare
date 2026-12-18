@@ -55,9 +55,6 @@ class VerificationController extends Controller
         ]);
     }
 
-    /**
-     * PBI-07: Memverifikasi (terima / tolak) dan menugaskan laporan (PATCH /reports/:id/verification)
-     */
     public function update(Request $request, $id)
     {
         // Cari laporan berdasarkan primary key atau kode laporan
