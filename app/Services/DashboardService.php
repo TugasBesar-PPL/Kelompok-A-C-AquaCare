@@ -9,6 +9,8 @@ use Illuminate\Support\Collection;
 
 class DashboardService
 {
+    public function __construct(private readonly NotificationService $notificationService) {}
+
     /**
      * Hitung ringkasan kondisi kualitas air terkini per titik sumber air
      * berdasarkan data pengukuran terakhir (fallback ke status_terkini).
@@ -87,7 +89,7 @@ class DashboardService
         return [
             ...$water,
             ...$reports,
-            'notifikasi_belum_dibaca' => $water['total_waspada'] + $water['total_tidak_layak'],
+            'notifikasi_belum_dibaca' => $this->notificationService->unreadCount(),
         ];
     }
 
