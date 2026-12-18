@@ -38,9 +38,6 @@ class VerificationController extends Controller
         ]);
     }
 
-    /**
-     * Detail satu laporan
-     */
     public function show($id, Request $request)
     {
         $report = LaporanMasalahAir::with(['pelapor', 'titikAir', 'petugas', 'adminVerifikator', 'riwayatPenanganan'])
