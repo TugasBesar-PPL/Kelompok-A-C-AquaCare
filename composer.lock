@@ -4432,8 +4432,8 @@
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/symfony/http-kernel/zipball/94c57f4c5c45a311d244a0aeadb72b14ee41d25d",
-                "reference": "94c57f4c5c45a311d244a0aeadb72b14ee41d25d",
+                "url": "https://api.github.com/repos/symfony/http-kernel/zipball/1e54aa00c01d804e6ce25be087a71313c75c76f0",
+                "reference": "1e54aa00c01d804e6ce25be087a71313c75c76f0",
                 "shasum": ""
             },
             "require": {
