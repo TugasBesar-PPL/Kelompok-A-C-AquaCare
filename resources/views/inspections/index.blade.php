@@ -41,6 +41,10 @@
 
         <!-- Status Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+            <a href="{{ route('inspections.index', ['status' => 'all']) }}"
+               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status', 'dijadwalkan') === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+                Semua ({{ $counts['all'] }})
+            </a>
             <a href="{{ route('inspections.index', ['status' => 'dijadwalkan']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap {{ request('status', 'dijadwalkan') === 'dijadwalkan' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dijadwalkan ({{ $counts['dijadwalkan'] }})
