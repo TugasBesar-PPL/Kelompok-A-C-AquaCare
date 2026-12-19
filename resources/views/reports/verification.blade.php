@@ -223,20 +223,7 @@
                                     <i class="fa-solid fa-user-check text-cyan-600 text-xs"></i>
                                     <span class="font-bold text-slate-800">{{ $lap->petugas->name }}</span>
                                 </div>
-                                @if(in_array($lap->status_laporan, ['Ditugaskan', 'Diproses'], true))
-                                    <form method="POST" action="{{ route('reports.priority.update', $lap->laporan_id) }}" class="mt-1 inline-flex items-center gap-1.5">
-                                        @csrf
-                                        @method('PATCH')
-                                        <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-500' : ($lap->prioritas === 'Sedang' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
-                                        <select name="prioritas" onchange="this.form.submit()"
-                                                class="px-2 py-0.5 rounded text-[11px] font-medium border cursor-pointer focus:outline-none focus:ring-1 focus:ring-cyan-500
-                                                    {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-50 text-rose-700 border-rose-200' : ($lap->prioritas === 'Sedang' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200') }}">
-                                            <option value="Tinggi" {{ $lap->prioritas === 'Tinggi' ? 'selected' : '' }}>Tinggi</option>
-                                            <option value="Sedang" {{ $lap->prioritas === 'Sedang' ? 'selected' : '' }}>Sedang</option>
-                                            <option value="Rendah" {{ $lap->prioritas === 'Rendah' ? 'selected' : '' }}>Rendah</option>
-                                        </select>
-                                    </form>
-                                @elseif($lap->prioritas)
+                                @if($lap->prioritas)
                                     <span class="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded text-[11px] font-medium border
                                         {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-50 text-rose-700 border-rose-200' : ($lap->prioritas === 'Sedang' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200') }}">
                                         <span class="w-1.5 h-1.5 rounded-full {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-500' : ($lap->prioritas === 'Sedang' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
