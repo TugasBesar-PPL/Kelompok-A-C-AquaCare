@@ -403,9 +403,6 @@
                                 @endforeach
                             </optgroup>
                         </select>
-                        <p class="text-[11px] text-slate-400 mt-1">
-                            Tip pengujian: Memilih petugas nonaktif akan memicu pesan penolakan sesuai <em>UC-11 Alur Alternatif A2</em>.
-                        </p>
                     </div>
 
                     <!-- Tingkat Prioritas (PBI-16 Integration) -->
@@ -438,7 +435,7 @@
                     </div>
                 </div>
 
-                <!-- Bagian 2: Form Alasan Penolakan (Jika Ditolak - UC-11 Alur Alternatif A1) -->
+                <!-- Bagian 2: Form Alasan Penolakan -->
                 <div id="sectionTolak" class="hidden space-y-4 pt-2 border-t border-slate-100">
                     <div class="p-3 bg-rose-50 rounded-lg border border-rose-200 text-xs text-rose-800">
                         <i class="fa-solid fa-triangle-exclamation mr-1 text-rose-600"></i>
