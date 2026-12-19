@@ -57,10 +57,6 @@
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'dibatalkan' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dibatalkan ({{ $counts['dibatalkan'] }})
             </a>
-            <a href="{{ route('inspections.index', ['status' => 'all']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Semua ({{ $counts['all'] }})
-            </a>
         </div>
 
         <!-- Filter Dropdowns -->
