@@ -65,8 +65,11 @@ class LaporanMasalahAir extends Model
             'tanggal_laporan' => 'datetime',
             'tanggal_ditugaskan' => 'datetime',
             'tanggal_selesai' => 'datetime',
+            'batas_waktu_sla' => 'datetime',
             'latitude' => 'float',
             'longitude' => 'float',
+            'skor_urgensi' => 'integer',
+            'is_duplikat' => 'boolean',
         ];
     }
 
