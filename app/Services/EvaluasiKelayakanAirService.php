@@ -35,8 +35,8 @@ class EvaluasiKelayakanAirService
     public function getStandarAktif(): array
     {
         $defaults = [
-            'ph'        => ['label' => 'pH',        'unit' => '',     'min' => 6.5, 'max' => 8.5, 'waspada_min' => 6.0, 'waspada_max' => 9.0],
-            'kekeruhan' => ['label' => 'Kekeruhan', 'unit' => 'NTU',  'min' => 0.0, 'max' => 3.0, 'waspada_min' => 0.0, 'waspada_max' => 5.0],
+            'ph'        => ['label' => 'pH',        'unit' => '',     'min' => 6.5, 'max' => 7.5, 'waspada_min' => 6.0, 'waspada_max' => 8.0],
+            'kekeruhan' => ['label' => 'Kekeruhan', 'unit' => 'NTU',  'min' => 3.5, 'max' => 5.0, 'waspada_min' => 2.0, 'waspada_max' => 6.0],
             'tds'       => ['label' => 'TDS',       'unit' => 'mg/L', 'min' => 0.0, 'max' => 300, 'waspada_min' => 0.0, 'waspada_max' => 500],
             'suhu'      => ['label' => 'Suhu',      'unit' => '°C',   'min' => 20,  'max' => 30,  'waspada_min' => 18,  'waspada_max' => 33],
             'sisa_klor' => ['label' => 'Sisa klor', 'unit' => 'mg/L', 'min' => 0.2, 'max' => 0.5, 'waspada_min' => 0.1, 'waspada_max' => 1.0],
@@ -68,7 +68,13 @@ class EvaluasiKelayakanAirService
     public function normalisasiParameter($data, ?array $standar = null): array
     {
         $standarAktif = $standar ?? $this->getStandarAktif();
-        $payload = is_array($data) ? $data : (array) $data;
+        if (is_array($data)) {
+            $payload = $data;
+        } elseif (is_object($data) && method_exists($data, 'toArray')) {
+            $payload = $data->toArray();
+        } else {
+            $payload = is_object($data) ? get_object_vars($data) : [];
+        }
 
         $hasil = [];
         foreach (array_keys($standarAktif) as $kode) {
@@ -116,22 +122,6 @@ class EvaluasiKelayakanAirService
         $dinormalisasi = $this->normalisasiParameter($data, $standarAktif);
 
         $hasil = [];
-        foreach ($standarAktif as $kode => $std) {
-            $nilai = $dinormalisasi[$kode] ?? null;
-
-            if ($nilai === null) {
-                $hasil[$kode] = 'Tidak Layak';
-                continue;
-            }
-
-            if ($nilai >= $std['min'] && $nilai <= $std['max']) {
-                $hasil[$kode] = 'Layak';
-            } elseif ($nilai >= $std['waspada_min'] && $nilai <= $std['waspada_max']) {
-                $hasil[$kode] = 'Waspada';
-            } else {
-                $hasil[$kode] = 'Tidak Layak';
-            }
-        }
         foreach ($standarAktif as $kode => $std) {
             $nilai = $dinormalisasi[$kode] ?? null;
 
@@ -480,16 +470,22 @@ class EvaluasiKelayakanAirService
      */
     public function evaluasiDanSinkronkanTitik(int $measurementId, ?array $standar = null): array
     {
-        $pengukuran = PengukuranKualitasAir::with('titik')->findOrFail($measurementId);
+        $pengukuran = PengukuranKualitasAir::with('titikSumberAir')->findOrFail($measurementId);
         $hasil = $this->evaluasiModel($pengukuran, $standar);
 
-        // Sesuaikan nama relasi/kolom pada model PengukuranKualitasAir & model Titik:
-        // Contoh:
-        // if ($pengukuran->titik) {
-        //     $pengukuran->titik->update([
-        //         'status_terkini' => $hasil['status'],
-        //     ]);
-        // }
+        if ($pengukuran->titikSumberAir) {
+            $terbaru = PengukuranKualitasAir::where('titik_air_id', $pengukuran->titik_air_id)
+                ->orderByDesc('tanggal_pengukuran')
+                ->orderByDesc('pengukuran_id')
+                ->first();
+
+            if ($terbaru && $terbaru->pengukuran_id === $pengukuran->pengukuran_id) {
+                $pengukuran->titikSumberAir->update([
+                    'status_terkini'      => $hasil['status'],
+                    'pengukuran_terakhir' => $pengukuran->tanggal_pengukuran,
+                ]);
+            }
+        }
 
         return $hasil;
     }

@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Models\PengukuranKualitasAir;
 use App\Services\EvaluasiKelayakanAirService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -23,7 +24,7 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
     {
         $hasil = $this->service->evaluasi([
             'ph'        => 7.2,
-            'kekeruhan' => 2.0,
+            'kekeruhan' => 4.0,
             'tds'       => 250,
             'suhu'      => 27.0,
             'sisa_klor' => 0.4,
@@ -134,7 +135,7 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
             'parameter ideal layak' => [
                 [
                     'ph'        => 7.1,
-                    'kekeruhan' => 1.2,
+                    'kekeruhan' => 4.0,
                     'tds'       => 180,
                     'suhu'      => 25.5,
                     'sisa_klor' => 0.35,
@@ -184,7 +185,7 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
     {
         $hasil = $this->service->evaluasi([
             'ph'        => 7.25,
-            'kekeruhan' => 2.35,
+            'kekeruhan' => 4.25,
             'tds'       => 240,
             'suhu'      => 26.75,
             'sisa_klor' => 0.35,
@@ -444,5 +445,87 @@ class EvaluasiKelayakanAirServiceTest extends TestCase
         $this->assertContains($status, ['Layak', 'Waspada', 'Tidak Layak']);
         $this->assertIsBool($this->service->perluTindakanLanjut((string) $status));
         $this->assertNotSame('', trim($this->service->rekomendasiTindakan((string) $status)));
+    }
+
+    #[DataProvider('providerBatasPh')]
+    public function test_evaluasi_ambang_batas_ph(float $ph, string $expectedStatus): void
+    {
+        $perParameter = $this->service->evaluasiPerParameter([
+            'ph'        => $ph,
+            'kekeruhan' => 4.0,
+            'tds'       => 200,
+            'suhu'      => 25.0,
+            'sisa_klor' => 0.3,
+        ]);
+
+        $this->assertSame($expectedStatus, $perParameter['ph']);
+    }
+
+    public static function providerBatasPh(): array
+    {
+        return [
+            'ph 5.9 tidak layak' => [5.9, 'Tidak Layak'],
+            'ph 6.0 waspada'     => [6.0, 'Waspada'],
+            'ph 6.4 waspada'     => [6.4, 'Waspada'],
+            'ph 6.5 layak'       => [6.5, 'Layak'],
+            'ph 7.0 layak'       => [7.0, 'Layak'],
+            'ph 7.5 layak'       => [7.5, 'Layak'],
+            'ph 7.6 waspada'     => [7.6, 'Waspada'],
+            'ph 8.0 waspada'     => [8.0, 'Waspada'],
+            'ph 8.1 tidak layak' => [8.1, 'Tidak Layak'],
+        ];
+    }
+
+    #[DataProvider('providerBatasKekeruhan')]
+    public function test_evaluasi_ambang_batas_kekeruhan(float $kekeruhan, string $expectedStatus): void
+    {
+        $perParameter = $this->service->evaluasiPerParameter([
+            'ph'        => 7.0,
+            'kekeruhan' => $kekeruhan,
+            'tds'       => 200,
+            'suhu'      => 25.0,
+            'sisa_klor' => 0.3,
+        ]);
+
+        $this->assertSame($expectedStatus, $perParameter['kekeruhan']);
+    }
+
+    public static function providerBatasKekeruhan(): array
+    {
+        return [
+            'kekeruhan 1.9 tidak layak' => [1.9, 'Tidak Layak'],
+            'kekeruhan 2.0 waspada'     => [2.0, 'Waspada'],
+            'kekeruhan 3.5 layak'       => [3.5, 'Layak'],
+            'kekeruhan 4.5 layak'       => [4.5, 'Layak'],
+            'kekeruhan 5.0 layak'       => [5.0, 'Layak'],
+            'kekeruhan 5.5 waspada'     => [5.5, 'Waspada'],
+            'kekeruhan 6.0 waspada'     => [6.0, 'Waspada'],
+            'kekeruhan 6.1 tidak layak' => [6.1, 'Tidak Layak'],
+        ];
+    }
+
+    public function test_evaluasi_per_parameter_dan_detail_menerima_model_eloquent(): void
+    {
+        $model = new PengukuranKualitasAir([
+            'ph'        => 7.0,
+            'kekeruhan' => 5.0,
+            'tds'       => 300,
+            'suhu'      => 39.0,
+            'sisa_klor' => 0.6,
+        ]);
+
+        $status = $this->service->evaluasiPerParameter($model);
+        $detail = $this->service->detailParameter($model);
+
+        $this->assertSame('Layak', $status['ph']);
+        $this->assertSame('Layak', $status['kekeruhan']);
+        $this->assertSame('Layak', $status['tds']);
+        $this->assertSame('Tidak Layak', $status['suhu']);
+        $this->assertSame('Waspada', $status['sisa_klor']);
+
+        $this->assertSame(7.0, $detail['ph']['nilai']);
+        $this->assertSame('Layak', $detail['ph']['status']);
+        $this->assertSame(5.0, $detail['kekeruhan']['nilai']);
+        $this->assertSame('Layak', $detail['kekeruhan']['status']);
     }
 }

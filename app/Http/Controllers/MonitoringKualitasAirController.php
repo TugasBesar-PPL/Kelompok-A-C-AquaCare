@@ -74,7 +74,7 @@ $pengukuran = null;
                 'status_kelayakan'   => $statusKelayakan,
             ]);
 
-            $measurementId = (int) ($pengukuran?->id ?? 0);
+            $measurementId = (int) ($pengukuran?->pengukuran_id ?? 0);
 
             if ($measurementId > 0) {
                 // Sinkronisasi evaluasi berbasis measurement_id + status_terkini titik
@@ -107,16 +107,18 @@ $pengukuran = null;
                 );
             }
 
-            // Pastikan status_terkini & pengukuran_terakhir titik sinkron
+            // Pastikan status_terkini & pengukuran_terakhir titik sinkron dengan pengukuran terbaru
             $titik = TitikSumberAir::where('titik_air_id', $validated['titik_air_id'])->first();
             if ($titik) {
-                $isLebihBaru = empty($titik->pengukuran_terakhir)
-                    || strtotime((string) $validated['tanggal_pengukuran']) >= strtotime((string) $titik->pengukuran_terakhir);
+                $terbaru = PengukuranKualitasAir::where('titik_air_id', $titik->titik_air_id)
+                    ->orderByDesc('tanggal_pengukuran')
+                    ->orderByDesc('pengukuran_id')
+                    ->first();
 
-                if ($isLebihBaru) {
+                if ($terbaru) {
                     $titik->update([
-                        'status_terkini'      => $statusKelayakan,
-                        'pengukuran_terakhir' => $validated['tanggal_pengukuran'],
+                        'status_terkini'      => $terbaru->status_kelayakan,
+                        'pengukuran_terakhir' => $terbaru->tanggal_pengukuran,
                     ]);
                 }
             }
@@ -161,11 +163,18 @@ $pengukuran = null;
             $query->whereDate('tanggal_pengukuran', '<=', $to);
         }
 
-        $riwayatDesc = (clone $query)->orderByDesc('tanggal_pengukuran')->get();
-        $riwayatAsc  = (clone $query)->orderBy('tanggal_pengukuran')->get();
+        $riwayatDesc = (clone $query)
+            ->orderByDesc('tanggal_pengukuran')
+            ->orderByDesc('pengukuran_id')
+            ->get();
+        $riwayatAsc  = (clone $query)
+            ->orderBy('tanggal_pengukuran')
+            ->orderBy('pengukuran_id')
+            ->get();
 
         $latest = PengukuranKualitasAir::where('titik_air_id', $titik->titik_air_id)
             ->orderByDesc('tanggal_pengukuran')
+            ->orderByDesc('pengukuran_id')
             ->first();
 
         // Standar baku mutu untuk garis batas & status per parameter
@@ -226,7 +235,7 @@ $pengukuran = null;
             $query->whereDate('tanggal_pengukuran', '<=', $request->query('to'));
         }
 
-        $records = $query->orderBy('tanggal_pengukuran')->get();
+        $records = $query->orderBy('tanggal_pengukuran')->orderBy('pengukuran_id')->get();
         $params = ['ph', 'kekeruhan', 'tds', 'suhu', 'sisa_klor'];
 
         $ringkasan = collect($params)->map(function ($param) use ($records) {
