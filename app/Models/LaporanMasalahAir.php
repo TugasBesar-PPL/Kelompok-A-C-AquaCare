@@ -33,6 +33,12 @@ class LaporanMasalahAir extends Model
         'catatan_verifikasi',
         'tanggal_ditugaskan',
         'tanggal_selesai',
+        'batas_waktu_sla',
+        'status_sla',
+        'skor_urgensi',
+        'alasan_eskalasi',
+        'parent_laporan_id',
+        'is_duplikat',
     ];
 
     protected static function booted(): void
