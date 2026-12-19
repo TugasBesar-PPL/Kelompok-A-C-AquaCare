@@ -437,11 +437,6 @@
 
                 <!-- Bagian 2: Form Alasan Penolakan -->
                 <div id="sectionTolak" class="hidden space-y-4 pt-2 border-t border-slate-100">
-                    <div class="p-3 bg-rose-50 rounded-lg border border-rose-200 text-xs text-rose-800">
-                        <i class="fa-solid fa-triangle-exclamation mr-1 text-rose-600"></i>
-                        Sesuai skenario <strong>UC-11 Alur Alternatif A1</strong>, admin wajib mengisi alasan penolakan, status laporan menjadi Ditolak.
-                    </div>
-
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">
                             Alasan Penolakan <span class="text-rose-500">* (Wajib Diisi)</span>
