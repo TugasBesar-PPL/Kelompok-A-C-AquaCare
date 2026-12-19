@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BakuMutuController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\MonitoringKualitasAirController;
+use App\Http\Controllers\PrioritySlaController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\DashboardController;
@@ -154,6 +155,19 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::patch('/reports/{id}/priority', [VerificationController::class, 'updatePriority'])
         ->whereNumber('id')
         ->name('reports.priority.update');
+
+    // PBI-16: Manajemen Prioritas, SLA, Eskalasi Otomatis & Penggabungan Duplikat
+    Route::get('/reports/priority-sla', [PrioritySlaController::class, 'index'])
+        ->name('reports.priority-sla');
+    Route::put('/reports/priority-sla/rules/{prioritas}', [PrioritySlaController::class, 'updateRule'])
+        ->name('reports.priority-sla.rules.update');
+    Route::patch('/reports/priority-sla/{id}/priority', [PrioritySlaController::class, 'updatePriority'])
+        ->whereNumber('id')
+        ->name('reports.priority-sla.priority');
+    Route::post('/reports/priority-sla/escalate', [PrioritySlaController::class, 'escalate'])
+        ->name('reports.priority-sla.escalate');
+    Route::post('/reports/priority-sla/merge', [PrioritySlaController::class, 'merge'])
+        ->name('reports.priority-sla.merge');
 });
 
 // ── 5. Laporan Warga (PBI-06) ────────────────────────────────────────────
