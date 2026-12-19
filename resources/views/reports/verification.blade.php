@@ -69,8 +69,8 @@
         <!-- Status Tabs -->
         <div class="flex items-center gap-1 overflow-x-auto pb-2 border-b border-slate-100">
             @foreach([
-                'Menunggu' => 'Menunggu',
                 'all' => 'Semua Laporan',
+                'Menunggu' => 'Menunggu',
                 'Ditugaskan' => 'Ditugaskan',
                 'Diproses' => 'Diproses',
                 'Selesai' => 'Selesai',
