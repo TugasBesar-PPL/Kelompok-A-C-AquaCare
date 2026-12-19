@@ -542,4 +542,103 @@ class EvaluasiKelayakanAirService
 
         return implode(' — ', $bagian);
     }
+
+    /**
+     * Menentukan prioritas penanganan titik sumber air (P1 Kritis s/d P4 Rendah)
+     * beserta satu kalimat alasan singkat berdasarkan hasil evaluasi kelayakan.
+     *
+     * @param  array<string, mixed>|null  $hasilEvaluasi
+     * @return array{kode: string, label: string, tampilan: string, rank: int, alasan: string}
+     */
+    public function tentukanPrioritasTitik(?array $hasilEvaluasi, ?string $fallbackStatus = null): array
+    {
+        if ($hasilEvaluasi === null) {
+            return match ($fallbackStatus) {
+                'Tidak Layak' => [
+                    'kode'     => 'P2',
+                    'label'    => 'Tinggi',
+                    'tampilan' => 'P2 Tinggi',
+                    'rank'     => 2,
+                    'alasan'   => 'Status titik Tidak Layak — perlu verifikasi/kunjungan ulang.',
+                ],
+                'Waspada' => [
+                    'kode'     => 'P3',
+                    'label'    => 'Sedang',
+                    'tampilan' => 'P3 Sedang',
+                    'rank'     => 3,
+                    'alasan'   => 'Status titik Waspada — tingkatkan pemantauan berkala.',
+                ],
+                default => [
+                    'kode'     => 'P4',
+                    'label'    => 'Rendah',
+                    'tampilan' => 'P4 Rendah',
+                    'rank'     => 4,
+                    'alasan'   => $fallbackStatus === null
+                        ? 'Belum ada data pengukuran — jadwalkan pengukuran awal.'
+                        : 'Seluruh parameter layak — pertahankan pemantauan rutin.',
+                ],
+            };
+        }
+
+        $detail = $this->detailParameter(
+            $hasilEvaluasi['parameter'] ?? [],
+            $hasilEvaluasi['standar'] ?? null
+        );
+
+        $tidakLayakItems = [];
+        $waspadaItems = [];
+
+        foreach ($detail as $item) {
+            $unitSuffix = !empty($item['unit']) ? ' ' . $item['unit'] : '';
+            $nilaiTeks = $item['nilai'] !== null ? ($item['nilai'] . $unitSuffix) : 'kosong';
+            $ringkas = "{$item['label']} {$nilaiTeks}";
+
+            if ($item['status'] === 'Tidak Layak') {
+                $tidakLayakItems[] = $ringkas;
+            } elseif ($item['status'] === 'Waspada') {
+                $waspadaItems[] = $ringkas;
+            }
+        }
+
+        $jumlahTidakLayak = count($tidakLayakItems);
+        $jumlahWaspada = count($waspadaItems);
+
+        if ($jumlahTidakLayak >= 2) {
+            return [
+                'kode'     => 'P1',
+                'label'    => 'Kritis',
+                'tampilan' => 'P1 Kritis',
+                'rank'     => 1,
+                'alasan'   => "{$jumlahTidakLayak}x Tidak Layak (" . implode(', ', $tidakLayakItems) . ') — segera hentikan distribusi & tangani darurat.',
+            ];
+        }
+
+        if ($jumlahTidakLayak === 1) {
+            return [
+                'kode'     => 'P2',
+                'label'    => 'Tinggi',
+                'tampilan' => 'P2 Tinggi',
+                'rank'     => 2,
+                'alasan'   => '1x Tidak Layak (' . $tidakLayakItems[0] . ') — perlu verifikasi/kunjungan ulang.',
+            ];
+        }
+
+        if ($jumlahWaspada >= 1) {
+            return [
+                'kode'     => 'P3',
+                'label'    => 'Sedang',
+                'tampilan' => 'P3 Sedang',
+                'rank'     => 3,
+                'alasan'   => "{$jumlahWaspada}x Waspada (" . implode(', ', $waspadaItems) . ') — tingkatkan pemantauan berkala.',
+            ];
+        }
+
+        return [
+            'kode'     => 'P4',
+            'label'    => 'Rendah',
+            'tampilan' => 'P4 Rendah',
+            'rank'     => 4,
+            'alasan'   => 'Seluruh parameter layak — pertahankan pemantauan rutin.',
+        ];
+    }
 }

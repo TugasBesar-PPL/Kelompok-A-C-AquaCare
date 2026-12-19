@@ -18,10 +18,57 @@ class MonitoringKualitasAirController extends Controller
     /**
      * Halaman daftar titik sumber air untuk memilih monitoring / input pengukuran
      */
-    public function index()
+    public function index(Request $request)
     {
+        $filterPrioritas = strtoupper((string) $request->query('prioritas', 'all'));
+        if (!in_array($filterPrioritas, ['ALL', 'P1', 'P2', 'P3', 'P4'], true)) {
+            $filterPrioritas = 'ALL';
+        }
+
+        $sortBy = (string) $request->query('sort', 'prioritas');
+        if (!in_array($sortBy, ['prioritas', 'kode'], true)) {
+            $sortBy = 'prioritas';
+        }
+
         $titikList = TitikSumberAir::orderBy('kode_titik')->get();
-        return view('monitoring.index', compact('titikList'));
+        $standards = $this->evaluasiService->getStandarAktif();
+
+        $latestByTitik = PengukuranKualitasAir::whereIn('titik_air_id', $titikList->pluck('titik_air_id'))
+            ->orderByDesc('tanggal_pengukuran')
+            ->orderByDesc('pengukuran_id')
+            ->get()
+            ->unique('titik_air_id')
+            ->keyBy('titik_air_id');
+
+        $prioritasByTitik = [];
+        foreach ($titikList as $titik) {
+            $latest = $latestByTitik->get($titik->titik_air_id);
+            $hasil = $latest ? $this->evaluasiService->evaluasiModel($latest, $standards) : null;
+            $prioritasByTitik[$titik->titik_air_id] = $this->evaluasiService->tentukanPrioritasTitik(
+                $hasil,
+                $latest ? null : $titik->status_terkini
+            );
+        }
+
+        if ($filterPrioritas !== 'ALL') {
+            $titikList = $titikList->filter(
+                fn ($titik) => ($prioritasByTitik[$titik->titik_air_id]['kode'] ?? 'P4') === $filterPrioritas
+            )->values();
+        }
+
+        if ($sortBy === 'prioritas') {
+            $titikList = $titikList->sortBy(function ($titik) use ($prioritasByTitik) {
+                $rank = $prioritasByTitik[$titik->titik_air_id]['rank'] ?? 4;
+                return sprintf('%d-%s', $rank, $titik->kode_titik);
+            })->values();
+        }
+
+        return view('monitoring.index', compact(
+            'titikList',
+            'prioritasByTitik',
+            'filterPrioritas',
+            'sortBy'
+        ));
     }
 
     /**
@@ -31,7 +78,8 @@ class MonitoringKualitasAirController extends Controller
     {
         $titikList = TitikSumberAir::orderBy('kode_titik')->get();
         $selectedTitikId = $request->query('titik_air_id');
-        return view('monitoring.input', compact('titikList', 'selectedTitikId'));
+        $standards = $this->evaluasiService->getStandarAktif();
+        return view('monitoring.input', compact('titikList', 'selectedTitikId', 'standards'));
     }
 
     /**
@@ -177,12 +225,30 @@ $pengukuran = null;
             ->orderByDesc('pengukuran_id')
             ->first();
 
+        $selectedMeasurementId = $request->query('pengukuran_id');
+        $selectedMeasurement = $latest;
+        if ($selectedMeasurementId !== null && is_numeric($selectedMeasurementId)) {
+            $found = PengukuranKualitasAir::where('titik_air_id', $titik->titik_air_id)
+                ->where('pengukuran_id', (int) $selectedMeasurementId)
+                ->first();
+            if ($found) {
+                $selectedMeasurement = $found;
+            }
+        }
+        $isViewingHistory = $selectedMeasurement && $latest
+            && $selectedMeasurement->pengukuran_id !== $latest->pengukuran_id;
+
         // Standar baku mutu untuk garis batas & status per parameter
         $standards = $this->evaluasiService->getStandarAktif();
-        $paramStatuses = $latest ? $this->evaluasiService->evaluasiPerParameter($latest, $standards) : [];
-        $hasilEvaluasi = $latest ? $this->evaluasiService->evaluasiModel($latest, $standards) : null;
+        $latestEvaluasi = $latest ? $this->evaluasiService->evaluasiModel($latest, $standards) : null;
+        $paramStatuses = $selectedMeasurement ? $this->evaluasiService->evaluasiPerParameter($selectedMeasurement, $standards) : [];
+        $hasilEvaluasi = $selectedMeasurement ? $this->evaluasiService->evaluasiModel($selectedMeasurement, $standards) : null;
         $rekapEvaluasi = $hasilEvaluasi ? $this->evaluasiService->ringkasPerParameter($hasilEvaluasi['per_parameter'] ?? []) : null;
-        $detailParameter = $latest ? $this->evaluasiService->detailParameter($latest, $standards) : [];
+        $detailParameter = $selectedMeasurement ? $this->evaluasiService->detailParameter($selectedMeasurement, $standards) : [];
+        $prioritasTitik = $this->evaluasiService->tentukanPrioritasTitik(
+            $hasilEvaluasi,
+            $selectedMeasurement ? null : $titik->status_terkini
+        );
 
         // Ringkasan Min, Max, Rata-rata (PBI-05)
         $ringkasan = [];
@@ -196,7 +262,7 @@ $pengukuran = null;
         }
 
         // Data grafik tren
-        $chartLabels = $riwayatAsc->map(fn ($item) => $item->tanggal_pengukuran->format('d M'))->values();
+        $chartLabels = $riwayatAsc->map(fn ($item) => $item->tanggal_pengukuran->format('d M, H:i'))->values();
         $chartSeries = [];
         foreach ($allowedParams as $param) {
             $chartSeries[$param] = $riwayatAsc->pluck($param)->values();
@@ -205,12 +271,16 @@ $pengukuran = null;
         return view('monitoring.detail', compact(
             'titik',
             'latest',
+            'latestEvaluasi',
+            'selectedMeasurement',
+            'isViewingHistory',
             'riwayatDesc',
             'standards',
             'paramStatuses',
             'hasilEvaluasi',
             'rekapEvaluasi',
             'detailParameter',
+            'prioritasTitik',
             'ringkasan',
             'selectedParam',
             'from',
