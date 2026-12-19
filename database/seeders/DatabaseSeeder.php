@@ -19,8 +19,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // ── Arrival: Baku Mutu Parameter Air (PBI-18) ──
-        $this->call(BakuMutuParameterSeeder::class);
+        // ── Arrival: Baku Mutu Parameter Air (PBI-18) & SLA Rules (PBI-16) ──
+        $this->call([
+            BakuMutuParameterSeeder::class,
+            SlaRuleSeeder::class,
+        ]);
 
         // ── 1. Akun Pengguna (Admin, Petugas, Warga) ──
         $admin = User::firstOrCreate(
