@@ -73,6 +73,16 @@ class LaporanMasalahAir extends Model
         ];
     }
 
+    public function parent()
+    {
+        return $this->belongsTo(self::class, 'parent_laporan_id', 'laporan_id');
+    }
+
+    public function duplicates()
+    {
+        return $this->hasMany(self::class, 'parent_laporan_id', 'laporan_id');
+    }
+
     /**
      * Return a readable location for HTML while preserving the original value
      * in storage and the structured location cast used by report details.
