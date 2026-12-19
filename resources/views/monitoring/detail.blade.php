@@ -5,7 +5,8 @@
 
 @section('content')
 @php
-    $headerStatus = $hasilEvaluasi['status'] ?? $titik->status_terkini;
+    $activeMeasurement = $selectedMeasurement ?? $latest;
+    $headerStatus = $latestEvaluasi['status'] ?? $titik->status_terkini;
     $headerBadge = match($headerStatus) {
         'Layak' => 'bg-emerald-100 text-emerald-800',
         'Waspada' => 'bg-amber-100 text-amber-800',
@@ -45,11 +46,25 @@
     </div>
 </div>
 
-<!-- 5 Kartu Parameter Terakhir (Mockup Gambar 7) -->
+<!-- 5 Kartu Parameter (Pengukuran Aktif / Terpilih) -->
+@if ($isViewingHistory && $activeMeasurement)
+    <div class="mb-4 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-sm text-teal-900">
+            Menampilkan riwayat pengukuran tanggal
+            <strong>{{ $activeMeasurement->tanggal_pengukuran->format('d M Y, H:i') }}</strong>
+            <span class="text-teal-700">(#{{ $activeMeasurement->pengukuran_id }})</span>
+        </div>
+        <a href="{{ route('monitoring.show', array_filter(['id' => $titik->titik_air_id, 'from' => $from, 'to' => $to])) }}"
+           class="px-3 py-1 rounded-lg bg-teal-700 text-white text-xs font-semibold hover:bg-teal-800">
+            Kembali ke Pengukuran Terbaru
+        </a>
+    </div>
+@endif
+
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
     @foreach ($standards as $kode => $meta)
         @php
-            $val = $latest ? $latest->{$kode} : '-';
+            $val = $activeMeasurement ? $activeMeasurement->{$kode} : '-';
             $st = $paramStatuses[$kode] ?? 'Layak';
             $borderClass = $st === 'Waspada' ? 'border-amber-400' : ($st === 'Tidak Layak' ? 'border-rose-400' : 'border-slate-200');
             $pillClass = $st === 'Waspada' ? 'bg-amber-100 text-amber-800' : ($st === 'Tidak Layak' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800');
@@ -63,7 +78,7 @@
                 @endif
             </div>
             <span class="mt-2 inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $pillClass }}">
-                {{ $latest ? $st : 'Belum ada data' }}
+                {{ $activeMeasurement ? $st : 'Belum ada data' }}
             </span>
         </div>
     @endforeach
@@ -77,16 +92,34 @@
             'Waspada' => 'border-amber-300',
             default => 'border-rose-300',
         };
+        $prioKode = $prioritasTitik['kode'] ?? 'P4';
+        $prioBadgeClass = match($prioKode) {
+            'P1' => 'bg-rose-600 text-white',
+            'P2' => 'bg-orange-100 text-orange-800 border border-orange-200',
+            'P3' => 'bg-amber-100 text-amber-800 border border-amber-200',
+            default => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
+        };
     @endphp
     <div class="bg-white rounded-xl border border-slate-200 p-4 mb-6 shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="font-bold text-slate-900">
-                Status Evaluasi Kelayakan: {{ $hasilEvaluasi['status'] }}
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span class="font-bold text-slate-900">
+                    Status Evaluasi Kelayakan: {{ $hasilEvaluasi['status'] }}
+                </span>
+                @if (!empty($prioritasTitik))
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $prioBadgeClass }}">
+                        {{ $prioritasTitik['tampilan'] }}
+                    </span>
+                @endif
             </div>
             <span class="text-xs font-semibold px-2.5 py-1 rounded-full {{ $hasilEvaluasi['perlu_tindakan_lanjut'] ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800' }}">
                 {{ $hasilEvaluasi['perlu_tindakan_lanjut'] ? 'Perlu Tindak Lanjut' : 'Dalam Batas Aman' }}
             </span>
         </div>
+
+        @if (!empty($prioritasTitik['alasan']))
+            <p class="text-xs font-medium text-slate-600 mt-1.5">{{ $prioritasTitik['alasan'] }}</p>
+        @endif
 
         <p class="text-sm text-slate-700 mt-2 mb-1">{{ $hasilEvaluasi['catatan'] }}</p>
         <p class="text-xs text-slate-500">Rekomendasi: {{ $hasilEvaluasi['rekomendasi_tindakan'] }}</p>
@@ -255,7 +288,10 @@
 
     <!-- Riwayat Pengukuran (Kanan) -->
     <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-        <h2 class="text-base font-bold text-slate-900 mb-4">Riwayat Pengukuran</h2>
+        <div class="mb-4">
+            <h2 class="text-base font-bold text-slate-900">Riwayat Pengukuran</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Klik salah satu baris untuk melihat detail evaluasi pengukuran tersebut.</p>
+        </div>
 
         @if ($riwayatDesc->isEmpty())
             <div class="py-16 text-center text-sm text-slate-500">
@@ -263,14 +299,16 @@
             </div>
         @else
             <div class="overflow-x-auto">
-                <table class="w-full text-sm text-left">
-                    <thead class="text-xs text-slate-500 border-b border-slate-200">
+                <table class="w-full text-xs text-left">
+                    <thead class="text-slate-500 border-b border-slate-200">
                         <tr>
                             <th class="py-2 pr-2">Tanggal</th>
-                            <th class="py-2 px-2">pH</th>
-                            <th class="py-2 px-2">Keruh</th>
-                            <th class="py-2 px-2">TDS</th>
-                            <th class="py-2 pl-2">Status</th>
+                            <th class="py-2 px-1.5">pH</th>
+                            <th class="py-2 px-1.5">Keruh</th>
+                            <th class="py-2 px-1.5">TDS</th>
+                            <th class="py-2 px-1.5">Suhu</th>
+                            <th class="py-2 px-1.5">Klor</th>
+                            <th class="py-2 pl-1.5">Status</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -281,14 +319,31 @@
                                     'Waspada' => 'bg-amber-100 text-amber-800',
                                     default => 'bg-rose-100 text-rose-800',
                                 };
+                                $isSelected = $activeMeasurement && $activeMeasurement->pengukuran_id === $row->pengukuran_id;
+                                $rowUrl = route('monitoring.show', array_filter([
+                                    'id' => $titik->titik_air_id,
+                                    'pengukuran_id' => $row->pengukuran_id,
+                                    'from' => $from,
+                                    'to' => $to,
+                                ]));
                             @endphp
-                            <tr>
-                                <td class="py-2.5 pr-2 whitespace-nowrap">{{ $row->tanggal_pengukuran->format('d M') }}</td>
-                                <td class="py-2.5 px-2">{{ $row->ph }}</td>
-                                <td class="py-2.5 px-2">{{ $row->kekeruhan }}</td>
-                                <td class="py-2.5 px-2">{{ $row->tds }}</td>
-                                <td class="py-2.5 pl-2">
-                                    <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold {{ $rowBadge }}">
+                            <tr onclick="window.location='{{ $rowUrl }}'"
+                                class="cursor-pointer transition-colors {{ $isSelected ? 'bg-teal-50' : 'hover:bg-slate-50' }}">
+                                <td class="py-2.5 pr-2 whitespace-nowrap">
+                                    <a href="{{ $rowUrl }}" class="font-medium {{ $isSelected ? 'text-teal-800' : 'text-slate-800' }} hover:underline">
+                                        {{ $row->tanggal_pengukuran->format('d M, H:i') }}
+                                    </a>
+                                    @if ($latest && $latest->pengukuran_id === $row->pengukuran_id)
+                                        <span class="ml-1 inline-block px-1.5 py-0.5 rounded bg-slate-100 text-[10px] font-semibold text-slate-600">Terbaru</span>
+                                    @endif
+                                </td>
+                                <td class="py-2.5 px-1.5">{{ $row->ph }}</td>
+                                <td class="py-2.5 px-1.5">{{ $row->kekeruhan }}</td>
+                                <td class="py-2.5 px-1.5">{{ $row->tds }}</td>
+                                <td class="py-2.5 px-1.5">{{ $row->suhu }}</td>
+                                <td class="py-2.5 px-1.5">{{ $row->sisa_klor }}</td>
+                                <td class="py-2.5 pl-1.5 whitespace-nowrap">
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold {{ $rowBadge }}">
                                         {{ $row->status_kelayakan }}
                                     </span>
                                 </td>
