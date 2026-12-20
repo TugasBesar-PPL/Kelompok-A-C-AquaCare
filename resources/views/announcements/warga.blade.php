@@ -189,9 +189,13 @@
         document.getElementById('modal-baca').classList.add('hidden');
     }
 
-    // Tutup modal klik di luar
+    // Tutup modal klik di luar atau tekan Escape
     document.getElementById('modal-baca').addEventListener('click', function(e) {
         if (e.target === this) tutupModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') tutupModal();
     });
 </script>
 @endpush

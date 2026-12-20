@@ -31,7 +31,15 @@ class AnnouncementController extends Controller
             $query->where('kategori', $kategori);
         }
 
-        $items = $query->paginate($request->input('per_page', 10));
+        $q = trim((string) $request->input('q', ''));
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('judul', 'like', "%{$q}%")
+                    ->orWhere('isi', 'like', "%{$q}%");
+            });
+        }
+
+        $items = $query->paginate($request->input('per_page', 10))->withQueryString();
 
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
@@ -55,21 +63,21 @@ class AnnouncementController extends Controller
     public function portalWarga(Request $request)
     {
         $kategori = $request->input('kategori');
-        $q = $request->input('q');
+        $q = trim((string) $request->input('q', ''));
         $query = Pengumuman::published()->latest('tanggal_publikasi');
 
         if ($kategori) {
             $query->where('kategori', $kategori);
         }
 
-        if ($q) {
+        if ($q !== '') {
             $query->where(function ($sub) use ($q) {
                 $sub->where('judul', 'like', "%{$q}%")
                     ->orWhere('isi', 'like', "%{$q}%");
             });
         }
 
-        $items = $query->paginate(9);
+        $items = $query->paginate(9)->withQueryString();
         return view('announcements.warga', compact('items', 'kategori', 'q'));
     }
 

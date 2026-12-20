@@ -16,7 +16,13 @@
         </div>
 
         <form method="GET" action="{{ route('water-points.map') }}" class="flex flex-wrap items-center gap-2.5">
-            <select name="status" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari nama / alamat..."
+                       class="pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            </div>
+
+            <select name="status" aria-label="Filter status kelayakan" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="">Semua Status</option>
                 <option value="Layak" {{ ($filters['status'] ?? '') == 'Layak' ? 'selected' : '' }}>Layak</option>
                 <option value="Waspada" {{ ($filters['status'] ?? '') == 'Waspada' ? 'selected' : '' }}>Waspada</option>
@@ -24,7 +30,7 @@
                 <option value="Belum Diuji" {{ ($filters['status'] ?? '') == 'Belum Diuji' ? 'selected' : '' }}>Belum Diuji</option>
             </select>
 
-            <select name="wilayah" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <select name="wilayah" aria-label="Filter wilayah" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="">Semua Wilayah</option>
                 @foreach($daftarWilayah as $wil)
                     <option value="{{ $wil }}" {{ ($filters['wilayah'] ?? '') == $wil ? 'selected' : '' }}>{{ $wil }}</option>
@@ -126,6 +132,15 @@
             });
         }
 
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
         const markers = [];
 
         waterPoints.forEach(point => {
@@ -142,19 +157,19 @@
 
             const popupContent = `
                 <div class="p-1.5 text-slate-800 text-xs leading-relaxed min-w-[210px] max-w-[250px]">
-                    <div class="font-bold text-sm text-slate-900 mb-0.5">${point.nama}</div>
-                    <div class="text-[11px] text-slate-500 mb-2">${point.jenis} &bull; ${point.wilayah}</div>
+                    <div class="font-bold text-sm text-slate-900 mb-0.5">${escapeHtml(point.nama)}</div>
+                    <div class="text-[11px] text-slate-500 mb-2">${escapeHtml(point.jenis)} &bull; ${escapeHtml(point.wilayah)}</div>
                     <div class="text-[11px] text-slate-600 mb-2.5">
-                        <i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${point.alamat}
+                        <i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${escapeHtml(point.alamat)}
                     </div>
                     <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                         <span class="text-[11px] text-slate-500">Status:</span>
                         <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background-color: ${color}">
-                            ${point.status_terkini || 'Belum Diuji'}
+                            ${escapeHtml(point.status_terkini || 'Belum Diuji')}
                         </span>
                     </div>
                     <div class="mt-1.5 text-[10px] text-slate-400">
-                        Uji Terakhir: ${formatDate(point.pengukuran_terakhir)}
+                        Uji Terakhir: ${escapeHtml(formatDate(point.pengukuran_terakhir))}
                     </div>
                     <div class="mt-2.5 pt-2 border-t border-slate-100">
                         <a href="/monitoring/titik/${point.titik_air_id}"

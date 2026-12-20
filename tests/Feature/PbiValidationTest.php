@@ -259,4 +259,52 @@ class PbiValidationTest extends TestCase
             ->assertSee('Sumur Filter Layak')
             ->assertDontSee('Sumur Filter Waspada');
     }
+
+    public function test_pbi12_portal_warga_ignores_whitespace_only_search(): void
+    {
+        Pengumuman::create([
+            'admin_id' => 1,
+            'judul' => 'Edukasi Sanitasi Rumah',
+            'isi' => 'Menjaga saluran air tetap bersih.',
+            'kategori' => 'edukasi',
+            'status_publikasi' => 'published',
+            'tanggal_publikasi' => now(),
+        ]);
+
+        $this->get('/edukasi?q=+++')
+            ->assertOk()
+            ->assertSee('Edukasi Sanitasi Rumah');
+    }
+
+    public function test_pbi01_cannot_delete_water_point_with_measurements(): void
+    {
+        $point = TitikSumberAir::create([
+            'kode_titik' => 'ST-99',
+            'nama' => 'Sumur Ada Pengukuran',
+            'jenis' => 'Sumur Bor',
+            'alamat' => 'Jl. Melati No. 99',
+            'wilayah' => 'RW 10',
+            'latitude' => -6.974500,
+            'longitude' => 107.630100,
+            'status_terkini' => 'Layak',
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('pengukuran_kualitas_air')->insert([
+            'titik_air_id' => $point->titik_air_id,
+            'petugas_id' => 1,
+            'tanggal_pengukuran' => now(),
+            'ph' => 7.0,
+            'kekeruhan' => 1.5,
+            'tds' => 200,
+            'suhu' => 26.0,
+            'sisa_klor' => 0.3,
+            'status_kelayakan' => 'Layak',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $this->deleteJson("/api/water-points/{$point->titik_air_id}")
+            ->assertStatus(422)
+            ->assertJsonPath('success', false);
+    }
 }
