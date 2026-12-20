@@ -9,9 +9,8 @@
         || (request()->filled('kategori') && request('kategori') !== 'all')
         || (request()->filled('prioritas') && request('prioritas') !== 'all')
         || request()->filled('from')
-        || request()->filled('to')
-        || (request()->routeIs('admin.reports.index') && $status !== 'all');
-    $currentAction = request()->routeIs('admin.reports.index') ? route('admin.reports.index') : route('reports.verification');
+        || request()->filled('to');
+    $currentAction = route('reports.verification');
 @endphp
 <div class="space-y-4">
 
