@@ -60,23 +60,7 @@ class WaterPointController extends Controller
     {
         $validated = $request->validated();
 
-        // Generate kode titik otomatis dengan format ST-01, ST-02, dst.
-        $lastNumber = TitikSumberAir::query()
-            ->where('kode_titik', 'like', 'ST-%')
-            ->pluck('kode_titik')
-            ->map(fn ($code) => (int) substr($code, 3))
-            ->max() ?? 0;
-
-        $nextNumber = $lastNumber + 1;
-        $kodeTitik = sprintf('ST-%02d', $nextNumber);
-
-        // Pastikan kode belum digunakan.
-        while (TitikSumberAir::where('kode_titik', $kodeTitik)->exists()) {
-            $nextNumber++;
-            $kodeTitik = sprintf('ST-%02d', $nextNumber);
-        }
-
-        $validated['kode_titik'] = $kodeTitik;
+        $validated['kode_titik'] = $this->generateKodeTitik();
         $validated['status_terkini'] = 'Belum Diuji';
 
         // Handle upload foto.
@@ -229,5 +213,27 @@ class WaterPointController extends Controller
         $daftarWilayah = TitikSumberAir::distinct()->orderBy('wilayah')->pluck('wilayah');
 
         return view('water-points.map', compact('points', 'daftarWilayah', 'filters'));
+    }
+
+    /**
+     * Generate kode titik unik otomatis dengan format ST-01, ST-02, dst.
+     */
+    private function generateKodeTitik(): string
+    {
+        $lastNumber = TitikSumberAir::query()
+            ->where('kode_titik', 'like', 'ST-%')
+            ->pluck('kode_titik')
+            ->map(fn ($code) => (int) substr($code, 3))
+            ->max() ?? 0;
+
+        $nextNumber = $lastNumber + 1;
+        $kodeTitik = sprintf('ST-%02d', $nextNumber);
+
+        while (TitikSumberAir::where('kode_titik', $kodeTitik)->exists()) {
+            $nextNumber++;
+            $kodeTitik = sprintf('ST-%02d', $nextNumber);
+        }
+
+        return $kodeTitik;
     }
 }
