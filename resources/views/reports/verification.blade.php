@@ -268,7 +268,7 @@
                                 </p>
                                 @if($hasActiveFilter)
                                     <div class="pt-1">
-                                        <a href="{{ route(request()->routeIs('admin.reports.index') ? 'admin.reports.index' : 'reports.verification') }}"
+                                        <a href="{{ route('reports.verification') }}"
                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors">
                                             <i class="fa-solid fa-rotate-left text-[11px]"></i>
                                             <span>Hapus Filter</span>
