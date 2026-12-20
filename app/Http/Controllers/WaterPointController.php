@@ -34,8 +34,8 @@ class WaterPointController extends Controller
             ]);
         }
 
-        $daftarWilayah = TitikSumberAir::distinct()->pluck('wilayah');
-        $daftarJenis = TitikSumberAir::distinct()->pluck('jenis');
+        $daftarWilayah = TitikSumberAir::distinct()->orderBy('wilayah')->pluck('wilayah');
+        $daftarJenis = TitikSumberAir::distinct()->orderBy('jenis')->pluck('jenis');
 
         return view('water-points.index', compact(
             'waterPoints',
