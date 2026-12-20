@@ -28,12 +28,11 @@ class Pbi09InspectionTest extends DuskTestCase
 
     public function testPetugasCannotSeeCreateScheduleButton(): void
     {
-        $this->browse(function (Browser $browser) {
-            $browser->visit('/login')
-                ->type('email', 'budi@aquacare.id')
-                ->type('password', 'password123')
-                ->press('Masuk ke Sistem')
-                ->waitForLocation('/inspections')
+        $petugas = User::where('email', 'budi@aquacare.id')->firstOrFail();
+
+        $this->browse(function (Browser $browser) use ($petugas) {
+            $browser->loginAs($petugas)
+                ->visit('/inspections')
                 ->assertSee('Penjadwalan Pemeriksaan Rutin')
                 ->assertDontSee('+ Jadwal Baru');
         });
