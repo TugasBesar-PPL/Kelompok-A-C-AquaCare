@@ -2,14 +2,15 @@
 
 namespace Tests\Browser;
 
+use App\Models\User;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 /**
  * Strategi Pengujian (Black-Box Partitioning & Boundary):
  * - PBI-09: Penjadwalan Pemeriksaan Rutin
- *   1. Positive: Admin login -> buka /inspections -> lihat daftar jadwal & buka modal + Jadwal Baru.
- *   2. Negative (RBAC): Petugas login -> buka /inspections -> tombol + Jadwal Baru tidak tampil.
+ *   1. Positive: Admin membuka /inspections -> melihat daftar jadwal & tombol + Jadwal Baru.
+ *   2. Negative (RBAC): Petugas membuka /inspections -> tombol + Jadwal Baru tidak tampil.
  */
 class Pbi09InspectionTest extends DuskTestCase
 {
