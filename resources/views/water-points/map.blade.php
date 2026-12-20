@@ -22,7 +22,7 @@
                        class="pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
             </div>
 
-            <select name="status" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <select name="status" aria-label="Filter status kelayakan" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="">Semua Status</option>
                 <option value="Layak" {{ ($filters['status'] ?? '') == 'Layak' ? 'selected' : '' }}>Layak</option>
                 <option value="Waspada" {{ ($filters['status'] ?? '') == 'Waspada' ? 'selected' : '' }}>Waspada</option>
@@ -30,7 +30,7 @@
                 <option value="Belum Diuji" {{ ($filters['status'] ?? '') == 'Belum Diuji' ? 'selected' : '' }}>Belum Diuji</option>
             </select>
 
-            <select name="wilayah" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            <select name="wilayah" aria-label="Filter wilayah" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="">Semua Wilayah</option>
                 @foreach($daftarWilayah as $wil)
                     <option value="{{ $wil }}" {{ ($filters['wilayah'] ?? '') == $wil ? 'selected' : '' }}>{{ $wil }}</option>
