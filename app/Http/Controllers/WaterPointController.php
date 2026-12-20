@@ -19,7 +19,8 @@ class WaterPointController extends Controller
 
         $waterPoints = TitikSumberAir::filter($filters)
             ->latest('updated_at')
-            ->paginate($request->input('per_page', 10));
+            ->paginate($request->input('per_page', 10))
+            ->withQueryString();
 
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
