@@ -15,7 +15,7 @@ class VerificationController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $this->verificationService->extractFilters($request, 'Menunggu');
+        $filters = $this->verificationService->extractFilters($request, 'all');
         $status = $filters['status'];
         $reports = $this->verificationService->getFilteredReports($filters);
         $counts = $this->verificationService->getStatusCounts();

@@ -59,28 +59,28 @@
 
     <!-- Summary Cards -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white p-4 rounded-lg border border-rose-200/80">
+        <div class="bg-white p-4 rounded-lg border border-slate-200">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-500">Total Terlambat</span>
                 <span class="w-2 h-2 rounded-full bg-rose-500"></span>
             </div>
             <p class="text-2xl font-bold text-rose-700 mt-1 tabular-nums">{{ $summary['terlambat'] }}</p>
         </div>
-        <div class="bg-white p-4 rounded-lg border border-amber-200/80">
+        <div class="bg-white p-4 rounded-lg border border-slate-200">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-500">Mendekati Tenggat</span>
                 <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             </div>
             <p class="text-2xl font-bold text-amber-700 mt-1 tabular-nums">{{ $summary['mendekati'] }}</p>
         </div>
-        <div class="bg-white p-4 rounded-lg border border-emerald-200/80">
+        <div class="bg-white p-4 rounded-lg border border-slate-200">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-500">Aman</span>
                 <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             </div>
             <p class="text-2xl font-bold text-emerald-700 mt-1 tabular-nums">{{ $summary['aman'] }}</p>
         </div>
-        <div class="bg-white p-4 rounded-lg border border-blue-200/80">
+        <div class="bg-white p-4 rounded-lg border border-slate-200">
             <div class="flex items-center justify-between">
                 <span class="text-xs font-medium text-slate-500">Potensi Duplikat</span>
                 <span class="w-2 h-2 rounded-full bg-blue-500"></span>
@@ -198,7 +198,7 @@
                         <td class="px-4 py-3 whitespace-nowrap tabular-nums text-slate-600">
                             @if($lap->batas_waktu_sla)
                                 <span class="block font-medium text-slate-800">{{ $lap->batas_waktu_sla->format('d M Y H:i') }}</span>
-                                <span class="text-[10px] text-slate-400">{{ $lap->batas_waktu_sla->diffForHumans() }}</span>
+                                <span class="text-[10px] text-slate-400">{{ $lap->batas_waktu_sla->locale('id')->diffForHumans() }}</span>
                             @else
                                 -
                             @endif

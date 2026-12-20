@@ -388,12 +388,9 @@
 
                     <!-- Pilih Petugas Lapangan (UC-11 Alur Alternatif A2) -->
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="text-xs font-bold text-slate-700">
-                                Pilih Petugas Lapangan <span class="text-rose-500">*</span>
-                            </label>
-                            <span class="text-[11px] text-cyan-700 font-medium">Hanya petugas aktif yang valid</span>
-                        </div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Pilih Petugas Lapangan <span class="text-rose-500">*</span>
+                        </label>
                         <select name="officer_id" id="officerSelect" class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white">
                             <option value="">-- Pilih Petugas Lapangan --</option>
                             <optgroup label="Petugas Aktif (Tersedia)">
