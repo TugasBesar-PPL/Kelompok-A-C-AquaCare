@@ -91,9 +91,13 @@
                 <input type="file" name="foto" accept="image/png, image/jpeg, image/jpg"
                        class="w-full text-xs border @error('foto') border-rose-500 ring-1 ring-rose-300 @else border-slate-300 @enderror rounded-lg px-3 py-1.5 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition">
                 @if($point->foto)
-                    <p class="text-[10px] text-slate-500 mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-paperclip fa-xs"></i> Foto aktif: {{ basename($point->foto) }}
-                    </p>
+                    <div class="mt-2 flex items-center gap-2.5">
+                        <img src="{{ asset('storage/' . $point->foto) }}" alt="Foto {{ $point->nama }}"
+                             class="w-12 h-12 rounded-lg object-cover border border-slate-200">
+                        <p class="text-[10px] text-slate-500 flex items-center gap-1">
+                            <i class="fa-solid fa-paperclip fa-xs"></i> Foto aktif: {{ basename($point->foto) }}
+                        </p>
+                    </div>
                 @endif
                 @error('foto')
                     <p class="text-[11px] text-rose-600 mt-1 font-medium flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation fa-xs"></i> {{ $message }}</p>
