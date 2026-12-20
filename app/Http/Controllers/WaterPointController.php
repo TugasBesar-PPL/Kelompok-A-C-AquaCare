@@ -186,7 +186,7 @@ class WaterPointController extends Controller
      */
     public function map(Request $request)
     {
-        $filters = $request->only(['status', 'wilayah']);
+        $filters = $request->only(['status', 'wilayah', 'q']);
 
         $points = TitikSumberAir::filter($filters)
             ->orderBy('nama')
