@@ -165,6 +165,10 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->whereNumber('id')
         ->name('reports.verification.show');
 
+    Route::get('/reports/{id}/photo', [VerificationController::class, 'photo'])
+        ->whereNumber('id')
+        ->name('reports.verification.photo');
+
     Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])
         ->whereNumber('id')
         ->name('reports.verification.update');
