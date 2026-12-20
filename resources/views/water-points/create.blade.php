@@ -49,7 +49,7 @@
             {{-- Nama Titik --}}
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nama Titik Air <span class="text-rose-500">*</span></label>
-                <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Contoh: Sumur Bor RW 03"
+                <input type="text" name="nama" value="{{ old('nama') }}" placeholder="Contoh: Sumur Bor RW 03" aria-required="true"
                        class="w-full text-xs border @error('nama') border-rose-500 ring-1 ring-rose-300 @else border-slate-300 @enderror rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                 @error('nama')
                     <p class="text-[11px] text-rose-600 mt-1 font-medium flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation fa-xs"></i> {{ $message }}</p>
@@ -59,7 +59,7 @@
             {{-- Jenis Titik --}}
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Jenis Titik Air <span class="text-rose-500">*</span></label>
-                <select name="jenis"
+                <select name="jenis" aria-required="true"
                         class="w-full text-xs border @error('jenis') border-rose-500 ring-1 ring-rose-300 @else border-slate-300 @enderror rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
                     <option value="">Pilih Jenis</option>
                     @foreach(['Sumur Bor', 'Sumur Gali', 'Mata Air', 'PDAM', 'Kran Umum'] as $jns)
