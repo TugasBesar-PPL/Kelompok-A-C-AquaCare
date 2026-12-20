@@ -31,7 +31,7 @@ class AnnouncementController extends Controller
             $query->where('kategori', $kategori);
         }
 
-        $items = $query->paginate($request->input('per_page', 10));
+        $items = $query->paginate($request->input('per_page', 10))->withQueryString();
 
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
@@ -69,7 +69,7 @@ class AnnouncementController extends Controller
             });
         }
 
-        $items = $query->paginate(9);
+        $items = $query->paginate(9)->withQueryString();
         return view('announcements.warga', compact('items', 'kategori', 'q'));
     }
 
