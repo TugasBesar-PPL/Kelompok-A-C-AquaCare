@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\VerificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class VerificationController extends Controller
 {
@@ -14,7 +15,7 @@ class VerificationController extends Controller
 
     public function index(Request $request)
     {
-        $filters = $this->verificationService->extractFilters($request, 'Menunggu');
+        $filters = $this->verificationService->extractFilters($request, 'all');
         $status = $filters['status'];
         $reports = $this->verificationService->getFilteredReports($filters);
         $counts = $this->verificationService->getStatusCounts();
@@ -87,5 +88,31 @@ class VerificationController extends Controller
         }
 
         return redirect()->back()->with('success', $message);
+    }
+
+    public function photo($id)
+    {
+        $report = LaporanMasalahAir::where('laporan_id', $id)
+            ->orWhere('kode_laporan', $id)
+            ->firstOrFail();
+
+        $path = $report->foto_laporan;
+        if (! $path) {
+            abort(404);
+        }
+
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return redirect()->away($path);
+        }
+
+        if (Storage::disk('local')->exists($path)) {
+            return response()->file(Storage::disk('local')->path($path));
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return response()->file(Storage::disk('public')->path($path));
+        }
+
+        abort(404);
     }
 }

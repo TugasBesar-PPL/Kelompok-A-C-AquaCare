@@ -178,8 +178,13 @@
                         <!-- Foto Bukti -->
                         <td class="px-5 py-3.5 text-center">
                             @if($lap->foto_laporan)
-                                <button onclick="showImageModal('{{ $lap->foto_laporan }}', '{{ $lap->kode_laporan }}')" class="relative group cursor-pointer inline-block">
-                                    <img src="{{ $lap->foto_laporan }}" alt="Foto" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=80&q=80';" class="w-10 h-10 object-cover rounded-md border border-slate-200 group-hover:opacity-80 transition-opacity">
+                                @php
+                                    $photoUrl = (str_starts_with($lap->foto_laporan, 'http://') || str_starts_with($lap->foto_laporan, 'https://'))
+                                        ? $lap->foto_laporan
+                                        : route('reports.verification.photo', $lap->laporan_id);
+                                @endphp
+                                <button onclick="showImageModal('{{ $photoUrl }}', '{{ $lap->kode_laporan }}')" class="relative group cursor-pointer inline-block">
+                                    <img src="{{ $photoUrl }}" alt="Foto" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=80&q=80';" class="w-10 h-10 object-cover rounded-md border border-slate-200 group-hover:opacity-80 transition-opacity">
                                     <span class="absolute inset-0 flex items-center justify-center bg-black/40 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity text-[10px]">
                                         <i class="fa-solid fa-magnifying-glass-plus"></i>
                                     </span>
@@ -383,12 +388,9 @@
 
                     <!-- Pilih Petugas Lapangan (UC-11 Alur Alternatif A2) -->
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="text-xs font-bold text-slate-700">
-                                Pilih Petugas Lapangan <span class="text-rose-500">*</span>
-                            </label>
-                            <span class="text-[11px] text-cyan-700 font-medium">Hanya petugas aktif yang valid</span>
-                        </div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Pilih Petugas Lapangan <span class="text-rose-500">*</span>
+                        </label>
                         <select name="officer_id" id="officerSelect" class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white">
                             <option value="">-- Pilih Petugas Lapangan --</option>
                             <optgroup label="Petugas Aktif (Tersedia)">
