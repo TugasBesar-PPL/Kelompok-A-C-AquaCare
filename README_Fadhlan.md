@@ -5,7 +5,7 @@ Dokumentasi implementasi kode untuk bagian **Muhammad Fadhlan Setyawan** pada pr
   - **PBI-01**: Manajemen Data Titik Sumber Air (CRUD & Filter Wilayah/Jenis/Status)
   - **PBI-12**: Pengumuman & Edukasi Air Bersih (Portal Warga & CRUD Konten Admin)
 - **Sprint 2 (22 November – 20 Desember 2026)**:
-  - **PBI-10**: Peta Sebaran Titik Air (`/peta-titik-air` & `/api/map/water-points`, marker warna dinamis, filter status & wilayah, counter legenda, link detail monitoring)
+  - **PBI-10**: Peta Sebaran Titik Air (`/peta-titik-air` & `/api/map/water-points`, marker warna dinamis, filter status, wilayah, dan kata kunci `q`, counter legenda, proteksi XSS popup, link detail monitoring)
 
 ---
 
