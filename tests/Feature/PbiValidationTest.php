@@ -259,4 +259,20 @@ class PbiValidationTest extends TestCase
             ->assertSee('Sumur Filter Layak')
             ->assertDontSee('Sumur Filter Waspada');
     }
+
+    public function test_pbi12_portal_warga_ignores_whitespace_only_search(): void
+    {
+        Pengumuman::create([
+            'admin_id' => 1,
+            'judul' => 'Edukasi Sanitasi Rumah',
+            'isi' => 'Menjaga saluran air tetap bersih.',
+            'kategori' => 'edukasi',
+            'status_publikasi' => 'published',
+            'tanggal_publikasi' => now(),
+        ]);
+
+        $this->get('/edukasi?q=+++')
+            ->assertOk()
+            ->assertSee('Edukasi Sanitasi Rumah');
+    }
 }
