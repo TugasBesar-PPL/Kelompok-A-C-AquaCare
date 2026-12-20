@@ -16,12 +16,10 @@ class Pbi09InspectionTest extends DuskTestCase
 {
     public function testAdminCanAccessInspectionsAndSeeCreateButton(): void
     {
-        $this->browse(function (Browser $browser) {
-            $browser->visit('/login')
-                ->type('email', 'admin@aquacare.id')
-                ->type('password', 'password123')
-                ->press('Masuk ke Sistem')
-                ->waitForLocation('/dashboard')
+        $admin = User::where('email', 'admin@aquacare.id')->firstOrFail();
+
+        $this->browse(function (Browser $browser) use ($admin) {
+            $browser->loginAs($admin)
                 ->visit('/inspections')
                 ->assertSee('Penjadwalan Pemeriksaan Rutin')
                 ->assertSee('+ Jadwal Baru');
