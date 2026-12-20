@@ -31,6 +31,14 @@ class AnnouncementController extends Controller
             $query->where('kategori', $kategori);
         }
 
+        $q = trim((string) $request->input('q', ''));
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('judul', 'like', "%{$q}%")
+                    ->orWhere('isi', 'like', "%{$q}%");
+            });
+        }
+
         $items = $query->paginate($request->input('per_page', 10))->withQueryString();
 
         if ($request->wantsJson() || $request->is('api/*')) {
@@ -60,6 +68,14 @@ class AnnouncementController extends Controller
 
         if ($kategori) {
             $query->where('kategori', $kategori);
+        }
+
+        $q = trim((string) $request->input('q', ''));
+        if ($q !== '') {
+            $query->where(function ($sub) use ($q) {
+                $sub->where('judul', 'like', "%{$q}%")
+                    ->orWhere('isi', 'like', "%{$q}%");
+            });
         }
 
         if ($q !== '') {
