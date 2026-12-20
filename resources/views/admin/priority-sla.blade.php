@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'AquaCare - Manajemen Prioritas & SLA')
-@section('breadcrumb', 'Prioritas & SLA')
+@section('title', 'AquaCare - Prioritas dan Pencarian Laporan')
+@section('breadcrumb', 'Prioritas dan Pencarian Laporan')
 
 @section('content')
 <div class="space-y-4">
@@ -33,9 +33,9 @@
     <!-- Header -->
     <div class="bg-white px-5 py-4 rounded-lg border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-lg font-semibold text-slate-900 tracking-tight">Manajemen Prioritas, SLA &amp; Duplikat Laporan</h1>
+            <h1 class="text-lg font-semibold text-slate-900 tracking-tight">Prioritas dan Pencarian Laporan</h1>
             <p class="text-xs text-slate-500 mt-0.5">
-                Pantau tenggat waktu penanganan, jalankan eskalasi otomatis untuk laporan terlambat, dan gabungkan laporan duplikat.
+                Kelola prioritas penanganan, pantau batas waktu SLA, jalankan eskalasi otomatis, dan gabungkan laporan duplikat.
             </p>
         </div>
 

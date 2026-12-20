@@ -9,9 +9,8 @@
         || (request()->filled('kategori') && request('kategori') !== 'all')
         || (request()->filled('prioritas') && request('prioritas') !== 'all')
         || request()->filled('from')
-        || request()->filled('to')
-        || (request()->routeIs('admin.reports.index') && $status !== 'all');
-    $currentAction = request()->routeIs('admin.reports.index') ? route('admin.reports.index') : route('reports.verification');
+        || request()->filled('to');
+    $currentAction = route('reports.verification');
 @endphp
 <div class="space-y-4">
 
@@ -76,7 +75,7 @@
                 'Selesai' => 'Selesai',
                 'Ditolak' => 'Ditolak',
             ] as $tabKey => $tabLabel)
-                <a href="{{ route(request()->routeIs('admin.reports.index') ? 'admin.reports.index' : 'reports.verification', array_merge(request()->except('page'), ['status' => $tabKey])) }}"
+                <a href="{{ route('reports.verification', array_merge(request()->except('page'), ['status' => $tabKey])) }}"
                    class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap tabular-nums {{ $status === $tabKey ? 'bg-cyan-50 text-cyan-700 border border-cyan-200 font-semibold' : 'text-slate-600 hover:bg-slate-50 border border-transparent' }}">
                     {{ $tabLabel }} <span class="text-[11px] opacity-75">({{ $counts[$tabKey] }})</span>
                 </a>
@@ -108,7 +107,7 @@
             </select>
 
             @if($hasActiveFilter)
-                <a href="{{ route(request()->routeIs('admin.reports.index') ? 'admin.reports.index' : 'reports.verification') }}"
+                <a href="{{ route('reports.verification') }}"
                    class="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-md transition-colors whitespace-nowrap inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-rotate-left text-[11px]"></i>
                     <span>Reset Filter</span>
@@ -269,7 +268,7 @@
                                 </p>
                                 @if($hasActiveFilter)
                                     <div class="pt-1">
-                                        <a href="{{ route(request()->routeIs('admin.reports.index') ? 'admin.reports.index' : 'reports.verification') }}"
+                                        <a href="{{ route('reports.verification') }}"
                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors">
                                             <i class="fa-solid fa-rotate-left text-[11px]"></i>
                                             <span>Hapus Filter</span>

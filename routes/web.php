@@ -158,9 +158,6 @@ Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
 // ── 4. Verifikasi & Prioritas Laporan (PBI-07 & PBI-16) ──────────────────
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
-    Route::get('/reports', [VerificationController::class, 'listReports'])
-        ->name('admin.reports.index');
-
     Route::get('/reports/verification', [VerificationController::class, 'index'])
         ->name('reports.verification');
 
@@ -172,11 +169,7 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->whereNumber('id')
         ->name('reports.verification.update');
 
-    Route::patch('/reports/{id}/priority', [VerificationController::class, 'updatePriority'])
-        ->whereNumber('id')
-        ->name('reports.priority.update');
-
-    // PBI-16: Manajemen Prioritas, SLA, Eskalasi Otomatis & Penggabungan Duplikat
+    // PBI-16: Prioritas dan Pencarian Laporan
     Route::get('/reports/priority-sla', [PrioritySlaController::class, 'index'])
         ->name('reports.priority-sla');
     Route::put('/reports/priority-sla/rules/{prioritas}', [PrioritySlaController::class, 'updateRule'])

@@ -2,6 +2,7 @@
 
 namespace Tests\Browser;
 
+use App\Models\User;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
@@ -17,14 +18,12 @@ class Pbi16PrioritySearchTest extends DuskTestCase
 {
     public function testAdminCanViewPrioritySlaDashboardAndSummaryCards(): void
     {
-        $this->browse(function (Browser $browser) {
-            $browser->visit('/login')
-                ->type('email', 'admin@aquacare.id')
-                ->type('password', 'password123')
-                ->press('Masuk ke Sistem')
-                ->waitForLocation('/dashboard')
+        $admin = User::where('email', 'admin@aquacare.id')->firstOrFail();
+
+        $this->browse(function (Browser $browser) use ($admin) {
+            $browser->loginAs($admin)
                 ->visit('/reports/priority-sla')
-                ->assertSee('Manajemen Prioritas, SLA')
+                ->assertSee('Prioritas dan Pencarian Laporan')
                 ->assertSee('Total Terlambat')
                 ->assertSee('Mendekati Tenggat')
                 ->assertSee('Aman')
@@ -51,7 +50,9 @@ class Pbi16PrioritySearchTest extends DuskTestCase
                 ->waitFor('#slaRulesModal:not(.hidden)')
                 ->assertSee('Pengaturan Aturan SLA')
                 ->click('#slaRulesModal button[onclick="closeSlaRulesModal()"]')
+                ->pause(300)
                 ->press('Jalankan Eskalasi Otomatis')
+                ->waitForText('Evaluasi selesai:')
                 ->assertSee('Evaluasi selesai:');
         });
     }

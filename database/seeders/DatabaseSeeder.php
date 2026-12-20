@@ -76,6 +76,28 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
+        // 5 Data Petugas Tambahan (4 Aktif, 1 Tidak Aktif)
+        $extraPetugas = [
+            ['email' => 'hendra@aquacare.id', 'name' => 'Hendra Wijaya', 'is_active' => true, 'phone' => '081233445501'],
+            ['email' => 'rizky@aquacare.id', 'name' => 'Rizky Ramadhan', 'is_active' => true, 'phone' => '081233445502'],
+            ['email' => 'dimas@aquacare.id', 'name' => 'Dimas Saputra', 'is_active' => true, 'phone' => '081233445503'],
+            ['email' => 'fajar@aquacare.id', 'name' => 'Fajar Nugroho', 'is_active' => true, 'phone' => '081233445504'],
+            ['email' => 'eko@aquacare.id', 'name' => 'Eko Prasetyo (Nonaktif)', 'is_active' => false, 'phone' => '081233445505'],
+        ];
+
+        foreach ($extraPetugas as $p) {
+            User::firstOrCreate(
+                ['email' => $p['email']],
+                [
+                    'name' => $p['name'],
+                    'password' => Hash::make('password123'),
+                    'role' => 'petugas',
+                    'is_active' => $p['is_active'],
+                    'phone' => $p['phone'],
+                ]
+            );
+        }
+
         $warga1 = User::firstOrCreate(
             ['email' => 'siti@gmail.com'],
             [

@@ -148,29 +148,4 @@ class VerificationService
 
         return "Laporan {$report->kode_laporan} telah ditolak. Alasan penolakan telah tercatat.";
     }
-
-    public function updatePriority(LaporanMasalahAir $report, string $priority, int $adminId): string
-    {
-        if (! in_array($report->status_laporan, ['Ditugaskan', 'Diproses'], true)) {
-            throw ValidationException::withMessages([
-                'prioritas' => ['Prioritas hanya dapat diberikan pada laporan yang sudah diterima dan belum selesai.'],
-            ]);
-        }
-
-        $normalizedPriority = ucfirst(strtolower($priority));
-        $oldPriority = $report->prioritas ?? 'Belum diatur';
-
-        $report->prioritas = $normalizedPriority;
-        $report->save();
-
-        AuditLog::createAuditLog(
-            $adminId,
-            'Ubah Prioritas Laporan',
-            'laporan_masalah_air',
-            $report->kode_laporan,
-            "Prioritas laporan {$report->kode_laporan} diubah dari {$oldPriority} menjadi {$normalizedPriority}."
-        );
-
-        return "Prioritas laporan {$report->kode_laporan} berhasil diperbarui menjadi {$normalizedPriority}.";
-    }
 }
