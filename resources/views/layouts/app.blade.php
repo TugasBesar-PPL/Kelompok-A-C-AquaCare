@@ -158,6 +158,12 @@
                                 </span>
                             </a>
 
+                            <a href="{{ route('reports.priority-sla') }}"
+                               class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('reports.priority-sla*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <i class="fa-solid fa-gauge-high w-5 text-center text-base"></i>
+                                <span>Prioritas &amp; SLA</span>
+                            </a>
+
                             <a href="{{ route('inspections.index') }}"
                                class="flex items-center justify-between px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('inspections.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
                                 <div class="flex items-center gap-3">

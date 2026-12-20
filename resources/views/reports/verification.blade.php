@@ -69,8 +69,8 @@
         <!-- Status Tabs -->
         <div class="flex items-center gap-1 overflow-x-auto pb-2 border-b border-slate-100">
             @foreach([
-                'Menunggu' => 'Menunggu',
                 'all' => 'Semua Laporan',
+                'Menunggu' => 'Menunggu',
                 'Ditugaskan' => 'Ditugaskan',
                 'Diproses' => 'Diproses',
                 'Selesai' => 'Selesai',
@@ -223,20 +223,7 @@
                                     <i class="fa-solid fa-user-check text-cyan-600 text-xs"></i>
                                     <span class="font-bold text-slate-800">{{ $lap->petugas->name }}</span>
                                 </div>
-                                @if(in_array($lap->status_laporan, ['Ditugaskan', 'Diproses'], true))
-                                    <form method="POST" action="{{ route('reports.priority.update', $lap->laporan_id) }}" class="mt-1 inline-flex items-center gap-1.5">
-                                        @csrf
-                                        @method('PATCH')
-                                        <span class="w-1.5 h-1.5 rounded-full shrink-0 {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-500' : ($lap->prioritas === 'Sedang' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
-                                        <select name="prioritas" onchange="this.form.submit()"
-                                                class="px-2 py-0.5 rounded text-[11px] font-medium border cursor-pointer focus:outline-none focus:ring-1 focus:ring-cyan-500
-                                                    {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-50 text-rose-700 border-rose-200' : ($lap->prioritas === 'Sedang' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200') }}">
-                                            <option value="Tinggi" {{ $lap->prioritas === 'Tinggi' ? 'selected' : '' }}>Tinggi</option>
-                                            <option value="Sedang" {{ $lap->prioritas === 'Sedang' ? 'selected' : '' }}>Sedang</option>
-                                            <option value="Rendah" {{ $lap->prioritas === 'Rendah' ? 'selected' : '' }}>Rendah</option>
-                                        </select>
-                                    </form>
-                                @elseif($lap->prioritas)
+                                @if($lap->prioritas)
                                     <span class="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded text-[11px] font-medium border
                                         {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-50 text-rose-700 border-rose-200' : ($lap->prioritas === 'Sedang' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200') }}">
                                         <span class="w-1.5 h-1.5 rounded-full {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-500' : ($lap->prioritas === 'Sedang' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
@@ -416,9 +403,6 @@
                                 @endforeach
                             </optgroup>
                         </select>
-                        <p class="text-[11px] text-slate-400 mt-1">
-                            Tip pengujian: Memilih petugas nonaktif akan memicu pesan penolakan sesuai <em>UC-11 Alur Alternatif A2</em>.
-                        </p>
                     </div>
 
                     <!-- Tingkat Prioritas (PBI-16 Integration) -->
@@ -451,13 +435,8 @@
                     </div>
                 </div>
 
-                <!-- Bagian 2: Form Alasan Penolakan (Jika Ditolak - UC-11 Alur Alternatif A1) -->
+                <!-- Bagian 2: Form Alasan Penolakan -->
                 <div id="sectionTolak" class="hidden space-y-4 pt-2 border-t border-slate-100">
-                    <div class="p-3 bg-rose-50 rounded-lg border border-rose-200 text-xs text-rose-800">
-                        <i class="fa-solid fa-triangle-exclamation mr-1 text-rose-600"></i>
-                        Sesuai skenario <strong>UC-11 Alur Alternatif A1</strong>, admin wajib mengisi alasan penolakan, status laporan menjadi Ditolak.
-                    </div>
-
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">
                             Alasan Penolakan <span class="text-rose-500">* (Wajib Diisi)</span>

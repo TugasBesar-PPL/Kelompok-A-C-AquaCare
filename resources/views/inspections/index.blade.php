@@ -36,29 +36,15 @@
     </div>
     @endif
 
-    <!-- Information Card: Collision Rule -->
-    <div class="bg-cyan-50/60 border border-cyan-200/80 p-3.5 rounded-lg flex items-center justify-between gap-4 text-xs text-slate-700">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg bg-cyan-600 text-white flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <div>
-                <span class="font-bold text-slate-800">Sistem Deteksi Bentrok Otomatis (Collision Prevention):</span>
-                <p class="text-[11px] text-slate-600 mt-0.5">
-                    Sistem secara otomatis mencegah bentrok jika waktu penugasan beririsan dengan jadwal aktif lain milik petugas yang sama atau titik air yang sama.
-                </p>
-            </div>
-        </div>
-        <div class="text-[11px] font-semibold text-cyan-800 bg-white/80 px-3 py-1.5 rounded-lg border border-cyan-200 shrink-0">
-            Status login: <span class="text-slate-900 font-bold">{{ $user->name }} ({{ $user->role }})</span>
-        </div>
-    </div>
-
     <!-- Filter Bar -->
     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
 
         <!-- Status Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+            <a href="{{ route('inspections.index', ['status' => 'all']) }}"
+               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status', 'dijadwalkan') === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+                Semua ({{ $counts['all'] }})
+            </a>
             <a href="{{ route('inspections.index', ['status' => 'dijadwalkan']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap {{ request('status', 'dijadwalkan') === 'dijadwalkan' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dijadwalkan ({{ $counts['dijadwalkan'] }})
@@ -70,10 +56,6 @@
             <a href="{{ route('inspections.index', ['status' => 'dibatalkan']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'dibatalkan' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dibatalkan ({{ $counts['dibatalkan'] }})
-            </a>
-            <a href="{{ route('inspections.index', ['status' => 'all']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Semua ({{ $counts['all'] }})
             </a>
         </div>
 
