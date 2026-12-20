@@ -103,4 +103,41 @@ class WaterPointMapTest extends TestCase
             ->assertOk()
             ->assertSee('Tidak ada titik sumber air yang sesuai dengan filter.');
     }
+
+    public function test_map_api_returns_expected_json_structure_and_filters_belum_diuji(): void
+    {
+        TitikSumberAir::create([
+            'kode_titik' => 'ST-03',
+            'nama' => 'PDAM RW 03',
+            'jenis' => 'PDAM',
+            'alamat' => 'Jl. Dahlia No. 3',
+            'wilayah' => 'RW 03',
+            'latitude' => -6.976000,
+            'longitude' => 107.632000,
+            'status_terkini' => 'Belum Diuji',
+        ]);
+
+        $response = $this->actingAs($this->petugas)
+            ->getJson('/api/map/water-points?status=Belum+Diuji');
+
+        $response->assertOk()
+            ->assertJsonStructure([
+                'success',
+                'data' => [
+                    '*' => [
+                        'titik_air_id',
+                        'kode_titik',
+                        'nama',
+                        'jenis',
+                        'alamat',
+                        'wilayah',
+                        'latitude',
+                        'longitude',
+                        'status_terkini',
+                    ],
+                ],
+            ])
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.kode_titik', 'ST-03');
+    }
 }

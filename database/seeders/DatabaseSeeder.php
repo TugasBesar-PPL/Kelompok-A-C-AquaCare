@@ -498,5 +498,8 @@ class DatabaseSeeder extends Seeder
             'LP-0102',
             'Laporan LP-0102 ditolak. Alasan: Objek laporan bukan jaringan air bersih AquaCare.'
         );
+
+        // 7. Penilaian Kepuasan Warga (PBI-15)
+        $this->call(RatingSeeder::class);
     }
 }

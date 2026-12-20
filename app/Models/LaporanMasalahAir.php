@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Model;
 
 class LaporanMasalahAir extends Model
@@ -167,6 +168,11 @@ class LaporanMasalahAir extends Model
     public function riwayatPenanganan()
     {
         return $this->hasMany(RiwayatPenanganan::class, 'laporan_id', 'laporan_id');
+    }
+
+    public function rating(): HasOne
+    {
+        return $this->hasOne(Rating::class, 'laporan_id', 'laporan_id');
     }
 
     public function scopeMenunggu($query)
