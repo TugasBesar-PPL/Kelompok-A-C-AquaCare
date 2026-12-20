@@ -16,6 +16,12 @@
         </div>
 
         <form method="GET" action="{{ route('water-points.map') }}" class="flex flex-wrap items-center gap-2.5">
+            <div class="relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="Cari nama / alamat..."
+                       class="pl-8 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+            </div>
+
             <select name="status" class="text-xs border border-slate-300 rounded-lg px-3 py-2 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-cyan-500">
                 <option value="">Semua Status</option>
                 <option value="Layak" {{ ($filters['status'] ?? '') == 'Layak' ? 'selected' : '' }}>Layak</option>
