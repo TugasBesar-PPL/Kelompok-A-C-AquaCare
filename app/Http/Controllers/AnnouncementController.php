@@ -70,14 +70,6 @@ class AnnouncementController extends Controller
             $query->where('kategori', $kategori);
         }
 
-        $q = trim((string) $request->input('q', ''));
-        if ($q !== '') {
-            $query->where(function ($sub) use ($q) {
-                $sub->where('judul', 'like', "%{$q}%")
-                    ->orWhere('isi', 'like', "%{$q}%");
-            });
-        }
-
         if ($q !== '') {
             $query->where(function ($sub) use ($q) {
                 $sub->where('judul', 'like', "%{$q}%")
