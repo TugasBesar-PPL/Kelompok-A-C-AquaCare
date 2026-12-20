@@ -16,12 +16,10 @@ class Pbi07VerificationTest extends DuskTestCase
 {
     public function testAdminCanViewVerificationPageAndVerifyReport(): void
     {
-        $this->browse(function (Browser $browser) {
-            $browser->visit('/login')
-                ->type('email', 'admin@aquacare.id')
-                ->type('password', 'password123')
-                ->press('Masuk ke Sistem')
-                ->waitForLocation('/dashboard')
+        $admin = User::where('email', 'admin@aquacare.id')->firstOrFail();
+
+        $this->browse(function (Browser $browser) use ($admin) {
+            $browser->loginAs($admin)
                 ->visit('/reports/verification')
                 ->assertSee('Verifikasi & Penugasan Laporan Warga')
                 ->assertSee('Menunggu');
