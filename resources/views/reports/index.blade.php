@@ -127,6 +127,11 @@
                             <th scope="col" class="whitespace-nowrap px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
                                 Tanggal Laporan
                             </th>
+                            @if ($ratingsAvailable ?? false)
+                                <th scope="col" class="whitespace-nowrap px-5 py-4 text-xs font-bold uppercase tracking-wider text-slate-500">
+                                    Penilaian
+                                </th>
+                            @endif
                         </tr>
                     </thead>
 
@@ -159,6 +164,26 @@
                                 <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
                                     {{ $report->tanggal_laporan->format('d/m/Y H:i') }}
                                 </td>
+
+                                @if ($ratingsAvailable ?? false)
+                                    <td class="whitespace-nowrap px-5 py-4">
+                                        @if ($report->rating)
+                                            <a href="{{ route('reports.show', $report->laporan_id) }}#rating-section"
+                                               class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100">
+                                                <i class="fa-solid fa-star text-amber-500"></i>
+                                                Sudah Dinilai {{ $report->rating->rating }}/5
+                                            </a>
+                                        @elseif ($report->status_laporan === 'Selesai' && auth()->user()?->isWarga())
+                                            <a href="{{ route('reports.show', $report->laporan_id) }}#rating-section"
+                                               class="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100">
+                                                <i class="fa-regular fa-star text-amber-600"></i>
+                                                Beri Penilaian
+                                            </a>
+                                        @else
+                                            <span class="text-xs text-slate-400">—</span>
+                                        @endif
+                                    </td>
+                                @endif
                             </tr>
                         @endforeach
                     </tbody>

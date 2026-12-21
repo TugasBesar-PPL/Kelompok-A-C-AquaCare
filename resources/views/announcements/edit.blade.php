@@ -94,9 +94,13 @@
                 <input type="file" name="gambar" accept="image/png, image/jpeg, image/jpg"
                        class="w-full text-xs border @error('gambar') border-rose-500 ring-1 ring-rose-300 @else border-slate-300 @enderror rounded-lg px-3 py-1.5 file:mr-3 file:py-1 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100 transition">
                 @if($content->gambar)
-                    <p class="text-[10px] text-slate-500 mt-1 flex items-center gap-1">
-                        <i class="fa-solid fa-paperclip fa-xs"></i> Gambar aktif: {{ basename($content->gambar) }}
-                    </p>
+                    <div class="mt-2 flex items-center gap-2.5">
+                        <img src="{{ asset('storage/' . $content->gambar) }}" alt="Gambar {{ $content->judul }}"
+                             class="w-12 h-12 rounded-lg object-cover border border-slate-200">
+                        <p class="text-[10px] text-slate-500 flex items-center gap-1">
+                            <i class="fa-solid fa-paperclip fa-xs"></i> Gambar aktif: {{ basename($content->gambar) }}
+                        </p>
+                    </div>
                 @endif
                 @error('gambar')
                     <p class="text-[11px] text-rose-600 mt-1 font-medium flex items-center gap-1"><i class="fa-solid fa-triangle-exclamation fa-xs"></i> {{ $message }}</p>

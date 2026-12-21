@@ -98,4 +98,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(JadwalPemeriksaan::class, 'petugas_id');
     }
+
+    public function ratings(): HasMany
+    {
+        return $this->hasMany(Rating::class, 'user_id');
+    }
 }

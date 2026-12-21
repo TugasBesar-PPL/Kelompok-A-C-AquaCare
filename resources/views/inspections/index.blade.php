@@ -27,40 +27,26 @@
 
     <!-- Bentrok Alert Banner if Session has collision error -->
     @if($errors->has('bentrok'))
-    <div class="p-4 rounded-xl bg-rose-50 border-2 border-rose-300 text-rose-900 shadow-sm flex items-start gap-3 animate-pulse">
-        <i class="fa-solid fa-triangle-exclamation text-rose-600 text-xl mt-0.5"></i>
+    <div class="p-4 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3">
+        <i class="fa-solid fa-triangle-exclamation text-rose-600 text-base mt-0.5"></i>
         <div>
-            <p class="font-bold text-sm">Peringatan Bentrok Jadwal (UC-13 Alur Alternatif A1):</p>
-            <p class="text-xs mt-1 text-rose-800">{{ $errors->first('bentrok') }}</p>
+            <p class="font-semibold text-sm">Peringatan Bentrok Jadwal</p>
+            <p class="text-xs mt-0.5 text-rose-800">{{ $errors->first('bentrok') }}</p>
         </div>
     </div>
     @endif
-
-    <!-- Information Card: Collision Rule (UC-13) -->
-    <div class="bg-gradient-to-r from-cyan-50 to-blue-50 border border-cyan-200 p-4 rounded-xl flex items-center justify-between gap-4 text-xs text-slate-700">
-        <div class="flex items-center gap-3">
-            <div class="w-8 h-8 rounded-lg bg-cyan-600 text-white flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-shield-halved"></i>
-            </div>
-            <div>
-                <span class="font-bold text-slate-800">Sistem Deteksi Bentrok Otomatis (Collision Prevention):</span>
-                <p class="text-[11px] text-slate-600 mt-0.5">
-                    Sistem secara otomatis mencegah bentrok jika waktu penugasan beririsan dengan jadwal aktif lain milik petugas yang sama atau titik air yang sama.
-                </p>
-            </div>
-        </div>
-        <div class="text-[11px] font-semibold text-cyan-800 bg-white/80 px-3 py-1.5 rounded-lg border border-cyan-200 shrink-0">
-            Status login: <span class="text-slate-900 font-bold">{{ $user->name }} ({{ $user->role }})</span>
-        </div>
-    </div>
 
     <!-- Filter Bar -->
     <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
 
         <!-- Status Tabs -->
         <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
+            <a href="{{ route('inspections.index', ['status' => 'all']) }}"
+               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status', 'all') === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+                Semua ({{ $counts['all'] }})
+            </a>
             <a href="{{ route('inspections.index', ['status' => 'dijadwalkan']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap {{ request('status', 'dijadwalkan') === 'dijadwalkan' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
+               class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap {{ request('status', 'all') === 'dijadwalkan' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dijadwalkan ({{ $counts['dijadwalkan'] }})
             </a>
             <a href="{{ route('inspections.index', ['status' => 'selesai']) }}"
@@ -70,10 +56,6 @@
             <a href="{{ route('inspections.index', ['status' => 'dibatalkan']) }}"
                class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'dibatalkan' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
                 Dibatalkan ({{ $counts['dibatalkan'] }})
-            </a>
-            <a href="{{ route('inspections.index', ['status' => 'all']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ request('status') === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Semua ({{ $counts['all'] }})
             </a>
         </div>
 
@@ -89,12 +71,18 @@
             </select>
 
             @if(!$isPetugasOnly)
-            <select name="officer_id" onchange="this.form.submit()" class="text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 focus:outline-none focus:ring-1 focus:ring-cyan-500">
+            <select name="officer_id" onchange="this.form.submit()" class="text-xs px-2.5 py-1.5 rounded-md border border-slate-200 bg-white focus:outline-none focus:ring-1 focus:ring-cyan-500">
                 <option value="">Semua Petugas</option>
                 @foreach($semuaPetugas as $p)
                     <option value="{{ $p->id }}" {{ request('officer_id') == $p->id ? 'selected' : '' }}>{{ $p->name }}</option>
                 @endforeach
             </select>
+            @endif
+
+            @if(request()->filled('water_point_id') || request()->filled('officer_id') || (request()->filled('status') && request('status') !== 'dijadwalkan'))
+                <a href="{{ route('inspections.index') }}" class="text-xs px-2.5 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium transition-colors whitespace-nowrap">
+                    Reset
+                </a>
             @endif
         </form>
     </div>
@@ -241,11 +229,6 @@
             @csrf
             <div class="p-6 space-y-4 text-xs">
 
-                <div class="p-3 bg-cyan-50 border border-cyan-200 rounded-lg text-cyan-900 text-[11px]">
-                    <i class="fa-solid fa-circle-info mr-1 text-cyan-600"></i>
-                    Sesuai skenario <strong>UC-13</strong>, sistem akan otomatis mendeteksi bentrok jam kerja petugas maupun bentrok di titik air yang sama.
-                </div>
-
                 <!-- Pilih Titik Sumber Air -->
                 <div>
                     <label class="block font-bold text-slate-700 uppercase tracking-wider mb-1">
@@ -324,7 +307,7 @@
                 </button>
                 <button type="submit" class="px-5 py-2.5 bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs rounded-lg shadow-sm transition-colors flex items-center gap-2">
                     <i class="fa-solid fa-save"></i>
-                    <span>Simpan Jadwal Tanpa Bentrok</span>
+                    <span>Simpan Jadwal</span>
                 </button>
             </div>
         </form>

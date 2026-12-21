@@ -62,7 +62,8 @@ class TitikSumberAir extends Model
     public function pengukuran()
     {
         return $this->hasMany(PengukuranKualitasAir::class, 'titik_air_id', 'titik_air_id')
-            ->orderByDesc('tanggal_pengukuran');
+            ->orderByDesc('tanggal_pengukuran')
+            ->orderByDesc('pengukuran_id');
     }
 
     /**

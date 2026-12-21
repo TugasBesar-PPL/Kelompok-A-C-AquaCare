@@ -57,6 +57,12 @@
             <button type="submit" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-lg transition">
                 Cari
             </button>
+            @if(!empty($q))
+                <a href="{{ route('announcements.warga', array_filter(['kategori' => $kategori ?? null])) }}"
+                   class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium rounded-lg transition">
+                    Reset
+                </a>
+            @endif
         </form>
     </div>
 
@@ -183,9 +189,13 @@
         document.getElementById('modal-baca').classList.add('hidden');
     }
 
-    // Tutup modal klik di luar
+    // Tutup modal klik di luar atau tekan Escape
     document.getElementById('modal-baca').addEventListener('click', function(e) {
         if (e.target === this) tutupModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') tutupModal();
     });
 </script>
 @endpush

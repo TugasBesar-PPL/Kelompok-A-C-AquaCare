@@ -35,8 +35,8 @@ class EvaluasiKelayakanAirService
     public function getStandarAktif(): array
     {
         $defaults = [
-            'ph'        => ['label' => 'pH',        'unit' => '',     'min' => 6.5, 'max' => 8.5, 'waspada_min' => 6.0, 'waspada_max' => 9.0],
-            'kekeruhan' => ['label' => 'Kekeruhan', 'unit' => 'NTU',  'min' => 0.0, 'max' => 3.0, 'waspada_min' => 0.0, 'waspada_max' => 5.0],
+            'ph'        => ['label' => 'pH',        'unit' => '',     'min' => 6.5, 'max' => 7.5, 'waspada_min' => 6.0, 'waspada_max' => 8.0],
+            'kekeruhan' => ['label' => 'Kekeruhan', 'unit' => 'NTU',  'min' => 3.5, 'max' => 5.0, 'waspada_min' => 2.0, 'waspada_max' => 6.0],
             'tds'       => ['label' => 'TDS',       'unit' => 'mg/L', 'min' => 0.0, 'max' => 300, 'waspada_min' => 0.0, 'waspada_max' => 500],
             'suhu'      => ['label' => 'Suhu',      'unit' => '°C',   'min' => 20,  'max' => 30,  'waspada_min' => 18,  'waspada_max' => 33],
             'sisa_klor' => ['label' => 'Sisa klor', 'unit' => 'mg/L', 'min' => 0.2, 'max' => 0.5, 'waspada_min' => 0.1, 'waspada_max' => 1.0],
@@ -68,7 +68,13 @@ class EvaluasiKelayakanAirService
     public function normalisasiParameter($data, ?array $standar = null): array
     {
         $standarAktif = $standar ?? $this->getStandarAktif();
-        $payload = is_array($data) ? $data : (array) $data;
+        if (is_array($data)) {
+            $payload = $data;
+        } elseif (is_object($data) && method_exists($data, 'toArray')) {
+            $payload = $data->toArray();
+        } else {
+            $payload = is_object($data) ? get_object_vars($data) : [];
+        }
 
         $hasil = [];
         foreach (array_keys($standarAktif) as $kode) {
@@ -116,22 +122,6 @@ class EvaluasiKelayakanAirService
         $dinormalisasi = $this->normalisasiParameter($data, $standarAktif);
 
         $hasil = [];
-        foreach ($standarAktif as $kode => $std) {
-            $nilai = $dinormalisasi[$kode] ?? null;
-
-            if ($nilai === null) {
-                $hasil[$kode] = 'Tidak Layak';
-                continue;
-            }
-
-            if ($nilai >= $std['min'] && $nilai <= $std['max']) {
-                $hasil[$kode] = 'Layak';
-            } elseif ($nilai >= $std['waspada_min'] && $nilai <= $std['waspada_max']) {
-                $hasil[$kode] = 'Waspada';
-            } else {
-                $hasil[$kode] = 'Tidak Layak';
-            }
-        }
         foreach ($standarAktif as $kode => $std) {
             $nilai = $dinormalisasi[$kode] ?? null;
 
@@ -480,16 +470,22 @@ class EvaluasiKelayakanAirService
      */
     public function evaluasiDanSinkronkanTitik(int $measurementId, ?array $standar = null): array
     {
-        $pengukuran = PengukuranKualitasAir::with('titik')->findOrFail($measurementId);
+        $pengukuran = PengukuranKualitasAir::with('titikSumberAir')->findOrFail($measurementId);
         $hasil = $this->evaluasiModel($pengukuran, $standar);
 
-        // Sesuaikan nama relasi/kolom pada model PengukuranKualitasAir & model Titik:
-        // Contoh:
-        // if ($pengukuran->titik) {
-        //     $pengukuran->titik->update([
-        //         'status_terkini' => $hasil['status'],
-        //     ]);
-        // }
+        if ($pengukuran->titikSumberAir) {
+            $terbaru = PengukuranKualitasAir::where('titik_air_id', $pengukuran->titik_air_id)
+                ->orderByDesc('tanggal_pengukuran')
+                ->orderByDesc('pengukuran_id')
+                ->first();
+
+            if ($terbaru && $terbaru->pengukuran_id === $pengukuran->pengukuran_id) {
+                $pengukuran->titikSumberAir->update([
+                    'status_terkini'      => $hasil['status'],
+                    'pengukuran_terakhir' => $pengukuran->tanggal_pengukuran,
+                ]);
+            }
+        }
 
         return $hasil;
     }
@@ -545,5 +541,104 @@ class EvaluasiKelayakanAirService
         }
 
         return implode(' — ', $bagian);
+    }
+
+    /**
+     * Menentukan prioritas penanganan titik sumber air (P1 Kritis s/d P4 Rendah)
+     * beserta satu kalimat alasan singkat berdasarkan hasil evaluasi kelayakan.
+     *
+     * @param  array<string, mixed>|null  $hasilEvaluasi
+     * @return array{kode: string, label: string, tampilan: string, rank: int, alasan: string}
+     */
+    public function tentukanPrioritasTitik(?array $hasilEvaluasi, ?string $fallbackStatus = null): array
+    {
+        if ($hasilEvaluasi === null) {
+            return match ($fallbackStatus) {
+                'Tidak Layak' => [
+                    'kode'     => 'P2',
+                    'label'    => 'Tinggi',
+                    'tampilan' => 'P2 Tinggi',
+                    'rank'     => 2,
+                    'alasan'   => 'Status titik Tidak Layak — perlu verifikasi/kunjungan ulang.',
+                ],
+                'Waspada' => [
+                    'kode'     => 'P3',
+                    'label'    => 'Sedang',
+                    'tampilan' => 'P3 Sedang',
+                    'rank'     => 3,
+                    'alasan'   => 'Status titik Waspada — tingkatkan pemantauan berkala.',
+                ],
+                default => [
+                    'kode'     => 'P4',
+                    'label'    => 'Rendah',
+                    'tampilan' => 'P4 Rendah',
+                    'rank'     => 4,
+                    'alasan'   => $fallbackStatus === null
+                        ? 'Belum ada data pengukuran — jadwalkan pengukuran awal.'
+                        : 'Seluruh parameter layak — pertahankan pemantauan rutin.',
+                ],
+            };
+        }
+
+        $detail = $this->detailParameter(
+            $hasilEvaluasi['parameter'] ?? [],
+            $hasilEvaluasi['standar'] ?? null
+        );
+
+        $tidakLayakItems = [];
+        $waspadaItems = [];
+
+        foreach ($detail as $item) {
+            $unitSuffix = !empty($item['unit']) ? ' ' . $item['unit'] : '';
+            $nilaiTeks = $item['nilai'] !== null ? ($item['nilai'] . $unitSuffix) : 'kosong';
+            $ringkas = "{$item['label']} {$nilaiTeks}";
+
+            if ($item['status'] === 'Tidak Layak') {
+                $tidakLayakItems[] = $ringkas;
+            } elseif ($item['status'] === 'Waspada') {
+                $waspadaItems[] = $ringkas;
+            }
+        }
+
+        $jumlahTidakLayak = count($tidakLayakItems);
+        $jumlahWaspada = count($waspadaItems);
+
+        if ($jumlahTidakLayak >= 2) {
+            return [
+                'kode'     => 'P1',
+                'label'    => 'Kritis',
+                'tampilan' => 'P1 Kritis',
+                'rank'     => 1,
+                'alasan'   => "{$jumlahTidakLayak}x Tidak Layak (" . implode(', ', $tidakLayakItems) . ') — segera hentikan distribusi & tangani darurat.',
+            ];
+        }
+
+        if ($jumlahTidakLayak === 1) {
+            return [
+                'kode'     => 'P2',
+                'label'    => 'Tinggi',
+                'tampilan' => 'P2 Tinggi',
+                'rank'     => 2,
+                'alasan'   => '1x Tidak Layak (' . $tidakLayakItems[0] . ') — perlu verifikasi/kunjungan ulang.',
+            ];
+        }
+
+        if ($jumlahWaspada >= 1) {
+            return [
+                'kode'     => 'P3',
+                'label'    => 'Sedang',
+                'tampilan' => 'P3 Sedang',
+                'rank'     => 3,
+                'alasan'   => "{$jumlahWaspada}x Waspada (" . implode(', ', $waspadaItems) . ') — tingkatkan pemantauan berkala.',
+            ];
+        }
+
+        return [
+            'kode'     => 'P4',
+            'label'    => 'Rendah',
+            'tampilan' => 'P4 Rendah',
+            'rank'     => 4,
+            'alasan'   => 'Seluruh parameter layak — pertahankan pemantauan rutin.',
+        ];
     }
 }

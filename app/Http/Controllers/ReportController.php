@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\LaporanMasalahAir;
+use App\Services\RatingService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,10 @@ use Throwable;
 
 class ReportController extends Controller
 {
+    public function __construct(
+        private readonly RatingService $ratingService
+    ) {}
+
     public function create(): View
     {
         $titikAirList = \App\Models\TitikSumberAir::orderBy('nama')->get();
@@ -36,8 +41,13 @@ class ReportController extends Controller
             ->orderBy('status_laporan')
             ->pluck('status_laporan');
 
+        $ratingsAvailable = Schema::hasTable('ratings');
+
         $reports = LaporanMasalahAir::query()
             ->where('user_id', $userId)
+            ->when($ratingsAvailable, function ($query) {
+                $query->with('rating');
+            })
             ->when($selectedStatus !== null && $selectedStatus !== '', function ($query) use ($selectedStatus) {
                 $query->where('status_laporan', $selectedStatus);
             })
@@ -51,12 +61,19 @@ class ReportController extends Controller
             'statuses' => $statuses,
             'selectedStatus' => $selectedStatus,
             'hasReports' => $statuses->isNotEmpty(),
+            'ratingsAvailable' => $ratingsAvailable,
         ]);
     }
 
     public function show(Request $request, int $id): View
     {
         $report = $this->reportForOwner($request, $id);
+        $ratingsAvailable = Schema::hasTable('ratings');
+        if ($ratingsAvailable) {
+            $report->load('rating');
+        }
+        $canRate = $ratingsAvailable && $this->ratingService->canRateReport($request->user(), $report);
+
         $historyAvailable = Schema::hasTable('riwayat_penanganan');
         $history = collect();
 
@@ -80,6 +97,8 @@ class ReportController extends Controller
             'report' => $report,
             'history' => $history,
             'historyAvailable' => $historyAvailable,
+            'ratingsAvailable' => $ratingsAvailable,
+            'canRate' => $canRate,
             'isResidentView' => true,
         ]);
     }

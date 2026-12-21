@@ -6,12 +6,14 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportProgressPageController;
 use App\Http\Controllers\ReportProgressController;
 use App\Http\Controllers\MonitoringKualitasAirController;
+use App\Http\Controllers\PrioritySlaController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\VerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\RatingController;
 use App\Http\Controllers\WaterQualityExportController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -164,9 +166,6 @@ Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
 // ── 4. Verifikasi & Prioritas Laporan (PBI-07 & PBI-16) ──────────────────
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
-    Route::get('/reports', [VerificationController::class, 'listReports'])
-        ->name('admin.reports.index');
-
     Route::get('/reports/verification', [VerificationController::class, 'index'])
         ->name('reports.verification');
 
@@ -174,13 +173,26 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         ->whereNumber('id')
         ->name('reports.verification.show');
 
+    Route::get('/reports/{id}/photo', [VerificationController::class, 'photo'])
+        ->whereNumber('id')
+        ->name('reports.verification.photo');
+
     Route::patch('/reports/{id}/verification', [VerificationController::class, 'update'])
         ->whereNumber('id')
         ->name('reports.verification.update');
 
-    Route::patch('/reports/{id}/priority', [VerificationController::class, 'updatePriority'])
+    // PBI-16: Prioritas dan Pencarian Laporan
+    Route::get('/reports/priority-sla', [PrioritySlaController::class, 'index'])
+        ->name('reports.priority-sla');
+    Route::put('/reports/priority-sla/rules/{prioritas}', [PrioritySlaController::class, 'updateRule'])
+        ->name('reports.priority-sla.rules.update');
+    Route::patch('/reports/priority-sla/{id}/priority', [PrioritySlaController::class, 'updatePriority'])
         ->whereNumber('id')
-        ->name('reports.priority.update');
+        ->name('reports.priority-sla.priority');
+    Route::post('/reports/priority-sla/escalate', [PrioritySlaController::class, 'escalate'])
+        ->name('reports.priority-sla.escalate');
+    Route::post('/reports/priority-sla/merge', [PrioritySlaController::class, 'merge'])
+        ->name('reports.priority-sla.merge');
 });
 
 // ── 5. Laporan Warga (PBI-06) ────────────────────────────────────────────
@@ -241,3 +253,13 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('/', [WaterQualityExportController::class, 'export'])
             ->name('export');
     });
+
+// ── 9. Penilaian Kepuasan Warga (PBI-15) ─────────────────────────────────
+Route::post('/reports/{id}/rating', [RatingController::class, 'store'])
+    ->whereNumber('id')
+    ->middleware(['auth', 'role:warga'])
+    ->name('reports.rating.store');
+
+Route::get('/reports/ratings', [RatingController::class, 'index'])
+    ->middleware(['auth', 'role:admin'])
+    ->name('reports.ratings.index');

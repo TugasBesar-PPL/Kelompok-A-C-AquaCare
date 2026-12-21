@@ -14,12 +14,19 @@
                 Kelola data induk titik sumber air (tambah, ubah, hapus) sebagai lokasi pemantauan kualitas air bersih di wilayah.
             </p>
         </div>
-        <a href="{{ route('water-points.create') }}"
-           class="inline-flex items-center gap-2 px-4 py-2.5 text-white font-bold text-xs rounded-lg shadow-sm transition-colors shrink-0"
-           style="background-color: #0284c7;">
-            <i class="fa-solid fa-plus text-sm"></i>
-            <span>Tambah Titik Air</span>
-        </a>
+        <div class="flex items-center gap-2 shrink-0">
+            <a href="{{ route('water-points.map') }}"
+               class="inline-flex items-center gap-2 px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-lg transition-colors">
+                <i class="fa-solid fa-map-location-dot text-sm text-cyan-600"></i>
+                <span>Lihat Peta</span>
+            </a>
+            <a href="{{ route('water-points.create') }}"
+               class="inline-flex items-center gap-2 px-4 py-2.5 text-white font-bold text-xs rounded-lg shadow-sm transition-colors"
+               style="background-color: #0284c7;">
+                <i class="fa-solid fa-plus text-sm"></i>
+                <span>Tambah Titik Air</span>
+            </a>
+        </div>
     </div>
 
     <!-- Filter Bar -->

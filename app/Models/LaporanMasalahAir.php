@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Model;
 
 class LaporanMasalahAir extends Model
@@ -33,6 +34,12 @@ class LaporanMasalahAir extends Model
         'catatan_verifikasi',
         'tanggal_ditugaskan',
         'tanggal_selesai',
+        'batas_waktu_sla',
+        'status_sla',
+        'skor_urgensi',
+        'alasan_eskalasi',
+        'parent_laporan_id',
+        'is_duplikat',
     ];
 
     protected static function booted(): void
@@ -59,9 +66,22 @@ class LaporanMasalahAir extends Model
             'tanggal_laporan' => 'datetime',
             'tanggal_ditugaskan' => 'datetime',
             'tanggal_selesai' => 'datetime',
+            'batas_waktu_sla' => 'datetime',
             'latitude' => 'float',
             'longitude' => 'float',
+            'skor_urgensi' => 'integer',
+            'is_duplikat' => 'boolean',
         ];
+    }
+
+    public function parent()
+    {
+        return $this->belongsTo(self::class, 'parent_laporan_id', 'laporan_id');
+    }
+
+    public function duplicates()
+    {
+        return $this->hasMany(self::class, 'parent_laporan_id', 'laporan_id');
     }
 
     /**
@@ -148,6 +168,11 @@ class LaporanMasalahAir extends Model
     public function riwayatPenanganan()
     {
         return $this->hasMany(RiwayatPenanganan::class, 'laporan_id', 'laporan_id');
+    }
+
+    public function rating(): HasOne
+    {
+        return $this->hasOne(Rating::class, 'laporan_id', 'laporan_id');
     }
 
     public function scopeMenunggu($query)

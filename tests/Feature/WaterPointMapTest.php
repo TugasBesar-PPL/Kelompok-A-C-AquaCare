@@ -140,4 +140,14 @@ class WaterPointMapTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.kode_titik', 'ST-03');
     }
+
+    public function test_map_api_supports_keyword_search_q(): void
+    {
+        $response = $this->actingAs($this->warga)
+            ->getJson('/api/map/water-points?q=Anggrek');
+
+        $response->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.kode_titik', 'ST-02');
+    }
 }

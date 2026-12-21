@@ -4,95 +4,128 @@
 @section('breadcrumb', 'Verifikasi Laporan')
 
 @section('content')
-<div class="space-y-6">
+@php
+    $hasActiveFilter = request()->filled('q')
+        || (request()->filled('kategori') && request('kategori') !== 'all')
+        || (request()->filled('prioritas') && request('prioritas') !== 'all')
+        || request()->filled('from')
+        || request()->filled('to');
+    $currentAction = route('reports.verification');
+@endphp
+<div class="space-y-4">
+
+    @if(session('success'))
+    <div id="flash-toast" class="flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs transition-opacity duration-300">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="font-medium">{{ session('success') }}</span>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 p-0.5">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    @endif
+
+    @if($errors->any())
+    <div id="flash-error" class="flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+        <div class="flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+            <span class="font-medium">{{ $errors->first() }}</span>
+        </div>
+        <button type="button" onclick="this.parentElement.remove()" class="text-rose-600 hover:text-rose-900 p-0.5">
+            <i class="fa-solid fa-xmark"></i>
+        </button>
+    </div>
+    @endif
 
     <!-- Page Header -->
-    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-white px-5 py-4 rounded-lg border border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Verifikasi & Penugasan Laporan Warga</h1>
-            <p class="text-xs text-slate-500 mt-1 max-w-2xl">
-                Sebagai admin, Anda dapat memeriksa validitas laporan permasalahan air dari warga, menerima lalu menugaskannya kepada petugas lapangan aktif, atau menolak laporan dengan mencantumkan alasan.
+            <h1 class="text-lg font-semibold text-slate-900 tracking-tight">Verifikasi &amp; Penugasan Laporan Warga</h1>
+            <p class="text-xs text-slate-500 mt-0.5 max-w-2xl">
+                Periksa laporan masuk, tetapkan prioritas penanganan, dan tugaskan ke petugas lapangan aktif.
             </p>
         </div>
 
-        <!-- Testing Tools / Info Box -->
-        <div class="bg-cyan-50/70 border border-cyan-200 rounded-xl p-3.5 text-xs text-cyan-900 shrink-0 max-w-xs">
-            <span class="font-bold flex items-center gap-1.5 text-cyan-800 mb-1">
-                <i class="fa-solid fa-circle-info"></i> Ketentuan Verifikasi:
-            </span>
-            <ul class="list-disc list-inside text-[11px] space-y-0.5 text-cyan-800/90">
-                <li><strong>Terima:</strong> Wajib pilih petugas yang berstatus <em>aktif</em>.</li>
-                <li><strong>Tolak:</strong> Wajib menyertakan alasan penolakan.</li>
-                <li><strong>Audit Log:</strong> Otomatis tercatat di log aktivitas sistem.</li>
-            </ul>
+        <div class="flex items-center gap-4 text-xs text-slate-600 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                <span>Menunggu: <strong class="text-slate-900 tabular-nums">{{ $counts['Menunggu'] }}</strong></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-cyan-600"></span>
+                <span>Aktif: <strong class="text-slate-900 tabular-nums">{{ $counts['Ditugaskan'] + $counts['Diproses'] }}</strong></span>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                <span>Selesai: <strong class="text-slate-900 tabular-nums">{{ $counts['Selesai'] }}</strong></span>
+            </div>
         </div>
     </div>
 
-    <!-- Filter Tabs & Search Bar -->
-    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex flex-col md:flex-row items-center justify-between gap-4">
-
-        <!-- Filter Tabs -->
-        <div class="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0">
-            <a href="{{ route('reports.verification', ['status' => 'Menunggu']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-bold transition-colors whitespace-nowrap {{ $status === 'Menunggu' ? 'bg-amber-500 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Menunggu ({{ $counts['Menunggu'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'all']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'all' ? 'bg-slate-800 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Semua Laporan ({{ $counts['all'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'Ditugaskan']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Ditugaskan' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Ditugaskan ({{ $counts['Ditugaskan'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'Diproses']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Diproses' ? 'bg-cyan-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Diproses ({{ $counts['Diproses'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'Selesai']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Selesai' ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Selesai ({{ $counts['Selesai'] }})
-            </a>
-            <a href="{{ route('reports.verification', ['status' => 'Ditolak']) }}"
-               class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap {{ $status === 'Ditolak' ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-100' }}">
-                Ditolak ({{ $counts['Ditolak'] }})
-            </a>
+    <!-- Compact Single-Row Filter & Search Toolbar (PBI-16) -->
+    <div class="bg-white p-3.5 rounded-lg border border-slate-200 space-y-3">
+        <!-- Status Tabs -->
+        <div class="flex items-center gap-1 overflow-x-auto pb-2 border-b border-slate-100">
+            @foreach([
+                'all' => 'Semua Laporan',
+                'Menunggu' => 'Menunggu',
+                'Ditugaskan' => 'Ditugaskan',
+                'Diproses' => 'Diproses',
+                'Selesai' => 'Selesai',
+                'Ditolak' => 'Ditolak',
+            ] as $tabKey => $tabLabel)
+                <a href="{{ route('reports.verification', array_merge(request()->except('page'), ['status' => $tabKey])) }}"
+                   class="px-2.5 py-1.5 rounded-md text-xs font-medium transition-colors whitespace-nowrap tabular-nums {{ $status === $tabKey ? 'bg-cyan-50 text-cyan-700 border border-cyan-200 font-semibold' : 'text-slate-600 hover:bg-slate-50 border border-transparent' }}">
+                    {{ $tabLabel }} <span class="text-[11px] opacity-75">({{ $counts[$tabKey] }})</span>
+                </a>
+            @endforeach
         </div>
 
-        <!-- Search & Filter Bar (PBI-16) -->
-        <form method="GET" action="{{ route('admin.reports.index') }}" class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+        <!-- Single-Row Filter Form -->
+        <form id="reportFilterForm" method="GET" action="{{ $currentAction }}" class="flex flex-wrap lg:flex-nowrap items-center gap-2">
             <input type="hidden" name="status" value="{{ $status }}">
-            <select name="kategori" onchange="this.form.submit()" class="px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+
+            <div class="relative flex-1 min-w-[200px]">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input id="reportSearchInput" type="text" name="q" value="{{ request('q') }}" placeholder="Cari kode, kategori, pelapor, atau lokasi..."
+                       class="w-full pl-8 pr-3 py-1.5 text-xs rounded-md border border-slate-200 bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500 transition-colors">
+            </div>
+
+            <select name="kategori" onchange="this.form.submit()" class="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500">
                 <option value="all">Semua Kategori</option>
                 @foreach(['Air keruh', 'Air berbau', 'Aliran mati', 'Pipa bocor', 'Lainnya'] as $kat)
                     <option value="{{ $kat }}" {{ request('kategori') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
                 @endforeach
             </select>
-            <select name="prioritas" onchange="this.form.submit()" class="px-2.5 py-2 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+
+            <select name="prioritas" onchange="this.form.submit()" class="px-2.5 py-1.5 text-xs rounded-md border border-slate-200 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500/30 focus:border-cyan-500">
                 <option value="all">Semua Prioritas</option>
                 @foreach(['Tinggi', 'Sedang', 'Rendah'] as $prio)
                     <option value="{{ $prio }}" {{ strtolower((string) request('prioritas')) === strtolower($prio) ? 'selected' : '' }}>Prioritas: {{ $prio }}</option>
                 @endforeach
             </select>
-            <input type="date" name="from" value="{{ request('from') }}" title="Dari Tanggal" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-            <input type="date" name="to" value="{{ request('to') }}" title="Sampai Tanggal" class="px-2.5 py-1.5 text-xs rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-            <div class="relative w-full sm:w-56">
-                <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari ID, pelapor, lokasi..."
-                       class="w-full pl-8 pr-3 py-2 text-xs rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-slate-50 focus:bg-white transition-colors">
+
+            @if($hasActiveFilter)
+                <a href="{{ route('reports.verification') }}"
+                   class="px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/70 rounded-md transition-colors whitespace-nowrap inline-flex items-center gap-1.5">
+                    <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                    <span>Reset Filter</span>
+                </a>
+            @endif
+
+            <div class="text-[11px] text-slate-500 whitespace-nowrap ml-auto tabular-nums">
+                Menampilkan <strong class="text-slate-800">{{ $reports->total() }}</strong> laporan
             </div>
-            <button type="submit" class="px-3 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-semibold rounded-lg transition-colors">
-                Filter
-            </button>
         </form>
     </div>
 
     <!-- Main Table Laporan -->
-    <div class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+    <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-semibold text-[11px]">
+                    <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase font-semibold text-[11px] tracking-wide">
                         <th class="px-5 py-3.5">ID Laporan</th>
                         <th class="px-5 py-3.5">Waktu Lapor</th>
                         <th class="px-5 py-3.5">Pelapor</th>
@@ -108,16 +141,16 @@
                     @forelse($reports as $lap)
                     <tr class="hover:bg-slate-50/70 transition-colors {{ $lap->status_laporan === 'Menunggu' ? 'bg-amber-50/30' : '' }}">
                         <!-- ID Laporan -->
-                        <td class="px-5 py-3.5 font-bold text-slate-900 whitespace-nowrap">
-                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">
+                        <td class="px-5 py-3.5 font-semibold text-slate-900 whitespace-nowrap tabular-nums">
+                            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200/80 font-mono text-[11px]">
                                 {{ $lap->kode_laporan }}
                             </span>
                         </td>
 
                         <!-- Tanggal Laporan -->
-                        <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap">
+                        <td class="px-5 py-3.5 text-slate-600 whitespace-nowrap tabular-nums">
                             <span class="block font-medium text-slate-800">{{ $lap->tanggal_laporan ? $lap->tanggal_laporan->translatedFormat('d M Y') : '-' }}</span>
-                            <span class="text-[10px] text-slate-400">{{ $lap->tanggal_laporan ? $lap->tanggal_laporan->format('H:i') . ' WIB' : '' }}</span>
+                            <span class="text-[11px] text-slate-400">{{ $lap->tanggal_laporan ? $lap->tanggal_laporan->format('H:i') . ' WIB' : '' }}</span>
                         </td>
 
                         <!-- Pelapor -->
@@ -145,8 +178,13 @@
                         <!-- Foto Bukti -->
                         <td class="px-5 py-3.5 text-center">
                             @if($lap->foto_laporan)
-                                <button onclick="showImageModal('{{ $lap->foto_laporan }}', '{{ $lap->kode_laporan }}')" class="relative group cursor-pointer inline-block">
-                                    <img src="{{ $lap->foto_laporan }}" alt="Foto" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=80&q=80';" class="w-10 h-10 object-cover rounded-md border border-slate-200 group-hover:opacity-80 transition-opacity">
+                                @php
+                                    $photoUrl = (str_starts_with($lap->foto_laporan, 'http://') || str_starts_with($lap->foto_laporan, 'https://'))
+                                        ? $lap->foto_laporan
+                                        : route('reports.verification.photo', $lap->laporan_id);
+                                @endphp
+                                <button onclick="showImageModal('{{ $photoUrl }}', '{{ $lap->kode_laporan }}')" class="relative group cursor-pointer inline-block">
+                                    <img src="{{ $photoUrl }}" alt="Foto" onerror="this.onerror=null; this.src='https://images.unsplash.com/photo-1584467735871-8e85353a8413?w=80&q=80';" class="w-10 h-10 object-cover rounded-md border border-slate-200 group-hover:opacity-80 transition-opacity">
                                     <span class="absolute inset-0 flex items-center justify-center bg-black/40 text-white rounded-md opacity-0 group-hover:opacity-100 transition-opacity text-[10px]">
                                         <i class="fa-solid fa-magnifying-glass-plus"></i>
                                     </span>
@@ -189,22 +227,11 @@
                                     <i class="fa-solid fa-user-check text-cyan-600 text-xs"></i>
                                     <span class="font-bold text-slate-800">{{ $lap->petugas->name }}</span>
                                 </div>
-                                @if(in_array($lap->status_laporan, ['Ditugaskan', 'Diproses'], true))
-                                    <form method="POST" action="{{ route('reports.priority.update', $lap->laporan_id) }}" class="mt-1">
-                                        @csrf
-                                        @method('PATCH')
-                                        <select name="prioritas" onchange="this.form.submit()"
-                                                class="px-2 py-0.5 rounded text-[10px] font-semibold border cursor-pointer focus:outline-none focus:ring-1 focus:ring-cyan-500
-                                                    {{ $lap->prioritas === 'Tinggi' ? 'bg-red-100 text-red-700 border-red-200' : ($lap->prioritas === 'Sedang' ? 'bg-orange-100 text-orange-700 border-orange-200' : 'bg-emerald-100 text-emerald-700 border-emerald-200') }}">
-                                            <option value="Tinggi" {{ $lap->prioritas === 'Tinggi' ? 'selected' : '' }}>Prioritas: Tinggi</option>
-                                            <option value="Sedang" {{ $lap->prioritas === 'Sedang' ? 'selected' : '' }}>Prioritas: Sedang</option>
-                                            <option value="Rendah" {{ $lap->prioritas === 'Rendah' ? 'selected' : '' }}>Prioritas: Rendah</option>
-                                        </select>
-                                    </form>
-                                @elseif($lap->prioritas)
-                                    <span class="inline-block mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-semibold
-                                        {{ $lap->prioritas === 'Tinggi' ? 'bg-red-100 text-red-700' : ($lap->prioritas === 'Sedang' ? 'bg-orange-100 text-orange-700' : 'bg-emerald-100 text-emerald-700') }}">
-                                        Prioritas: {{ $lap->prioritas }}
+                                @if($lap->prioritas)
+                                    <span class="inline-flex items-center gap-1.5 mt-1 px-2 py-0.5 rounded text-[11px] font-medium border
+                                        {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-50 text-rose-700 border-rose-200' : ($lap->prioritas === 'Sedang' ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-slate-100 text-slate-700 border-slate-200') }}">
+                                        <span class="w-1.5 h-1.5 rounded-full {{ $lap->prioritas === 'Tinggi' ? 'bg-rose-500' : ($lap->prioritas === 'Sedang' ? 'bg-amber-500' : 'bg-slate-400') }}"></span>
+                                        {{ $lap->prioritas }}
                                     </span>
                                 @endif
                             @elseif($lap->status_laporan === 'Ditolak')
@@ -235,16 +262,36 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="9" class="px-5 py-12 text-center text-slate-400">
-                            <i class="fa-solid fa-folder-open text-3xl mb-2 text-slate-300"></i>
-                            <p class="font-semibold">Tidak ada laporan dengan status ini.</p>
-                            <p class="text-[11px] text-slate-400">Pilih tab status lain atau ubah kata kunci pencarian.</p>
+                        <td colspan="9" class="px-5 py-12 text-center">
+                            <div class="max-w-sm mx-auto space-y-2">
+                                <div class="w-10 h-10 rounded-lg bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                                    <i class="fa-solid fa-inbox text-base"></i>
+                                </div>
+                                <p class="font-semibold text-slate-700 text-sm">Tidak ada laporan yang cocok</p>
+                                <p class="text-xs text-slate-500">
+                                    Coba ubah kata kunci pencarian atau pilih status laporan lainnya.
+                                </p>
+                                @if($hasActiveFilter)
+                                    <div class="pt-1">
+                                        <a href="{{ route('reports.verification') }}"
+                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition-colors">
+                                            <i class="fa-solid fa-rotate-left text-[11px]"></i>
+                                            <span>Hapus Filter</span>
+                                        </a>
+                                    </div>
+                                @endif
+                            </div>
                         </td>
                     </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
+        @if($reports->hasPages())
+        <div class="px-5 py-3 border-t border-slate-200 bg-slate-50/50">
+            {{ $reports->links() }}
+        </div>
+        @endif
     </div>
 
 </div>
@@ -341,12 +388,9 @@
 
                     <!-- Pilih Petugas Lapangan (UC-11 Alur Alternatif A2) -->
                     <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="text-xs font-bold text-slate-700">
-                                Pilih Petugas Lapangan <span class="text-rose-500">*</span>
-                            </label>
-                            <span class="text-[11px] text-cyan-700 font-medium">Hanya petugas aktif yang valid</span>
-                        </div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Pilih Petugas Lapangan <span class="text-rose-500">*</span>
+                        </label>
                         <select name="officer_id" id="officerSelect" class="w-full px-3.5 py-2.5 text-xs rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-500 bg-white">
                             <option value="">-- Pilih Petugas Lapangan --</option>
                             <optgroup label="Petugas Aktif (Tersedia)">
@@ -360,9 +404,6 @@
                                 @endforeach
                             </optgroup>
                         </select>
-                        <p class="text-[11px] text-slate-400 mt-1">
-                            Tip pengujian: Memilih petugas nonaktif akan memicu pesan penolakan sesuai <em>UC-11 Alur Alternatif A2</em>.
-                        </p>
                     </div>
 
                     <!-- Tingkat Prioritas (PBI-16 Integration) -->
@@ -395,13 +436,8 @@
                     </div>
                 </div>
 
-                <!-- Bagian 2: Form Alasan Penolakan (Jika Ditolak - UC-11 Alur Alternatif A1) -->
+                <!-- Bagian 2: Form Alasan Penolakan -->
                 <div id="sectionTolak" class="hidden space-y-4 pt-2 border-t border-slate-100">
-                    <div class="p-3 bg-rose-50 rounded-lg border border-rose-200 text-xs text-rose-800">
-                        <i class="fa-solid fa-triangle-exclamation mr-1 text-rose-600"></i>
-                        Sesuai skenario <strong>UC-11 Alur Alternatif A1</strong>, admin wajib mengisi alasan penolakan, status laporan menjadi Ditolak.
-                    </div>
-
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">
                             Alasan Penolakan <span class="text-rose-500">* (Wajib Diisi)</span>
@@ -649,5 +685,29 @@
     function closeImageModal() {
         document.getElementById('imageModal').classList.add('hidden');
     }
+
+    // Debounce pencarian (400ms) & auto-dismiss flash toast
+    (function () {
+        const searchInput = document.getElementById('reportSearchInput');
+        const filterForm = document.getElementById('reportFilterForm');
+        let debounceTimer;
+
+        if (searchInput && filterForm) {
+            searchInput.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(function () {
+                    filterForm.submit();
+                }, 400);
+            });
+        }
+
+        const toast = document.getElementById('flash-toast');
+        if (toast) {
+            setTimeout(function () {
+                toast.style.opacity = '0';
+                setTimeout(function () { toast.remove(); }, 300);
+            }, 4000);
+        }
+    })();
 </script>
 @endsection
