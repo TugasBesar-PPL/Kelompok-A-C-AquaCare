@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\PengukuranKualitasAir;
 use App\Models\TitikSumberAir;
 use App\Services\EvaluasiKelayakanAirService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -173,13 +174,12 @@ $pengukuran = null;
 
             // Pemicu notifikasi PBI-11 hanya saat status 'Tidak Layak'
             if ($statusKelayakan === 'Tidak Layak') {
-                // Panggil fungsi createNotification milik PBI-11 di sini, contoh:
-                // app(NotificationService::class)->createNotification([
-                //     'titik_air_id'  => $pengukuran->titik_air_id,
-                //     'pengukuran_id' => $measurementId,
-                //     'status'        => $statusKelayakan,
-                //     'catatan'       => $evaluasiById['catatan'] ?? '',
-                // ]);
+                app(NotificationService::class)->createNotification([
+                    'titik_air_id'  => $pengukuran->titik_air_id,
+                    'pengukuran_id' => $pengukuran->pengukuran_id,
+                    'status'        => $statusKelayakan,
+                    'catatan'       => $evaluasiById['catatan'] ?? ($hasilEvaluasi['catatan'] ?? ''),
+                ]);
             }
         });
         return redirect()

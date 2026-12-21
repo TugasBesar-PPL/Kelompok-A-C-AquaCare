@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\AuditLog;
 use App\Models\LaporanMasalahAir;
+use App\Models\Notifikasi;
 use App\Models\PengukuranKualitasAir;
 use App\Models\RiwayatPenanganan;
 use App\Models\TitikSumberAir;
@@ -203,7 +204,7 @@ class DatabaseSeeder extends Seeder
             'status_kelayakan' => 'Layak',
         ]);
 
-        PengukuranKualitasAir::create([
+        $pengukuranSt11 = PengukuranKualitasAir::create([
             'titik_air_id' => $titikMap['ST-11'],
             'petugas_id' => $petugas1->id,
             'tanggal_pengukuran' => Carbon::now()->subHours(12),
@@ -214,6 +215,18 @@ class DatabaseSeeder extends Seeder
             'sisa_klor' => 0.1,
             'status_kelayakan' => 'Tidak Layak',
         ]);
+
+        // PBI-11: Notifikasi peringatan awal untuk titik berstatus Tidak Layak
+        Notifikasi::firstOrCreate(
+            ['pengukuran_id' => $pengukuranSt11->pengukuran_id],
+            [
+                'titik_air_id' => $titikMap['ST-11'],
+                'status' => 'Tidak Layak',
+                'pesan' => 'Peringatan: Titik ST-11 (Sumur Gali RW 05, RW 05) berstatus Tidak Layak. Nilai pH (5,9) dan kekeruhan (8,2 NTU) melampaui baku mutu.',
+                'is_read' => false,
+                'read_at' => null,
+            ]
+        );
 
         PengukuranKualitasAir::create([
             'titik_air_id' => $titikMap['ST-02'],

@@ -180,6 +180,20 @@
                                 <i class="fa-solid fa-star w-5 text-center text-base"></i>
                                 <span>Kepuasan Warga</span>
                             </a>
+
+                            <a href="{{ route('notifications.index') }}"
+                               class="flex items-center justify-between px-3.5 py-2.5 rounded-lg mt-1 transition-colors {{ request()->routeIs('notifications.*') ? 'bg-cyan-600 text-white shadow-sm' : 'hover:bg-slate-800 text-slate-300 hover:text-white' }}">
+                                <div class="flex items-center gap-3">
+                                    <i class="fa-solid fa-bell w-5 text-center text-base"></i>
+                                    <span>Notifikasi</span>
+                                </div>
+                                @php($sidebarUnreadNotif = app(\App\Services\NotificationService::class)->unreadCount())
+                                @if($sidebarUnreadNotif > 0)
+                                    <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ request()->routeIs('notifications.*') ? 'bg-white text-cyan-700' : 'bg-rose-500 text-white' }}">
+                                        {{ $sidebarUnreadNotif }}
+                                    </span>
+                                @endif
+                            </a>
                         </div>
 
                         <div class="pt-3 pb-1">
@@ -339,6 +353,7 @@
                 <div class="flex shrink-0 items-center gap-2 md:gap-4">
                     @if(Auth::check() && Auth::user()->isAdmin())
                     @php
+                        $notifAirTidakLayak = app(\App\Services\NotificationService::class)->unreadCount();
                         $notifMenunggu = \App\Models\LaporanMasalahAir::where('status_laporan', 'Menunggu')->count();
                         $notifSlaTerlambat = \App\Models\LaporanMasalahAir::whereIn('status_laporan', ['Ditugaskan', 'Diproses'])
                             ->where('is_duplikat', false)
@@ -347,12 +362,12 @@
                         $notifJadwalHariIni = \App\Models\JadwalPemeriksaan::where('status_pemeriksaan', 'dijadwalkan')
                             ->whereDate('tanggal_jadwal', today())
                             ->count();
-                        $totalNotif = $notifMenunggu + $notifSlaTerlambat + $notifJadwalHariIni;
+                        $totalNotif = $notifAirTidakLayak + $notifMenunggu + $notifSlaTerlambat + $notifJadwalHariIni;
                     @endphp
                     <div class="relative">
                         <button type="button" onclick="document.getElementById('adminNotifDropdown').classList.toggle('hidden')"
                                 class="hidden items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-700 transition-colors hover:bg-slate-50 cursor-pointer sm:flex tabular-nums">
-                            <span class="w-2 h-2 rounded-full {{ $totalNotif > 0 ? 'bg-rose-500' : 'bg-emerald-500' }}"></span>
+                            <span class="w-2 h-2 rounded-full {{ $totalNotif > 0 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500' }}"></span>
                             <span class="font-medium">{{ $totalNotif }} notifikasi</span>
                             <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
                         </button>
@@ -363,6 +378,10 @@
                                 <span class="text-[11px] text-slate-500 tabular-nums">{{ $totalNotif }} aktif</span>
                             </div>
                             <div class="divide-y divide-slate-100 text-xs">
+                                <a href="{{ route('notifications.index') }}" class="flex items-center justify-between px-4 py-2.5 hover:bg-slate-50 transition-colors">
+                                    <span class="text-slate-700">Peringatan Air Tidak Layak</span>
+                                    <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold tabular-nums">{{ $notifAirTidakLayak }}</span>
+                                </a>
                                 <a href="{{ route('reports.verification', ['status' => 'Menunggu']) }}" class="flex items-center justify-between px-4 py-2.5 hover:bg-slate-50 transition-colors">
                                     <span class="text-slate-700">Laporan Menunggu Verifikasi</span>
                                     <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold tabular-nums">{{ $notifMenunggu }}</span>

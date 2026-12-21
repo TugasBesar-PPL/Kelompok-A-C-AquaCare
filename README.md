@@ -107,7 +107,7 @@ Buka browser pada alamat: **`http://127.0.0.1:8000`**
 | **PBI-08** | Pembaruan Progres Penanganan Laporan | Fauzan | Sprint 2 | ⏳ Menyusul Sprint 2 |
 | **PBI-09** | Penjadwalan Pemeriksaan Rutin | Fathir | Sprint 1 | ⏳ Proses Integrasi |
 | **PBI-10** | Peta Sebaran Titik Air (Leaflet) | Fadhlan | Sprint 2 | ⏳ Menyusul Sprint 2 |
-| **PBI-11** | Notifikasi Peringatan Air Tidak Layak | Arrival | Sprint 2 | ⏳ Menyusul Sprint 2 |
+| **PBI-11** | Notifikasi Peringatan Air Tidak Layak | Arrival | Sprint 2 | ✅ Terintegrasi (Alert Otomatis & Read Filter) |
 | **PBI-12** | Pengumuman dan Edukasi Air Bersih | Fadhlan | Sprint 1 | ✅ Terintegrasi (Portal Warga & Admin) |
 | **PBI-13** | Ekspor Laporan Kualitas Air (PDF/Excel) | Raqie | Sprint 2 | ✅ Terintegrasi (Pratinjau, PDF & XLSX) |
 | **PBI-14** | Statistik Laporan Warga | Fauzan | Sprint 2 | ⏳ Menyusul Sprint 2 |
@@ -126,6 +126,7 @@ Buka browser pada alamat: **`http://127.0.0.1:8000`**
 | | Registrasi Warga | `/register` | Publik |
 | **Dashboard** | Ringkasan Kondisi Air | `/dashboard` | Admin |
 | | API Ringkasan & Pengukuran Terbaru | `/dashboard/summary`, `/dashboard/latest-measurements` | Admin |
+| **Notifikasi** | Peringatan Air Tidak Layak | `/notifications`, `/notifications/{id}/read` | Admin |
 | **Data Induk** | Kelola Titik Sumber Air | `/admin/water-points` | Admin |
 | | Formulir Tambah Titik Air | `/admin/water-points/create` | Admin |
 | **Regulasi** | Standar Baku Mutu Air | `/admin/water-standards` | Admin |
