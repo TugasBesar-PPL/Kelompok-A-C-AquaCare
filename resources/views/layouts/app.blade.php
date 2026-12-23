@@ -187,7 +187,9 @@
                                     <i class="fa-solid fa-bell w-5 text-center text-base"></i>
                                     <span>Notifikasi</span>
                                 </div>
-                                @php($sidebarUnreadNotif = app(\App\Services\NotificationService::class)->unreadCount())
+                                @php
+                                    $sidebarUnreadNotif = app(\App\Services\NotificationService::class)->unreadCount();
+                                @endphp
                                 @if($sidebarUnreadNotif > 0)
                                     <span class="text-xs px-2 py-0.5 rounded-full font-bold {{ request()->routeIs('notifications.*') ? 'bg-white text-cyan-700' : 'bg-rose-500 text-white' }}">
                                         {{ $sidebarUnreadNotif }}
