@@ -70,9 +70,25 @@ Route::get('/auth/google/callback', function () {
             'is_active' => true,
         ]);
 
+        if (! $user->is_active) {
+            Auth::logout();
+            request()->session()->invalidate();
+            request()->session()->regenerateToken();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Akun Anda telah dinonaktifkan. Hubungi administrator.',
+            ]);
+        }
+
         Auth::login($user, true);
 
-        return redirect()->route('dashboard')->with('success', "Selamat datang, {$user->name}!");
+        $destination = match ($user->role) {
+            'admin' => 'dashboard',
+            'petugas' => 'inspections.index',
+            default => 'announcements.warga',
+        };
+
+        return redirect()->route($destination)->with('success', "Selamat datang, {$user->name}!");
     } catch (\Throwable $e) {
         return redirect()->route('login')->withErrors([
             'email' => 'Gagal masuk menggunakan akun Google: ' . $e->getMessage(),
