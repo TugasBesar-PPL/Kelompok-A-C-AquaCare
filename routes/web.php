@@ -14,6 +14,7 @@ use App\Http\Controllers\InspectionController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\RatingController;
+use App\Http\Controllers\ReportStatisticsController;
 use App\Http\Controllers\WaterQualityExportController;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
@@ -127,6 +128,10 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas/tugas-saya')->name(
 // ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
+    // PBI-14: Halaman Statistik Laporan Warga
+    Route::get('/report-statistics', [ReportStatisticsController::class, 'page'])
+        ->name('admin.reports.statistics.page');
+
     // PBI-18: Baku Mutu Parameter Air
     Route::prefix('water-standards')->name('baku-mutu.admin.')->group(function () {
         Route::get('/', [BakuMutuController::class, 'manage'])->name('index');
@@ -165,6 +170,10 @@ Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
 
 // ── 4. Verifikasi & Prioritas Laporan (PBI-07 & PBI-16) ──────────────────
 Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    // PBI-14: Statistik Laporan Warga
+    Route::get('/admin/reports/statistics', [ReportStatisticsController::class, 'index'])
+        ->name('admin.reports.statistics');
 
     Route::get('/reports/verification', [VerificationController::class, 'index'])
         ->name('reports.verification');
