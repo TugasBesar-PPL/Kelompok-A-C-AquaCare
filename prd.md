@@ -57,7 +57,7 @@ PBI-10	Peta Sebaran Titik Air	Pengguna melihat marker sesuai status, filter stat
 PBI-11	Notifikasi Peringatan Air Tidak Layak	Admin menerima notifikasi otomatis saat titik Tidak Layak, filter status baca, tandai telah dibaca.	Arrival
 PBI-12	Pengumuman dan Edukasi Air Bersih	Admin CRUD pengumuman/artikel beserta gambar; warga membacanya.	Fadhlan
 PBI-13	Ekspor Laporan Kualitas Air	Admin memilih periode/titik, melihat pratinjau, ekspor PDF atau Excel.	Raqie
-PBI-14	Statistik Laporan Warga	Admin melihat rekap per kategori/wilayah dan rata-rata lama penyelesaian dalam tabel/grafik dengan filter periode.	Fauzan
+PBI-14	Statistik Laporan Warga	Admin melihat jumlah laporan dan rata-rata durasi penyelesaian dalam jam, dikelompokkan berdasarkan kategori masalah atau wilayah, dengan filter periode.	Fauzan
 PBI-15	Penilaian Kepuasan Warga	Warga memberi rating/komentar pada laporan selesai; admin melihat rata-rata rating dan komentar per periode.	Raqie
 PBI-16	Prioritas dan Pencarian Laporan	Admin memberi prioritas Tinggi/Sedang/Rendah pada laporan diterima dan mencari/menyaring laporan.	Fathir
 PBI-17	Log Aktivitas Sistem	Admin melihat dan menyaring siapa mengubah apa dan kapan pada data penting.	Raqie
@@ -119,7 +119,8 @@ PBI-12	PUT	/announcements/:id	Ubah konten, input sama create. Admin.
 PBI-12	DELETE	/announcements/:id	Hapus konten. Admin.
 PBI-13	GET	/exports/water-quality/preview	Query from, to, water_point_id; pratinjau titik, tanggal_ukur, lima parameter, status. Admin.
 PBI-13	GET	/exports/water-quality	Query format pdf/xlsx, from, to, water_point_id; output file. Admin.
-PBI-14	GET	/report-statistics	Query group_by kategori/wilayah, from, to; output kelompok, jumlah, rata_rata_hari_selesai. Admin.
+PBI-14	GET	/admin/report-statistics	Halaman statistik laporan warga dengan filter tanggal awal/akhir dan pengelompokan kategori masalah atau wilayah, serta tabel dan grafik. Admin.
+PBI-14	GET	/admin/reports/statistics	Query from dan to opsional berformat YYYY-MM-DD (inklusif berdasarkan tanggal_laporan; to tidak boleh lebih awal dari from), group_by bernilai kategori_masalah atau wilayah (default kategori_masalah). Respons JSON berisi success, message, dan data dengan filters, jumlah (total laporan terfilter), rata_rata_durasi_jam (jam atau null), laporan_selesai_dihitung, grouped (label dan jumlah), dan is_empty. Rata-rata hanya menghitung laporan berstatus Selesai dengan tanggal_laporan dan tanggal_selesai tersedia serta tanggal_selesai tidak lebih awal dari tanggal_laporan. Admin.
 PBI-15	POST	/reports/:id/rating	Input rating 1–5, komentar. Laporan harus selesai, milik warga login, hanya sekali. Warga.
 PBI-15	GET	/reports/ratings	Query from, to, page; output rata_rata, jumlah, data laporan_id, rating, komentar, created_at. Admin.
 PBI-16	GET	/reports	Query status, kategori, prioritas, q, from, to, page; output id, kategori, status, prioritas, created_at. Admin.
