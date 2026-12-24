@@ -52,11 +52,9 @@ Route::middleware(['web'])->group(function () {
 
     // PBI-12: Portal Edukasi Air Bersih untuk Warga
     Route::get('/edukasi', [AnnouncementController::class, 'portalWarga'])->name('announcements.warga');
-    Route::get('/edukasi/{id}', [AnnouncementController::class, 'show'])->name('announcements.warga.show');
-
     // Admin Panel (PBI-01 & PBI-12)
     Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
-        Route::resource('water-points', WaterPointController::class);
-        Route::resource('announcements', AnnouncementController::class);
+        Route::resource('water-points', WaterPointController::class)->except(['show']);
+        Route::resource('announcements', AnnouncementController::class)->except(['show']);
     });
 });

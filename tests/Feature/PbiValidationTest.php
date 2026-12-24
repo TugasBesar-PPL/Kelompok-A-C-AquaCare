@@ -230,6 +230,46 @@ class PbiValidationTest extends TestCase
             ->assertDontSee('Perbaikan Pipa Utama RW 04');
     }
 
+    public function test_pbi01_water_point_detail_html_route_is_absent_and_json_detail_remains_available(): void
+    {
+        $point = TitikSumberAir::create([
+            'kode_titik' => 'ST-93',
+            'nama' => 'Titik Detail API',
+            'jenis' => 'Sumur Bor',
+            'alamat' => 'Jl. Detail No. 1',
+            'wilayah' => 'RW 11',
+            'latitude' => -6.9123,
+            'longitude' => 107.6123,
+            'status_terkini' => 'Belum Diuji',
+        ]);
+
+        $this->get('/admin/water-points/' . $point->titik_air_id)
+            ->assertNotFound();
+
+        $this->getJson('/api/water-points/' . $point->titik_air_id)
+            ->assertOk()
+            ->assertJsonPath('data.nama', 'Titik Detail API');
+    }
+
+    public function test_pbi12_announcement_detail_html_route_is_absent_and_json_detail_remains_available(): void
+    {
+        $announcement = Pengumuman::create([
+            'admin_id' => User::query()->where('role', 'admin')->value('id'),
+            'judul' => 'Detail Pengumuman API',
+            'isi' => 'Konten detail pengumuman untuk endpoint JSON.',
+            'kategori' => 'edukasi',
+            'status_publikasi' => 'published',
+            'tanggal_publikasi' => now(),
+        ]);
+
+        $this->get('/edukasi/' . $announcement->pengumuman_id)
+            ->assertNotFound();
+
+        $this->getJson('/api/announcements/' . $announcement->pengumuman_id)
+            ->assertOk()
+            ->assertJsonPath('data.judul', 'Detail Pengumuman API');
+    }
+
     public function test_pbi01_admin_can_filter_water_points_by_wilayah_and_status(): void
     {
         TitikSumberAir::create([
