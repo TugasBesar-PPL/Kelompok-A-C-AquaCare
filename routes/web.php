@@ -242,9 +242,11 @@ Route::middleware('auth')->group(function () {
         ->name('reports.show');
 
     Route::get('/reports/create', [ReportController::class, 'create'])
+        ->middleware('role:warga')
         ->name('reports.create');
 
     Route::post('/reports', [ReportController::class, 'store'])
+        ->middleware('role:warga')
         ->name('reports.store');
 });
 

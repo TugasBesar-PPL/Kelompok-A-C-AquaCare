@@ -9,7 +9,7 @@ use Tests\Support\Pbi06TestData;
 uses(RefreshDatabase::class, Pbi06TestData::class);
 
 test('an authenticated resident can submit a report owned by their account', function () {
-    $user = App\Models\User::factory()->create();
+    $user = App\Models\User::factory()->create(['role' => 'warga', 'is_active' => true]);
     $anotherUser = App\Models\User::factory()->create();
     Storage::fake('local');
     Storage::fake('public');
@@ -138,6 +138,30 @@ test('failed report insert removes the uploaded photo', function () {
 });
 
 test('a guest cannot submit a report', function () {
+    $this->get(route('reports.create'))->assertRedirect(route('login'));
     $this->postJson(route('reports.store'), [])->assertUnauthorized();
     $this->assertDatabaseCount('laporan_masalah_air', 0);
+});
+
+test('only warga can access the report submission page and endpoint', function (string $role) {
+    $user = App\Models\User::factory()->create(['role' => $role, 'is_active' => true]);
+
+    $this->actingAs($user)
+        ->get(route('reports.create'))
+        ->assertForbidden();
+
+    $this->actingAs($user)
+        ->post(route('reports.store'), $this->validReportPayload())
+        ->assertForbidden();
+
+    $this->assertDatabaseCount('laporan_masalah_air', 0);
+})->with(['admin', 'petugas']);
+
+test('a warga can access the report submission page', function () {
+    $user = App\Models\User::factory()->create(['role' => 'warga', 'is_active' => true]);
+
+    $this->actingAs($user)
+        ->get(route('reports.create'))
+        ->assertOk()
+        ->assertViewIs('reports.create');
 });
