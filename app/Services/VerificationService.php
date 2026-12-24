@@ -105,6 +105,19 @@ class VerificationService
     public function verifyReport(LaporanMasalahAir $report, array $validated, int $adminId): string
     {
         return DB::transaction(function () use ($report, $validated, $adminId): string {
+            // Re-read the report while holding a lock so the decision is based on
+            // its current state, including when another request verified it first.
+            $report = LaporanMasalahAir::query()
+                ->whereKey($report->getKey())
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($report->status_laporan !== 'Menunggu') {
+                throw ValidationException::withMessages([
+                    'status_laporan' => ['Laporan hanya dapat diverifikasi saat berstatus Menunggu.'],
+                ]);
+            }
+
             if ($validated['keputusan'] === 'diterima') {
                 $officer = User::find($validated['officer_id']);
                 if (! $officer || $officer->role !== 'petugas' || ! $officer->is_active) {
