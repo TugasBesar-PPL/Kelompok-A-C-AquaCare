@@ -16,10 +16,11 @@ class WaterPointController extends Controller
     public function index(Request $request)
     {
         $filters = $request->only(['wilayah', 'jenis', 'status', 'q']);
+        $perPage = max(1, min((int) $request->query('per_page', 10), 50));
 
         $waterPoints = TitikSumberAir::filter($filters)
             ->latest('updated_at')
-            ->paginate($request->input('per_page', 10))
+            ->paginate($perPage)
             ->withQueryString();
 
         if ($request->wantsJson() || $request->is('api/*')) {

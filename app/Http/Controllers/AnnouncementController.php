@@ -39,7 +39,8 @@ class AnnouncementController extends Controller
             });
         }
 
-        $items = $query->paginate($request->input('per_page', 10))->withQueryString();
+        $perPage = max(1, min((int) $request->query('per_page', 10), 50));
+        $items = $query->paginate($perPage)->withQueryString();
 
         if ($request->wantsJson() || $request->is('api/*')) {
             return response()->json([
