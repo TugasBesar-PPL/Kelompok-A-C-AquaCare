@@ -25,6 +25,20 @@ function pbi14User(string $role): User
     return User::factory()->create(['role' => $role, 'is_active' => true]);
 }
 
+test('admin dapat membuka halaman statistik laporan dan halaman tetap terbatas untuk admin', function () {
+    $url = route('admin.reports.statistics.page');
+
+    $this->get($url)->assertRedirect(route('login'));
+    $this->actingAs(pbi14User('warga'))->get($url)->assertForbidden();
+    $this->actingAs(pbi14User('admin'))
+        ->get($url)
+        ->assertOk()
+        ->assertViewIs('admin.report-statistics.index')
+        ->assertSee('Statistik Laporan Warga')
+        ->assertSee('fetch(`${endpoint}?${query.toString()}`)', false)
+        ->assertSee('report-statistics-chart', false);
+});
+
 test('statistik laporan hanya dapat diakses admin', function () {
     $url = route('admin.reports.statistics');
 
