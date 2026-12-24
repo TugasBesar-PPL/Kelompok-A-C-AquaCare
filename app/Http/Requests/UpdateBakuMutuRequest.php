@@ -10,7 +10,7 @@ class UpdateBakuMutuRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // TODO: batasi ke admin setelah auth Fathir di-merge
+        return $this->user()?->isAdmin() === true;
     }
 
     public function rules(): array

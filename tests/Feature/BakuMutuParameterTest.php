@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Models\BakuMutuParameter;
 use Database\Seeders\BakuMutuParameterSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -69,7 +70,39 @@ test('it saves updated limits as a new version', function () {
     ])->assertCreated()
       ->assertJsonPath('data.kode_parameter', 'ph')
       ->assertJsonPath('data.nilai_minimum', '6.60');
+
+    $this->assertDatabaseCount('baku_mutu_parameter', 6);
 });
+
+test('guest cannot update water standards and no version is created', function () {
+    $initialCount = BakuMutuParameter::query()->count();
+    auth()->logout();
+
+    $this->putJson('/water-standards/ph', [
+        'nilai_minimum' => 6.60,
+        'nilai_maksimum' => 8.40,
+        'batas_waspada_min' => 6.10,
+        'batas_waspada_maks' => 8.90,
+        'tanggal_berlaku' => now()->addDay()->toDateString(),
+    ])->assertUnauthorized();
+
+    $this->assertDatabaseCount('baku_mutu_parameter', $initialCount);
+});
+
+test('warga and petugas cannot update water standards and no version is created', function (string $role) {
+    $initialCount = BakuMutuParameter::query()->count();
+    $user = User::factory()->create(['role' => $role, 'is_active' => true]);
+
+    $this->actingAs($user)->putJson('/water-standards/ph', [
+        'nilai_minimum' => 6.60,
+        'nilai_maksimum' => 8.40,
+        'batas_waspada_min' => 6.10,
+        'batas_waspada_maks' => 8.90,
+        'tanggal_berlaku' => now()->addDay()->toDateString(),
+    ])->assertForbidden();
+
+    $this->assertDatabaseCount('baku_mutu_parameter', $initialCount);
+})->with(['warga', 'petugas']);
 
 test('it exposes version history after an update', function () {
     $effectiveDate = now()->addDay()->toDateString();

@@ -164,7 +164,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('api/audit-logs')->group(funct
 // ── 3. JSON API Baku Mutu (PBI-18 - Arrival) ──────────────────────────────
 Route::prefix('water-standards')->name('baku-mutu.')->group(function () {
     Route::get('/', [BakuMutuController::class, 'index'])->name('index');
-    Route::put('/{kode}', [BakuMutuController::class, 'update'])->name('update');
+    Route::put('/{kode}', [BakuMutuController::class, 'update'])
+        ->middleware(['auth', 'role:admin'])
+        ->name('update');
     Route::get('/{kode}/history', [BakuMutuController::class, 'history'])->name('history');
 });
 
