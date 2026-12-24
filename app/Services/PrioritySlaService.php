@@ -40,25 +40,27 @@ class PrioritySlaService
 
     public function updateRule(string $prioritas, int $durasiJam, int $persentasePeringatan, int $adminId): SlaRule
     {
-        $this->ensureDefaultRules();
-        $key = strtolower($prioritas);
-        $rule = SlaRule::where('prioritas', $key)->firstOrFail();
+        return DB::transaction(function () use ($prioritas, $durasiJam, $persentasePeringatan, $adminId): SlaRule {
+            $this->ensureDefaultRules();
+            $key = strtolower($prioritas);
+            $rule = SlaRule::where('prioritas', $key)->firstOrFail();
 
-        $oldDurasi = $rule->durasi_jam;
-        $rule->update([
-            'durasi_jam' => $durasiJam,
-            'persentase_peringatan' => $persentasePeringatan,
-        ]);
+            $oldDurasi = $rule->durasi_jam;
+            $rule->update([
+                'durasi_jam' => $durasiJam,
+                'persentase_peringatan' => $persentasePeringatan,
+            ]);
 
-        AuditLog::createAuditLog(
-            $adminId,
-            'Ubah Aturan SLA',
-            'sla_rules',
-            $rule->prioritas,
-            "Aturan SLA prioritas {$rule->prioritas} diubah dari {$oldDurasi} jam menjadi {$durasiJam} jam (peringatan {$persentasePeringatan}%)."
-        );
+            AuditLog::createAuditLog(
+                $adminId,
+                'Ubah Aturan SLA',
+                'sla_rules',
+                $rule->prioritas,
+                "Aturan SLA prioritas {$rule->prioritas} diubah dari {$oldDurasi} jam menjadi {$durasiJam} jam (peringatan {$persentasePeringatan}%)."
+            );
 
-        return $rule;
+            return $rule;
+        });
     }
 
     public function syncActiveReportsSla(): void
@@ -152,75 +154,79 @@ class PrioritySlaService
 
     public function updatePriorityWithReason(LaporanMasalahAir $report, string $priority, string $reason, int $adminId): LaporanMasalahAir
     {
-        if (! in_array($report->status_laporan, ['Ditugaskan', 'Diproses'], true)) {
-            throw ValidationException::withMessages([
-                'prioritas' => ['Prioritas hanya dapat diubah pada laporan berstatus Ditugaskan atau Diproses.'],
-            ]);
-        }
-
-        $normalized = ucfirst(strtolower($priority));
-        $oldPriority = $report->prioritas ?? 'Belum diatur';
-        $rules = $this->getRules();
-        $rule = $rules->get(strtolower($normalized));
-
-        $report->prioritas = $normalized;
-        if ($rule) {
-            $baseTime = $report->tanggal_ditugaskan ?? $report->tanggal_laporan ?? now();
-            $report->batas_waktu_sla = Carbon::parse($baseTime)->addHours($rule->durasi_jam);
-            $report->status_sla = $this->computeSlaStatus($report, $rule);
-        }
-        $report->skor_urgensi = $this->computeUrgencyScore($report);
-        $report->save();
-
-        AuditLog::createAuditLog(
-            $adminId,
-            'Ubah Prioritas Laporan',
-            'laporan_masalah_air',
-            $report->kode_laporan,
-            "Prioritas {$report->kode_laporan} diubah dari {$oldPriority} ke {$normalized}. Alasan: {$reason}"
-        );
-
-        return $report;
-    }
-
-    public function runAutoEscalation(int $adminId): int
-    {
-        $this->syncActiveReportsSla();
-        $rules = $this->getRules();
-
-        $overdueReports = LaporanMasalahAir::whereIn('status_laporan', ['Ditugaskan', 'Diproses'])
-            ->where('is_duplikat', false)
-            ->where('status_sla', 'terlambat')
-            ->whereIn('prioritas', ['Rendah', 'Sedang'])
-            ->get();
-
-        $escalatedCount = 0;
-
-        foreach ($overdueReports as $report) {
-            $oldPriority = $report->prioritas;
-            $newPriority = $oldPriority === 'Rendah' ? 'Sedang' : 'Tinggi';
-            $rule = $rules->get(strtolower($newPriority));
-
-            $report->prioritas = $newPriority;
-            $report->alasan_eskalasi = "Eskalasi otomatis: melewati batas waktu SLA pada prioritas {$oldPriority}.";
-            if ($rule) {
-                $report->batas_waktu_sla = now()->addHours($rule->durasi_jam);
-                $report->status_sla = 'aman';
+        return DB::transaction(function () use ($report, $priority, $reason, $adminId): LaporanMasalahAir {
+            if (! in_array($report->status_laporan, ['Ditugaskan', 'Diproses'], true)) {
+                throw ValidationException::withMessages([
+                    'prioritas' => ['Prioritas hanya dapat diubah pada laporan berstatus Ditugaskan atau Diproses.'],
+                ]);
             }
+
+            $normalized = ucfirst(strtolower($priority));
+            $oldPriority = $report->prioritas ?? 'Belum diatur';
+            $rules = $this->getRules();
+            $rule = $rules->get(strtolower($normalized));
+
+            $report->prioritas = $normalized;
+            if ($rule) {
+                $baseTime = $report->tanggal_ditugaskan ?? $report->tanggal_laporan ?? now();
+                $report->batas_waktu_sla = Carbon::parse($baseTime)->addHours($rule->durasi_jam);
+                $report->status_sla = $this->computeSlaStatus($report, $rule);
+            }
+            $report->skor_urgensi = $this->computeUrgencyScore($report);
             $report->save();
 
             AuditLog::createAuditLog(
                 $adminId,
-                'Eskalasi Otomatis SLA',
+                'Ubah Prioritas Laporan',
                 'laporan_masalah_air',
                 $report->kode_laporan,
-                "Laporan {$report->kode_laporan} dieskalasi otomatis dari {$oldPriority} ke {$newPriority} karena melewati batas waktu SLA."
+                "Prioritas {$report->kode_laporan} diubah dari {$oldPriority} ke {$normalized}. Alasan: {$reason}"
             );
 
-            $escalatedCount++;
-        }
+            return $report;
+        });
+    }
 
-        return $escalatedCount;
+    public function runAutoEscalation(int $adminId): int
+    {
+        return DB::transaction(function () use ($adminId): int {
+            $this->syncActiveReportsSla();
+            $rules = $this->getRules();
+
+            $overdueReports = LaporanMasalahAir::whereIn('status_laporan', ['Ditugaskan', 'Diproses'])
+                ->where('is_duplikat', false)
+                ->where('status_sla', 'terlambat')
+                ->whereIn('prioritas', ['Rendah', 'Sedang'])
+                ->get();
+
+            $escalatedCount = 0;
+
+            foreach ($overdueReports as $report) {
+                $oldPriority = $report->prioritas;
+                $newPriority = $oldPriority === 'Rendah' ? 'Sedang' : 'Tinggi';
+                $rule = $rules->get(strtolower($newPriority));
+
+                $report->prioritas = $newPriority;
+                $report->alasan_eskalasi = "Eskalasi otomatis: melewati batas waktu SLA pada prioritas {$oldPriority}.";
+                if ($rule) {
+                    $report->batas_waktu_sla = now()->addHours($rule->durasi_jam);
+                    $report->status_sla = 'aman';
+                }
+                $report->save();
+
+                AuditLog::createAuditLog(
+                    $adminId,
+                    'Eskalasi Otomatis SLA',
+                    'laporan_masalah_air',
+                    $report->kode_laporan,
+                    "Laporan {$report->kode_laporan} dieskalasi otomatis dari {$oldPriority} ke {$newPriority} karena melewati batas waktu SLA."
+                );
+
+                $escalatedCount++;
+            }
+
+            return $escalatedCount;
+        });
     }
 
     public function detectDuplicateGroups(): Collection

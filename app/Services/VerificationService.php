@@ -7,6 +7,7 @@ use App\Models\LaporanMasalahAir;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class VerificationService
@@ -103,49 +104,51 @@ class VerificationService
 
     public function verifyReport(LaporanMasalahAir $report, array $validated, int $adminId): string
     {
-        if ($validated['keputusan'] === 'diterima') {
-            $officer = User::find($validated['officer_id']);
-            if (! $officer || $officer->role !== 'petugas' || ! $officer->is_active) {
-                throw ValidationException::withMessages([
-                    'officer_id' => ['Petugas yang dipilih sedang nonaktif atau tidak valid. Pilih petugas dengan status aktif.'],
-                ]);
+        return DB::transaction(function () use ($report, $validated, $adminId): string {
+            if ($validated['keputusan'] === 'diterima') {
+                $officer = User::find($validated['officer_id']);
+                if (! $officer || $officer->role !== 'petugas' || ! $officer->is_active) {
+                    throw ValidationException::withMessages([
+                        'officer_id' => ['Petugas yang dipilih sedang nonaktif atau tidak valid. Pilih petugas dengan status aktif.'],
+                    ]);
+                }
+
+                $prioritas = $validated['prioritas'] ?? 'Sedang';
+                $report->status_laporan = 'Ditugaskan';
+                $report->prioritas = $prioritas;
+                $report->admin_verifikator_id = $adminId;
+                $report->petugas_id = $officer->id;
+                $report->catatan_verifikasi = $validated['catatan_verifikasi'] ?? $validated['catatan'] ?? null;
+                $report->tanggal_ditugaskan = now();
+                $report->save();
+
+                AuditLog::createAuditLog(
+                    $adminId,
+                    'Verifikasi Laporan Diterima',
+                    'laporan_masalah_air',
+                    $report->kode_laporan,
+                    "Laporan {$report->kode_laporan} diverifikasi dan ditugaskan kepada {$officer->name} dengan prioritas {$prioritas}."
+                );
+
+                return "Laporan {$report->kode_laporan} berhasil diterima dan ditugaskan ke {$officer->name}.";
             }
 
-            $prioritas = $validated['prioritas'] ?? 'Sedang';
-            $report->status_laporan = 'Ditugaskan';
-            $report->prioritas = $prioritas;
+            $report->status_laporan = 'Ditolak';
+            $report->prioritas = null;
             $report->admin_verifikator_id = $adminId;
-            $report->petugas_id = $officer->id;
-            $report->catatan_verifikasi = $validated['catatan_verifikasi'] ?? $validated['catatan'] ?? null;
-            $report->tanggal_ditugaskan = now();
+            $report->petugas_id = null;
+            $report->catatan_verifikasi = $validated['alasan_penolakan'];
             $report->save();
 
             AuditLog::createAuditLog(
                 $adminId,
-                'Verifikasi Laporan Diterima',
+                'Verifikasi Laporan Ditolak',
                 'laporan_masalah_air',
                 $report->kode_laporan,
-                "Laporan {$report->kode_laporan} diverifikasi dan ditugaskan kepada {$officer->name} dengan prioritas {$prioritas}."
+                "Laporan {$report->kode_laporan} ditolak. Alasan: {$validated['alasan_penolakan']}"
             );
 
-            return "Laporan {$report->kode_laporan} berhasil diterima dan ditugaskan ke {$officer->name}.";
-        }
-
-        $report->status_laporan = 'Ditolak';
-        $report->prioritas = null;
-        $report->admin_verifikator_id = $adminId;
-        $report->petugas_id = null;
-        $report->catatan_verifikasi = $validated['alasan_penolakan'];
-        $report->save();
-
-        AuditLog::createAuditLog(
-            $adminId,
-            'Verifikasi Laporan Ditolak',
-            'laporan_masalah_air',
-            $report->kode_laporan,
-            "Laporan {$report->kode_laporan} ditolak. Alasan: {$validated['alasan_penolakan']}"
-        );
-
-        return "Laporan {$report->kode_laporan} telah ditolak. Alasan penolakan telah tercatat.";
+            return "Laporan {$report->kode_laporan} telah ditolak. Alasan penolakan telah tercatat.";
+        });
     }
 }
