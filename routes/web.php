@@ -128,6 +128,10 @@ Route::middleware(['auth', 'role:petugas'])->prefix('petugas/tugas-saya')->name(
 // ── 2. Panel Administrator (FD-03 & PBI-18) ──────────────────────────────
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
+    // PBI-14: Halaman Statistik Laporan Warga
+    Route::get('/report-statistics', [ReportStatisticsController::class, 'page'])
+        ->name('admin.reports.statistics.page');
+
     // PBI-18: Baku Mutu Parameter Air
     Route::prefix('water-standards')->name('baku-mutu.admin.')->group(function () {
         Route::get('/', [BakuMutuController::class, 'manage'])->name('index');
